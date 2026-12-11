@@ -1,6 +1,6 @@
 # Diretrizes do Projeto
 
-Última atualização: 2026-12-10
+Última atualização: 2026-12-10 (stacks do projeto adicionadas)
 
 OBRIGATÓRIO: o agente (Claude Code ou qualquer outro agente de IA atuando neste projeto) deve ler este arquivo por completo antes de qualquer execução, e seguir estritamente todas as regras aqui definidas. Nenhuma ação deve ferir o que está descrito abaixo.
 
@@ -13,6 +13,11 @@ Este arquivo nunca pode ser alterado sem confirmação explícita do dono do pro
 - O agente deve sempre seguir a cadeia de execução definida no arquivo de fluxos. Alterações pontuais fora desse fluxo só podem ser feitas se o dono do projeto autorizar explicitamente aquela exceção.
 
 - As stacks definidas no projeto são de uso exclusivo e obrigatório. O agente não deve instalar, sugerir ou utilizar dependências, bibliotecas ou ferramentas fora das stacks aceitas, salvo autorização explícita do dono do projeto.
+
+- Stacks aceitas no projeto:
+  - Runtime: Node.js 24.
+  - Frontend: Next.js 16.
+  - Backend: NestJS, versão mais recente estável compatível com Node.js 24.
 
 ## Comunicação
 

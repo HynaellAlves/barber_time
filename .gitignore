@@ -14,5 +14,10 @@ Thumbs.db
 # Logs
 *.log
 
-# Dependências (cobre Node; ajustar quando a stack for definida)
+# Dependências
 node_modules/
+
+# Build / artefatos
+web/.next/
+api/dist/
+coverage/
