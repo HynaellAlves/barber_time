@@ -1,6 +1,6 @@
 # Diretrizes do Projeto
 
-Última atualização: 2026-12-11 (stacks do Firebase adicionadas)
+Última atualização: 2026-12-11 (Firebase removido; stacks de Vercel, Render, PostgreSQL e Prisma adicionadas)
 
 OBRIGATÓRIO: o agente (Claude Code ou qualquer outro agente de IA atuando neste projeto) deve ler este arquivo por completo antes de qualquer execução, e seguir estritamente todas as regras aqui definidas. Nenhuma ação deve ferir o que está descrito abaixo.
 
@@ -18,10 +18,10 @@ Este arquivo nunca pode ser alterado sem confirmação explícita do dono do pro
   - Runtime: Node.js 24.
   - Frontend: Next.js 16.
   - Backend: NestJS, versão mais recente estável compatível com Node.js 24.
-  - Banco de dados: Firebase Realtime Database.
-  - Hospedagem do frontend: Firebase Hosting.
-  - Hospedagem do backend: Google Cloud Run.
-  - SDKs: `firebase` (client, no `web`), `firebase-admin` (no `api`), `firebase-tools` (orquestração de deploy, na raiz).
+  - Banco de dados: PostgreSQL (hospedado no Render).
+  - ORM: Prisma 7 (versão estável; a versão 8 ainda é release candidate e não deve ser usada).
+  - Hospedagem do frontend: Vercel.
+  - Hospedagem do backend: Render (build nativo, sem Docker).
 
 ## Comunicação
 
