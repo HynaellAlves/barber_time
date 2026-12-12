@@ -43,4 +43,11 @@ export class AuthService {
 
     return { token };
   }
+
+  async logout(token: string) {
+    await this.prisma.sessao.update({
+      where: { token },
+      data: { deletedAt: new Date() },
+    });
+  }
 }

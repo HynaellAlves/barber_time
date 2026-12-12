@@ -15,5 +15,6 @@ import { jwtExpiresInSeconds } from './jwt-expiration.js';
   ],
   controllers: [AuthController],
   providers: [AuthService],
+  exports: [JwtModule],
 })
 export class AuthModule {}

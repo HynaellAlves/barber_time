@@ -63,11 +63,12 @@ model BarbeariaUsuario {
 }
 
 model Sessao {
-  id        String   @id @default(cuid())
+  id        String    @id @default(cuid())
   userId    String
-  token     String   @unique
+  token     String    @unique
   expiresAt DateTime
-  createdAt DateTime @default(now())
+  createdAt DateTime  @default(now())
+  deletedAt DateTime?
 
   user User @relation(fields: [userId], references: [id])
 }

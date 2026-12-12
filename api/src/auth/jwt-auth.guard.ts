@@ -1,0 +1,46 @@
+import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
+import { PrismaService } from '../prisma/prisma.service.js';
+
+@Injectable()
+export class JwtAuthGuard implements CanActivate {
+  constructor(
+    private readonly jwtService: JwtService,
+    private readonly prisma: PrismaService,
+  ) {}
+
+  async canActivate(context: ExecutionContext): Promise<boolean> {
+    const request = context.switchToHttp().getRequest();
+    const token = this.extractToken(request);
+
+    if (!token) {
+      throw new UnauthorizedException('Token não informado.');
+    }
+
+    try {
+      const payload = await this.jwtService.verifyAsync(token);
+
+      const sessao = await this.prisma.sessao.findUnique({ where: { token } });
+      if (!sessao || sessao.deletedAt) {
+        throw new UnauthorizedException('Sessão inválida ou encerrada.');
+      }
+
+      request.user = payload;
+      request.token = token;
+      return true;
+    } catch (err) {
+      if (err instanceof UnauthorizedException) {
+        throw err;
+      }
+      throw new UnauthorizedException('Token inválido ou expirado.');
+    }
+  }
+
+  private extractToken(request: { headers: Record<string, string | undefined> }): string | undefined {
+    const authHeader = request.headers['authorization'];
+    if (!authHeader?.startsWith('Bearer ')) {
+      return undefined;
+    }
+    return authHeader.slice('Bearer '.length);
+  }
+}

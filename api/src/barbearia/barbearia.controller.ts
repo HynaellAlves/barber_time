@@ -1,7 +1,9 @@
-import { Body, Controller, Get, Post } from '@nestjs/common';
+import { Body, Controller, Get, Post, UseGuards } from '@nestjs/common';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 import { BarbeariaService } from './barbearia.service.js';
 
 @Controller('barbearias')
+@UseGuards(JwtAuthGuard)
 export class BarbeariaController {
   constructor(private readonly barbeariaService: BarbeariaService) {}
 

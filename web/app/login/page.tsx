@@ -1,0 +1,119 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import Image from "next/image";
+import { Eye, EyeOff, Scissors, Loader2 } from "lucide-react";
+
+export default function LoginPage() {
+  const router = useRouter();
+  const [email, setEmail] = useState("");
+  const [senha, setSenha] = useState("");
+  const [mostrarSenha, setMostrarSenha] = useState(false);
+  const [erro, setErro] = useState("");
+  const [carregando, setCarregando] = useState(false);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setErro("");
+    setCarregando(true);
+
+    try {
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, senha }),
+      });
+
+      if (!res.ok) {
+        const body = await res.json().catch(() => null);
+        setErro(body?.message ?? "Erro ao fazer login.");
+        setCarregando(false);
+        return;
+      }
+
+      router.push("/");
+    } catch {
+      setErro("Erro ao fazer login.");
+      setCarregando(false);
+    }
+  }
+
+  return (
+    <div className="relative flex flex-1 items-center justify-center overflow-hidden bg-black px-6">
+      <Image
+        src="/login-background.png"
+        alt="Interior de uma barbearia"
+        fill
+        priority
+        className="object-cover opacity-35"
+      />
+
+      <div className="relative w-full max-w-md rounded-2xl border border-white/20 bg-white/15 p-10 shadow-2xl backdrop-blur-xl">
+        <div className="flex items-center gap-3">
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-amber-400/70 text-amber-400">
+            <Scissors size={22} />
+          </div>
+          <h1 className="text-xl font-bold leading-tight text-white">
+            BARBER <span className="text-amber-400">TIME</span>
+          </h1>
+        </div>
+        <p className="mt-5 text-sm text-white/70">
+          Entre com sua conta para acessar o painel.
+        </p>
+
+        <form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-4">
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="email" className="text-sm font-medium text-white/90">
+              Email
+            </label>
+            <input
+              id="email"
+              className="rounded-md border border-white/30 bg-white/10 px-3 py-2 text-white placeholder-white/50 outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400"
+              type="email"
+              placeholder="voce@email.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="senha" className="text-sm font-medium text-white/90">
+              Senha
+            </label>
+            <div className="relative">
+              <input
+                id="senha"
+                className="w-full rounded-md border border-white/30 bg-white/10 px-3 py-2 pr-10 text-white placeholder-white/50 outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400"
+                type={mostrarSenha ? "text" : "password"}
+                placeholder="Sua senha"
+                value={senha}
+                onChange={(e) => setSenha(e.target.value)}
+                required
+              />
+              <button
+                type="button"
+                onClick={() => setMostrarSenha((v) => !v)}
+                className="absolute inset-y-0 right-0 flex items-center px-3 text-white/60 hover:text-white cursor-pointer"
+                aria-label={mostrarSenha ? "Ocultar senha" : "Mostrar senha"}
+              >
+                {mostrarSenha ? <EyeOff size={18} /> : <Eye size={18} />}
+              </button>
+            </div>
+          </div>
+
+          {erro && <p className="text-sm text-red-300">{erro}</p>}
+
+          <button
+            type="submit"
+            disabled={carregando}
+            className="mt-2 flex items-center justify-center rounded-md bg-amber-600 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-amber-700 disabled:cursor-not-allowed disabled:opacity-70 cursor-pointer"
+          >
+            {carregando ? <Loader2 size={18} className="animate-spin" /> : "Entrar"}
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}

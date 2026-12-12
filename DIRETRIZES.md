@@ -1,6 +1,6 @@
 # Diretrizes do Projeto
 
-Última atualização: 2026-12-12 (adicionadas dependências de autenticação: argon2, @nestjs/jwt, @prisma/adapter-pg, pg)
+Última atualização: 2026-12-12 (adicionada dependência de ícones: lucide-react)
 
 OBRIGATÓRIO: o agente (Claude Code ou qualquer outro agente de IA atuando neste projeto) deve ler este arquivo por completo antes de qualquer execução, e seguir estritamente todas as regras aqui definidas. Nenhuma ação deve ferir o que está descrito abaixo.
 
@@ -24,6 +24,7 @@ Este arquivo nunca pode ser alterado sem confirmação explícita do dono do pro
   - Hospedagem do backend: Render (build nativo, sem Docker).
   - Autenticação: argon2 (hash de senha) e @nestjs/jwt (emissão de JWT).
   - Conexão com o banco (Prisma 7): @prisma/adapter-pg e pg (driver adapter obrigatório).
+  - Ícones (frontend): lucide-react.
 
 ## Comunicação
 

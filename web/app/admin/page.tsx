@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 
 type Barbearia = {
   id: string;
@@ -16,6 +17,13 @@ type User = {
 };
 
 export default function AdminPage() {
+  const router = useRouter();
+
+  async function handleLogout() {
+    await fetch("/api/auth/logout", { method: "POST" });
+    router.push("/login");
+  }
+
   const [barbearias, setBarbearias] = useState<Barbearia[]>([]);
   const [users, setUsers] = useState<User[]>([]);
 
@@ -31,11 +39,21 @@ export default function AdminPage() {
 
   async function carregarBarbearias() {
     const res = await fetch("/api/barbearias");
+    if (res.status === 401) {
+      router.push("/login");
+      return;
+    }
+    if (!res.ok) return;
     setBarbearias(await res.json());
   }
 
   async function carregarUsers() {
     const res = await fetch("/api/users");
+    if (res.status === 401) {
+      router.push("/login");
+      return;
+    }
+    if (!res.ok) return;
     setUsers(await res.json());
   }
 
@@ -95,7 +113,15 @@ export default function AdminPage() {
 
   return (
     <div className="flex flex-col gap-10 p-8 max-w-3xl mx-auto font-sans">
-      <h1 className="text-2xl font-semibold">Painel Admin</h1>
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-semibold">Painel Admin</h1>
+        <button
+          onClick={handleLogout}
+          className="rounded border px-3 py-1 text-sm"
+        >
+          Sair
+        </button>
+      </div>
 
       <section className="flex flex-col gap-4">
         <h2 className="text-lg font-medium">Barbearias</h2>
