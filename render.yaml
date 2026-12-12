@@ -1,9 +1,3 @@
-databases:
-  - name: barber-time-db
-    plan: free
-    databaseName: barber_time
-    user: barber_time
-
 services:
   - type: web
     name: barber-time-api
@@ -15,6 +9,10 @@ services:
       - key: NODE_ENV
         value: production
       - key: DATABASE_URL
-        fromDatabase:
-          name: barber-time-db
-          property: connectionString
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      - key: WEB_URL
+        sync: false
