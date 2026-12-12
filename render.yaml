@@ -3,7 +3,7 @@ services:
     name: barber-time-api
     runtime: node
     plan: free
-    buildCommand: npm install && npm run build --workspace=api
+    buildCommand: npm install && npx prisma generate --config api/prisma7.config.ts --schema api/prisma/schema.prisma && npm run build --workspace=api
     startCommand: npm run start:prod --workspace=api
     envVars:
       - key: NODE_ENV
