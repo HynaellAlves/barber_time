@@ -1,4 +1,4 @@
-import { Body, Controller, Post, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Post, Req, UseGuards } from '@nestjs/common';
 import { AuthService } from './auth.service.js';
 import { JwtAuthGuard } from './jwt-auth.guard.js';
 
@@ -16,5 +16,11 @@ export class AuthController {
   async logout(@Req() request: { token: string }) {
     await this.authService.logout(request.token);
     return { ok: true };
+  }
+
+  @Get('me')
+  @UseGuards(JwtAuthGuard)
+  async me(@Req() request: { user: { userId: string } }) {
+    return this.authService.me(request.user.userId);
   }
 }

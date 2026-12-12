@@ -50,4 +50,21 @@ export class AuthService {
       data: { deletedAt: new Date() },
     });
   }
+
+  async me(userId: string) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      include: { credencial: true },
+    });
+
+    if (!user) {
+      throw new UnauthorizedException('Usuário não encontrado.');
+    }
+
+    return {
+      nome: user.nome,
+      email: user.credencial?.email,
+      role: user.role,
+    };
+  }
 }
