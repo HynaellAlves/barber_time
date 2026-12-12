@@ -11,7 +11,7 @@ export default function Home() {
       </p>
       <Link
         href="/admin"
-        className="rounded-full bg-black px-6 py-3 text-sm font-medium text-white dark:bg-white dark:text-black"
+        className="rounded-md bg-black px-6 py-3 text-sm font-medium text-white dark:bg-white dark:text-black"
       >
         Acessar painel admin
       </Link>

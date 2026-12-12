@@ -1,0 +1,130 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Scissors, User, LogOut, LayoutDashboard, Store, Users, Sun, Moon } from "lucide-react";
+
+const TABS = [
+  { href: "/admin", label: "Visão geral", icon: LayoutDashboard },
+  { href: "/admin/barbearias", label: "Barbearias", icon: Store },
+  { href: "/admin/usuarios", label: "Usuários", icon: Users },
+];
+
+type Me = {
+  nome: string;
+  email: string;
+};
+
+export default function ShellChrome({
+  me,
+  children,
+}: {
+  me: Me | null;
+  children: React.ReactNode;
+}) {
+  const pathname = usePathname();
+  const [menuAberto, setMenuAberto] = useState(false);
+  const [tema, setTema] = useState<"light" | "dark">("light");
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  async function handleLogout() {
+    await fetch("/api/auth/logout", { method: "POST" });
+    window.location.href = "/login";
+  }
+
+  function alternarTema() {
+    const novoTema = tema === "light" ? "dark" : "light";
+    setTema(novoTema);
+    document.documentElement.classList.toggle("dark", novoTema === "dark");
+    sessionStorage.setItem("tema", novoTema);
+  }
+
+  useEffect(() => {
+    if (document.documentElement.classList.contains("dark")) {
+      setTema("dark");
+    }
+  }, []);
+
+  useEffect(() => {
+    function handleClickFora(e: MouseEvent) {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setMenuAberto(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickFora);
+    return () => document.removeEventListener("mousedown", handleClickFora);
+  }, []);
+
+  return (
+    <div className="flex min-h-screen flex-col bg-background">
+      <Link href="/" className="fixed left-6 top-6 z-50 flex items-center gap-2">
+        <Scissors size={20} className="text-brand" />
+        <span className="text-lg font-bold text-foreground">
+          BARBER <span className="text-brand">TIME</span>
+        </span>
+      </Link>
+
+      <button
+        onClick={alternarTema}
+        className="fixed right-20 top-6 z-50 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-muted-bg text-muted-foreground shadow-xl hover:text-foreground"
+        aria-label="Alternar tema"
+      >
+        {tema === "light" ? <Moon size={16} /> : <Sun size={16} />}
+      </button>
+
+      <div ref={menuRef} className="fixed right-6 top-6 z-50">
+        <button
+          onClick={() => setMenuAberto((v) => !v)}
+          className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-muted-bg text-muted-foreground shadow-xl hover:text-foreground"
+          aria-label="Conta"
+        >
+          <User size={16} />
+        </button>
+
+        {menuAberto && (
+          <div className="absolute right-0 top-11 w-56 rounded-md border border-border-subtle bg-background p-1 shadow-xl">
+            {me && (
+              <div className="px-3 py-2">
+                <p className="text-sm font-semibold text-foreground">{me.nome}</p>
+                <p className="text-xs text-muted-foreground">{me.email}</p>
+              </div>
+            )}
+            <div className="my-1 border-t border-border-subtle" />
+            <button
+              onClick={handleLogout}
+              className="flex w-full cursor-pointer items-center gap-2 rounded-md px-3 py-2 text-left text-sm text-red-500 hover:bg-muted-bg"
+            >
+              <LogOut size={14} />
+              Sair da conta
+            </button>
+          </div>
+        )}
+      </div>
+
+      <main className="flex-1 px-8 py-8 pt-24">{children}</main>
+
+      <div className="fixed left-6 top-24 z-50 flex flex-col gap-3">
+        {TABS.map((tab) => {
+          const active = pathname === tab.href;
+          const Icon = tab.icon;
+          return (
+            <Link
+              key={tab.href}
+              href={tab.href}
+              title={tab.label}
+              aria-label={tab.label}
+              className={`flex h-12 w-12 cursor-pointer items-center justify-center rounded-full shadow-xl ring-1 transition-colors ${
+                active
+                  ? "bg-brand text-surface ring-brand"
+                  : "bg-background text-muted-foreground ring-border-subtle hover:bg-muted-bg hover:text-foreground"
+              }`}
+            >
+              <Icon size={20} />
+            </Link>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

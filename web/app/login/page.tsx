@@ -32,7 +32,7 @@ export default function LoginPage() {
         return;
       }
 
-      router.push("/");
+      router.push("/admin");
     } catch {
       setErro("Erro ao fazer login.");
       setCarregando(false);
@@ -40,40 +40,42 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="relative flex flex-1 items-center justify-center overflow-hidden bg-black px-6">
+    <div className="relative flex flex-1 items-center justify-center overflow-hidden bg-surface px-6">
       <Image
         src="/login-background.png"
         alt="Interior de uma barbearia"
         fill
         priority
-        className="object-cover opacity-35"
+        className="object-cover"
       />
+      <div className="absolute inset-0 bg-[#09090b] opacity-70" />
 
       <div className="relative w-full max-w-md rounded-2xl border border-white/20 bg-white/15 p-10 shadow-2xl backdrop-blur-xl">
         <div className="flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-amber-400/70 text-amber-400">
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-brand/70 text-brand">
             <Scissors size={22} />
           </div>
           <h1 className="text-xl font-bold leading-tight text-white">
-            BARBER <span className="text-amber-400">TIME</span>
+            BARBER <span className="text-brand">TIME</span>
           </h1>
         </div>
         <p className="mt-5 text-sm text-white/70">
           Entre com sua conta para acessar o painel.
         </p>
 
-        <form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-4">
+        <form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-4" autoComplete="off">
           <div className="flex flex-col gap-1.5">
             <label htmlFor="email" className="text-sm font-medium text-white/90">
               Email
             </label>
             <input
               id="email"
-              className="rounded-md border border-white/30 bg-white/10 px-3 py-2 text-white placeholder-white/50 outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400"
+              className="rounded-md border border-white/30 bg-white/10 px-3 py-2 text-white placeholder-white/50 outline-none focus:border-brand focus:ring-1 focus:ring-brand"
               type="email"
               placeholder="voce@email.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              autoComplete="off"
               required
             />
           </div>
@@ -85,11 +87,12 @@ export default function LoginPage() {
             <div className="relative">
               <input
                 id="senha"
-                className="w-full rounded-md border border-white/30 bg-white/10 px-3 py-2 pr-10 text-white placeholder-white/50 outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400"
+                className="w-full rounded-md border border-white/30 bg-white/10 px-3 py-2 pr-10 text-white placeholder-white/50 outline-none focus:border-brand focus:ring-1 focus:ring-brand"
                 type={mostrarSenha ? "text" : "password"}
                 placeholder="Sua senha"
                 value={senha}
                 onChange={(e) => setSenha(e.target.value)}
+                autoComplete="off"
                 required
               />
               <button
@@ -108,7 +111,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={carregando}
-            className="mt-2 flex items-center justify-center rounded-md bg-amber-600 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-amber-700 disabled:cursor-not-allowed disabled:opacity-70 cursor-pointer"
+            className="mt-2 flex items-center justify-center rounded-md bg-brand-strong px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-brand-stronger disabled:cursor-not-allowed disabled:opacity-70 cursor-pointer"
           >
             {carregando ? <Loader2 size={18} className="animate-spin" /> : "Entrar"}
           </button>
