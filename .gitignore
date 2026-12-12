@@ -9,6 +9,7 @@ Thumbs.db
 # Variáveis de ambiente e segredos
 .env
 .env.*
+!.env.example
 *.local
 
 # Logs
@@ -21,3 +22,4 @@ node_modules/
 web/.next/
 api/dist/
 coverage/
+*.tsbuildinfo
