@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Scissors, User, LogOut, LayoutDashboard, Store, Users, Sun, Moon } from "lucide-react";
+import { useMe } from "./MeContext";
 
 const TABS = [
   { href: "/admin", label: "Visão geral", icon: LayoutDashboard },
@@ -11,18 +12,12 @@ const TABS = [
   { href: "/admin/usuarios", label: "Usuários", icon: Users },
 ];
 
-type Me = {
-  nome: string;
-  email: string;
-};
-
 export default function ShellChrome({
-  me,
   children,
 }: {
-  me: Me | null;
   children: React.ReactNode;
 }) {
+  const me = useMe();
   const pathname = usePathname();
   const [menuAberto, setMenuAberto] = useState(false);
   const [tema, setTema] = useState<"light" | "dark">("light");
@@ -102,9 +97,9 @@ export default function ShellChrome({
         )}
       </div>
 
-      <main className="flex-1 px-8 py-8 pt-24">{children}</main>
+      <main className="flex-1 px-4 py-8 pt-24 pb-24 sm:px-8 sm:pb-8 sm:pl-24">{children}</main>
 
-      <div className="fixed left-6 top-24 z-50 flex flex-col gap-3">
+      <div className="fixed inset-x-0 bottom-6 z-50 flex justify-center gap-3 sm:left-6 sm:top-24 sm:inset-x-auto sm:bottom-auto sm:flex-col">
         {TABS.map((tab) => {
           const active = pathname === tab.href;
           const Icon = tab.icon;

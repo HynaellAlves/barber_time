@@ -2,13 +2,10 @@ import { Suspense } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import ShellChrome from "./ShellChrome";
+import { MeProvider, type Me } from "./MeContext";
+import LoadingOverlay from "@/app/components/LoadingOverlay";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
-
-type Me = {
-  nome: string;
-  email: string;
-};
 
 async function MeLoader({ children }: { children: React.ReactNode }) {
   const token = (await cookies()).get("token")?.value;
@@ -27,12 +24,16 @@ async function MeLoader({ children }: { children: React.ReactNode }) {
 
   const me: Me | null = res.ok ? await res.json() : null;
 
-  return <ShellChrome me={me}>{children}</ShellChrome>;
+  return (
+    <MeProvider me={me}>
+      <ShellChrome>{children}</ShellChrome>
+    </MeProvider>
+  );
 }
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
-    <Suspense>
+    <Suspense fallback={<LoadingOverlay />}>
       <MeLoader>{children}</MeLoader>
     </Suspense>
   );

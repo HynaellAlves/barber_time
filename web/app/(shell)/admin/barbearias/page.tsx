@@ -1,6 +1,9 @@
+import { Suspense } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import CriarBarbeariaForm from "./CriarBarbeariaForm";
+import LoadingOverlay from "@/app/components/LoadingOverlay";
+import PageHeader from "@/app/components/PageHeader";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -9,7 +12,7 @@ type Barbearia = {
   nome: string;
 };
 
-export default async function BarbeariasPage() {
+async function ListaBarbearias() {
   const token = (await cookies()).get("token")?.value;
   if (!token) {
     redirect("/login");
@@ -27,17 +30,7 @@ export default async function BarbeariasPage() {
   const barbearias: Barbearia[] = res.ok ? await res.json() : [];
 
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-8">
-      <div>
-        <p className="text-xs font-semibold tracking-widest text-brand">
-          UNIDADES
-        </p>
-        <h1 className="mt-1 text-3xl font-bold text-foreground">Barbearias</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Gerencie as unidades cadastradas na plataforma.
-        </p>
-      </div>
-
+    <>
       <CriarBarbeariaForm />
 
       <div className="flex flex-col gap-2">
@@ -56,6 +49,22 @@ export default async function BarbeariasPage() {
           </p>
         )}
       </div>
+    </>
+  );
+}
+
+export default function BarbeariasPage() {
+  return (
+    <div className="mx-auto flex max-w-5xl flex-col gap-8">
+      <PageHeader
+        eyebrow="UNIDADES"
+        titulo="Barbearias"
+        descricao="Gerencie as unidades cadastradas na plataforma."
+      />
+
+      <Suspense fallback={<LoadingOverlay />}>
+        <ListaBarbearias />
+      </Suspense>
     </div>
   );
 }

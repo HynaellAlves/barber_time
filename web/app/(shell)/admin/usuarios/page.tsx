@@ -1,8 +1,11 @@
+import { Suspense } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { Users, Star, Check } from "lucide-react";
-import StatCard from "../../../components/StatCard";
+import StatCard from "@/app/components/StatCard";
 import NovoUsuarioModal from "./NovoUsuarioModal";
+import LoadingOverlay from "@/app/components/LoadingOverlay";
+import PageHeader from "@/app/components/PageHeader";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -19,7 +22,7 @@ type User = {
   barbeariaVinculos: { barbeariaId: string }[];
 };
 
-export default async function UsuariosPage() {
+async function PainelUsuarios() {
   const token = (await cookies()).get("token")?.value;
   if (!token) {
     redirect("/login");
@@ -47,18 +50,8 @@ export default async function UsuariosPage() {
   const totalAdmins = users.filter((u) => u.role === "ADMIN").length;
 
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-8">
-      <div className="flex items-center justify-between">
-        <div>
-          <p className="text-xs font-semibold tracking-widest text-brand">
-            CONTROLE DE ACESSO
-          </p>
-          <h1 className="mt-1 text-3xl font-bold text-foreground">Usuários</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Gerencie quem tem acesso à plataforma Barber Time.
-          </p>
-        </div>
-
+    <>
+      <div className="flex justify-end">
         <NovoUsuarioModal barbearias={barbearias} />
       </div>
 
@@ -129,6 +122,22 @@ export default async function UsuariosPage() {
         </tbody>
        </table>
       </div>
+    </>
+  );
+}
+
+export default function UsuariosPage() {
+  return (
+    <div className="mx-auto flex max-w-5xl flex-col gap-8">
+      <PageHeader
+        eyebrow="CONTROLE DE ACESSO"
+        titulo="Usuários"
+        descricao="Gerencie quem tem acesso à plataforma Barber Time."
+      />
+
+      <Suspense fallback={<LoadingOverlay />}>
+        <PainelUsuarios />
+      </Suspense>
     </div>
   );
 }
