@@ -5,9 +5,69 @@
 
 generator client {
   provider = "prisma-client"
-  output   = "../generated/prisma"
+  output   = "../src/generated/prisma"
 }
 
 datasource db {
   provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  BARBEIRO
+}
+
+model User {
+  id        String   @id @default(cuid())
+  nome      String
+  role      Role
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  credencial        Credencial?
+  barbeariaVinculos BarbeariaUsuario[]
+  sessoes           Sessao[]
+}
+
+model Credencial {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  senha     String
+  userId    String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id])
+}
+
+model Barbearia {
+  id        String   @id @default(cuid())
+  nome      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  usuarios BarbeariaUsuario[]
+}
+
+model BarbeariaUsuario {
+  id          String   @id @default(cuid())
+  barbeariaId String
+  userId      String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  barbearia Barbearia @relation(fields: [barbeariaId], references: [id])
+  user      User      @relation(fields: [userId], references: [id])
+
+  @@unique([barbeariaId, userId])
+}
+
+model Sessao {
+  id        String   @id @default(cuid())
+  userId    String
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
 }

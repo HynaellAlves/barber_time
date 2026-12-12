@@ -1,6 +1,6 @@
 # Diretrizes do Projeto
 
-Última atualização: 2026-12-11 (Firebase removido; stacks de Vercel, Render, PostgreSQL e Prisma adicionadas)
+Última atualização: 2026-12-12 (adicionadas dependências de autenticação: argon2, @nestjs/jwt, @prisma/adapter-pg, pg)
 
 OBRIGATÓRIO: o agente (Claude Code ou qualquer outro agente de IA atuando neste projeto) deve ler este arquivo por completo antes de qualquer execução, e seguir estritamente todas as regras aqui definidas. Nenhuma ação deve ferir o que está descrito abaixo.
 
@@ -22,6 +22,8 @@ Este arquivo nunca pode ser alterado sem confirmação explícita do dono do pro
   - ORM: Prisma 7 (versão estável; a versão 8 ainda é release candidate e não deve ser usada).
   - Hospedagem do frontend: Vercel.
   - Hospedagem do backend: Render (build nativo, sem Docker).
+  - Autenticação: argon2 (hash de senha) e @nestjs/jwt (emissão de JWT).
+  - Conexão com o banco (Prisma 7): @prisma/adapter-pg e pg (driver adapter obrigatório).
 
 ## Comunicação
 
