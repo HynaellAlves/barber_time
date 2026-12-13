@@ -8,6 +8,15 @@ try {
   // .env é opcional (ex: variáveis já definidas pelo ambiente de deploy)
 }
 
+const CATALOGO_PERMISSOES = [
+  { chave: 'usuarios.criar', descricao: 'Criar usuários.' },
+  { chave: 'usuarios.ler', descricao: 'Listar usuários.' },
+  { chave: 'usuarios.editar', descricao: 'Editar usuários.' },
+  { chave: 'usuarios.desativar', descricao: 'Desativar usuários.' },
+  { chave: 'barbearias.criar', descricao: 'Criar barbearias.' },
+  { chave: 'barbearias.ler', descricao: 'Listar barbearias.' },
+];
+
 async function main() {
   const email = process.env.SEED_ADMIN_EMAIL;
   const senha = process.env.SEED_ADMIN_SENHA;
@@ -20,23 +29,42 @@ async function main() {
     adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
   });
 
-  const existente = await prisma.credencial.findUnique({ where: { email } });
-  if (existente) {
-    console.log(`Já existe um usuário com o email ${email}. Nada a fazer.`);
-    await prisma.$disconnect();
-    return;
+  for (const permissao of CATALOGO_PERMISSOES) {
+    await prisma.permissao.upsert({
+      where: { chave: permissao.chave },
+      update: { descricao: permissao.descricao },
+      create: permissao,
+    });
   }
 
-  const senhaHash = await argon2.hash(senha);
-  const user = await prisma.user.create({
-    data: {
-      nome: 'Admin',
-      role: 'ADMIN',
-      credencial: { create: { email, senha: senhaHash } },
-    },
+  let user = await prisma.user.findFirst({
+    where: { credencial: { email } },
   });
 
-  console.log(`Admin inicial criado: ${user.id} (${email})`);
+  if (!user) {
+    const senhaHash = await argon2.hash(senha);
+    user = await prisma.user.create({
+      data: {
+        nome: 'Admin',
+        role: 'ADMIN',
+        credencial: { create: { email, senha: senhaHash } },
+      },
+    });
+    console.log(`Admin inicial criado: ${user.id} (${email})`);
+  } else {
+    console.log(`Já existe um usuário com o email ${email}.`);
+  }
+
+  const permissoes = await prisma.permissao.findMany();
+  for (const permissao of permissoes) {
+    await prisma.usuarioPermissao.upsert({
+      where: { userId_permissaoId: { userId: user.id, permissaoId: permissao.id } },
+      update: {},
+      create: { userId: user.id, permissaoId: permissao.id },
+    });
+  }
+
+  console.log(`Permissões do catálogo garantidas para o admin ${email}.`);
   await prisma.$disconnect();
 }
 

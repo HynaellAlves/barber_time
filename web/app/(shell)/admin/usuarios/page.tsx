@@ -6,6 +6,7 @@ import StatCard from "@/app/components/StatCard";
 import NovoUsuarioModal from "./NovoUsuarioModal";
 import LoadingOverlay from "@/app/components/LoadingOverlay";
 import PageHeader from "@/app/components/PageHeader";
+import UsuarioAcoes from "./UsuarioAcoes";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -18,9 +19,30 @@ type User = {
   id: string;
   nome: string;
   role: "ADMIN" | "BARBEIRO";
+  desactiveAt: string | null;
   credencial: { email: string };
   barbeariaVinculos: { barbeariaId: string }[];
 };
+
+async function BotaoNovoUsuario() {
+  const token = (await cookies()).get("token")?.value;
+  if (!token) {
+    redirect("/login");
+  }
+
+  const res = await fetch(`${API_URL}/barbearias`, {
+    headers: { Authorization: `Bearer ${token}` },
+    cache: "no-store",
+  });
+
+  if (res.status === 401) {
+    redirect("/login");
+  }
+
+  const barbearias: Barbearia[] = res.ok ? await res.json() : [];
+
+  return <NovoUsuarioModal barbearias={barbearias} />;
+}
 
 async function PainelUsuarios() {
   const token = (await cookies()).get("token")?.value;
@@ -51,10 +73,6 @@ async function PainelUsuarios() {
 
   return (
     <>
-      <div className="flex justify-end">
-        <NovoUsuarioModal barbearias={barbearias} />
-      </div>
-
       <div className="grid grid-cols-3 gap-4">
         <StatCard
           icon={Users}
@@ -84,6 +102,7 @@ async function PainelUsuarios() {
           <th className="px-5 py-3 font-medium">E-mail</th>
           <th className="px-5 py-3 font-medium">Barbearia</th>
           <th className="px-5 py-3 font-medium">Cargo</th>
+          <th className="px-5 py-3 font-medium"></th>
          </tr>
         </thead>
         <tbody>
@@ -100,21 +119,31 @@ async function PainelUsuarios() {
                 : "—"}
             </td>
             <td className="px-5 py-4">
-              <span
-                className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                  u.role === "ADMIN"
-                    ? "bg-brand/15 text-brand"
-                    : "bg-muted-bg text-muted-foreground"
-                }`}
-              >
-                {u.role}
-              </span>
+              <div className="flex items-center gap-2">
+                <span
+                  className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                    u.role === "ADMIN"
+                      ? "bg-brand/15 text-brand"
+                      : "bg-muted-bg text-muted-foreground"
+                  }`}
+                >
+                  {u.role}
+                </span>
+                {u.desactiveAt && (
+                  <span className="rounded-full bg-red-500/15 px-3 py-1 text-xs font-semibold text-red-500">
+                    Desativado
+                  </span>
+                )}
+              </div>
+            </td>
+            <td className="px-5 py-4">
+              <UsuarioAcoes user={u} barbearias={barbearias} />
             </td>
           </tr>
         ))}
         {users.length === 0 && (
           <tr>
-            <td colSpan={4} className="py-6 text-center text-sm text-muted-foreground">
+            <td colSpan={5} className="py-6 text-center text-sm text-muted-foreground">
               Nenhum usuário cadastrado ainda.
             </td>
           </tr>
@@ -129,11 +158,17 @@ async function PainelUsuarios() {
 export default function UsuariosPage() {
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-8">
-      <PageHeader
-        eyebrow="CONTROLE DE ACESSO"
-        titulo="Usuários"
-        descricao="Gerencie quem tem acesso à plataforma Barber Time."
-      />
+      <div className="flex items-start justify-between gap-4">
+        <PageHeader
+          eyebrow="CONTROLE DE ACESSO"
+          titulo="Usuários"
+          descricao="Gerencie quem tem acesso à plataforma Barber Time."
+        />
+
+        <Suspense fallback={null}>
+          <BotaoNovoUsuario />
+        </Suspense>
+      </div>
 
       <Suspense fallback={<LoadingOverlay />}>
         <PainelUsuarios />

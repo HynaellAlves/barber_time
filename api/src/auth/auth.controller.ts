@@ -20,7 +20,7 @@ export class AuthController {
 
   @Get('me')
   @UseGuards(JwtAuthGuard)
-  async me(@Req() request: { user: { userId: string } }) {
-    return this.authService.me(request.user.userId);
+  async me(@Req() request: { user: { userId: string; permissoes: string[] } }) {
+    return this.authService.me(request.user.userId, request.user.permissoes);
   }
 }

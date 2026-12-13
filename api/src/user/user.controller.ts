@@ -1,7 +1,8 @@
-import { Body, Controller, Get, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, UseGuards } from '@nestjs/common';
 import { UserService } from './user.service.js';
 import { Role } from '../generated/prisma/enums.js';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
+import { UserPermissaoGuard } from './user-permissao.guard.js';
 
 interface CreateUserBody {
   nome: string;
@@ -11,8 +12,14 @@ interface CreateUserBody {
   barbeariaId?: string;
 }
 
+interface UpdateUserBody {
+  nome?: string;
+  email?: string;
+  barbeariaId?: string;
+}
+
 @Controller('users')
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, UserPermissaoGuard)
 export class UserController {
   constructor(private readonly userService: UserService) {}
 
@@ -24,5 +31,15 @@ export class UserController {
   @Get()
   findAll() {
     return this.userService.findAll();
+  }
+
+  @Patch(':id')
+  update(@Param('id') id: string, @Body() body: UpdateUserBody) {
+    return this.userService.update(id, body);
+  }
+
+  @Delete(':id')
+  desativar(@Param('id') id: string) {
+    return this.userService.desativar(id);
   }
 }

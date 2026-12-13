@@ -5,6 +5,7 @@ import { createContext, useContext } from "react";
 export type Me = {
   nome: string;
   email: string;
+  permissoes: string[];
 };
 
 const MeContext = createContext<Me | null>(null);

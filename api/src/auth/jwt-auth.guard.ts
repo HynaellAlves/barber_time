@@ -25,7 +25,15 @@ export class JwtAuthGuard implements CanActivate {
         throw new UnauthorizedException('Sessão inválida ou encerrada.');
       }
 
-      request.user = payload;
+      const permissoes = await this.prisma.usuarioPermissao.findMany({
+        where: { userId: payload.userId, deletedAt: null },
+        select: { permissao: { select: { chave: true } } },
+      });
+
+      request.user = {
+        ...payload,
+        permissoes: permissoes.map((p) => p.permissao.chave),
+      };
       request.token = token;
       return true;
     } catch (err) {

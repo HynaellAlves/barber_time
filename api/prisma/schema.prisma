@@ -18,15 +18,17 @@ enum Role {
 }
 
 model User {
-  id        String   @id @default(cuid())
-  nome      String
-  role      Role
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id          String    @id @default(cuid())
+  nome        String
+  role        Role
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  desactiveAt DateTime?
 
   credencial        Credencial?
   barbeariaVinculos BarbeariaUsuario[]
   sessoes           Sessao[]
+  permissoes        UsuarioPermissao[]
 }
 
 model Credencial {
@@ -60,6 +62,28 @@ model BarbeariaUsuario {
   user      User      @relation(fields: [userId], references: [id])
 
   @@unique([barbeariaId, userId])
+}
+
+model Permissao {
+  id        String   @id @default(cuid())
+  chave     String   @unique
+  descricao String
+  createdAt DateTime @default(now())
+
+  usuarios UsuarioPermissao[]
+}
+
+model UsuarioPermissao {
+  id          String    @id @default(cuid())
+  userId      String
+  permissaoId String
+  createdAt   DateTime  @default(now())
+  deletedAt   DateTime?
+
+  user      User      @relation(fields: [userId], references: [id])
+  permissao Permissao @relation(fields: [permissaoId], references: [id])
+
+  @@unique([userId, permissaoId])
 }
 
 model Sessao {

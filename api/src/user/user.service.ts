@@ -11,6 +11,12 @@ interface CreateUserInput {
   barbeariaId?: string;
 }
 
+interface UpdateUserInput {
+  nome?: string;
+  email?: string;
+  barbeariaId?: string;
+}
+
 @Injectable()
 export class UserService {
   constructor(private readonly prisma: PrismaService) {}
@@ -80,6 +86,84 @@ export class UserService {
         nome: true,
         role: true,
         createdAt: true,
+        desactiveAt: true,
+        credencial: { select: { email: true } },
+        barbeariaVinculos: { select: { barbeariaId: true } },
+      },
+    });
+  }
+
+  async update(id: string, data: UpdateUserInput) {
+    const user = await this.prisma.user.findUnique({ where: { id } });
+    if (!user) {
+      throw new BadRequestException('Usuário não encontrado.');
+    }
+
+    if (data.barbeariaId) {
+      if (user.role !== 'BARBEIRO') {
+        throw new BadRequestException('Apenas usuários BARBEIRO podem ser vinculados a uma barbearia.');
+      }
+
+      const barbearia = await this.prisma.barbearia.findUnique({
+        where: { id: data.barbeariaId },
+      });
+
+      if (!barbearia) {
+        throw new BadRequestException('Barbearia informada não existe.');
+      }
+    }
+
+    return this.prisma.$transaction(async (tx) => {
+      if (data.nome || data.email) {
+        await tx.user.update({
+          where: { id },
+          data: {
+            ...(data.nome ? { nome: data.nome } : {}),
+            ...(data.email
+              ? { credencial: { update: { email: data.email } } }
+              : {}),
+          },
+        });
+      }
+
+      if (data.barbeariaId) {
+        await tx.barbeariaUsuario.upsert({
+          where: { barbeariaId_userId: { barbeariaId: data.barbeariaId, userId: id } },
+          update: {},
+          create: { barbeariaId: data.barbeariaId, userId: id },
+        });
+      }
+
+      return tx.user.findUniqueOrThrow({
+        where: { id },
+        select: {
+          id: true,
+          nome: true,
+          role: true,
+          createdAt: true,
+          desactiveAt: true,
+          credencial: { select: { email: true } },
+          barbeariaVinculos: { select: { barbeariaId: true } },
+        },
+      });
+    });
+  }
+
+  async desativar(id: string) {
+    const user = await this.prisma.user.findUnique({ where: { id } });
+    if (!user) {
+      throw new BadRequestException('Usuário não encontrado.');
+    }
+
+    return this.prisma.user.update({
+      where: { id },
+      data: { desactiveAt: new Date() },
+      select: {
+        id: true,
+        nome: true,
+        role: true,
+        createdAt: true,
+        desactiveAt: true,
         credencial: { select: { email: true } },
         barbeariaVinculos: { select: { barbeariaId: true } },
       },

@@ -51,7 +51,7 @@ export class AuthService {
     });
   }
 
-  async me(userId: string) {
+  async me(userId: string, permissoes: string[]) {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
       include: { credencial: true },
@@ -65,6 +65,7 @@ export class AuthService {
       nome: user.nome,
       email: user.credencial?.email,
       role: user.role,
+      permissoes,
     };
   }
 }
