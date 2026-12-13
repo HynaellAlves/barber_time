@@ -15,6 +15,7 @@ const CATALOGO_PERMISSOES = [
   { chave: 'usuarios.desativar', descricao: 'Desativar usuários.' },
   { chave: 'barbearias.criar', descricao: 'Criar barbearias.' },
   { chave: 'barbearias.ler', descricao: 'Listar barbearias.' },
+  { chave: 'barbearias.editar', descricao: 'Editar barbearias.' },
 ];
 
 async function main() {

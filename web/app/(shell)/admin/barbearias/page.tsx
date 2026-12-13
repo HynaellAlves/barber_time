@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import CriarBarbeariaForm from "./CriarBarbeariaForm";
+import BarbeariaAcoes from "./BarbeariaAcoes";
 import LoadingOverlay from "@/app/components/LoadingOverlay";
 import PageHeader from "@/app/components/PageHeader";
 
@@ -40,7 +41,10 @@ async function ListaBarbearias() {
             className="flex items-center justify-between rounded-xl border border-border-subtle bg-background px-5 py-4"
           >
             <p className="text-sm font-medium text-foreground">{b.nome}</p>
-            <span className="text-xs text-muted-foreground">{b.id}</span>
+            <div className="flex items-center gap-3">
+              <span className="text-xs text-muted-foreground">{b.id}</span>
+              <BarbeariaAcoes barbearia={b} />
+            </div>
           </div>
         ))}
         {barbearias.length === 0 && (

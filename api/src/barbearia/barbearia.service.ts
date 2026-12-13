@@ -12,4 +12,8 @@ export class BarbeariaService {
   findAll() {
     return this.prisma.barbearia.findMany();
   }
+
+  update(id: string, data: { nome: string }) {
+    return this.prisma.barbearia.update({ where: { id }, data });
+  }
 }
