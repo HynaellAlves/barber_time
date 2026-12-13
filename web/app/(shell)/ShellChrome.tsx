@@ -3,14 +3,15 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Scissors, User, LogOut, LayoutDashboard, Store, Users, ShieldCheck, Sun, Moon } from "lucide-react";
+import { Scissors, User, LogOut, LayoutDashboard, Store, Users, ShieldCheck, KeyRound, Sun, Moon } from "lucide-react";
 import { useMe } from "./MeContext";
 
 const TABS = [
   { href: "/admin", label: "Visão geral", icon: LayoutDashboard, permissao: null },
   { href: "/admin/barbearias", label: "Barbearias", icon: Store, permissao: "barbearias.ler" },
   { href: "/admin/usuarios", label: "Usuários", icon: Users, permissao: "usuarios.ler" },
-  { href: "/admin/permissoes", label: "Permissões", icon: ShieldCheck, permissao: "perfis.ler" },
+  { href: "/admin/perfis", label: "Perfis", icon: ShieldCheck, permissao: "perfis.ler" },
+  { href: "/admin/permissoes", label: "Permissões", icon: KeyRound, permissao: "perfis.ler" },
 ];
 
 export default function ShellChrome({
