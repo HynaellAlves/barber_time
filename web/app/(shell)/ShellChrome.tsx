@@ -3,13 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Scissors, User, LogOut, LayoutDashboard, Store, Users, Sun, Moon } from "lucide-react";
+import { Scissors, User, LogOut, LayoutDashboard, Store, Users, ShieldCheck, Sun, Moon } from "lucide-react";
 import { useMe } from "./MeContext";
 
 const TABS = [
-  { href: "/admin", label: "Visão geral", icon: LayoutDashboard },
-  { href: "/admin/barbearias", label: "Barbearias", icon: Store },
-  { href: "/admin/usuarios", label: "Usuários", icon: Users },
+  { href: "/admin", label: "Visão geral", icon: LayoutDashboard, permissao: null },
+  { href: "/admin/barbearias", label: "Barbearias", icon: Store, permissao: "barbearias.ler" },
+  { href: "/admin/usuarios", label: "Usuários", icon: Users, permissao: "usuarios.ler" },
+  { href: "/admin/permissoes", label: "Permissões", icon: ShieldCheck, permissao: "perfis.ler" },
 ];
 
 export default function ShellChrome({
@@ -100,7 +101,7 @@ export default function ShellChrome({
       <main className="flex-1 px-4 py-8 pt-24 pb-24 sm:px-8 sm:pb-8 sm:pl-24">{children}</main>
 
       <div className="fixed inset-x-0 bottom-6 z-50 flex justify-center gap-3 sm:left-6 sm:top-24 sm:inset-x-auto sm:bottom-auto sm:flex-col">
-        {TABS.map((tab) => {
+        {TABS.filter((tab) => !tab.permissao || me?.permissoes.includes(tab.permissao)).map((tab) => {
           const active = pathname === tab.href;
           const Icon = tab.icon;
           return (

@@ -28,7 +28,6 @@ model User {
   credencial        Credencial?
   barbeariaVinculos BarbeariaUsuario[]
   sessoes           Sessao[]
-  permissoes        UsuarioPermissao[]
 }
 
 model Credencial {
@@ -70,20 +69,30 @@ model Permissao {
   descricao String
   createdAt DateTime @default(now())
 
-  usuarios UsuarioPermissao[]
+  perfis PerfilPermissao[]
 }
 
-model UsuarioPermissao {
+model Perfil {
   id          String    @id @default(cuid())
-  userId      String
+  role        Role      @unique
+  descricao   String
+  createdAt   DateTime  @default(now())
+  desactiveAt DateTime?
+
+  permissoes PerfilPermissao[]
+}
+
+model PerfilPermissao {
+  id          String    @id @default(cuid())
+  perfilId    String
   permissaoId String
   createdAt   DateTime  @default(now())
   deletedAt   DateTime?
 
-  user      User      @relation(fields: [userId], references: [id])
+  perfil    Perfil    @relation(fields: [perfilId], references: [id])
   permissao Permissao @relation(fields: [permissaoId], references: [id])
 
-  @@unique([userId, permissaoId])
+  @@unique([perfilId, permissaoId])
 }
 
 model Sessao {

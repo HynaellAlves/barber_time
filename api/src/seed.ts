@@ -16,6 +16,13 @@ const CATALOGO_PERMISSOES = [
   { chave: 'barbearias.criar', descricao: 'Criar barbearias.' },
   { chave: 'barbearias.ler', descricao: 'Listar barbearias.' },
   { chave: 'barbearias.editar', descricao: 'Editar barbearias.' },
+  { chave: 'perfis.ler', descricao: 'Listar perfis e suas permissões.' },
+  { chave: 'perfis.editar', descricao: 'Atribuir/revogar permissões de um perfil.' },
+];
+
+const CATALOGO_PERFIS = [
+  { role: 'ADMIN' as const, descricao: 'Administrador do sistema.' },
+  { role: 'BARBEIRO' as const, descricao: 'Barbeiro.' },
 ];
 
 async function main() {
@@ -38,34 +45,43 @@ async function main() {
     });
   }
 
-  let user = await prisma.user.findFirst({
+  for (const perfil of CATALOGO_PERFIS) {
+    await prisma.perfil.upsert({
+      where: { role: perfil.role },
+      update: { descricao: perfil.descricao },
+      create: perfil,
+    });
+  }
+
+  const user = await prisma.user.findFirst({
     where: { credencial: { email } },
   });
 
   if (!user) {
     const senhaHash = await argon2.hash(senha);
-    user = await prisma.user.create({
+    const novoUser = await prisma.user.create({
       data: {
         nome: 'Admin',
         role: 'ADMIN',
         credencial: { create: { email, senha: senhaHash } },
       },
     });
-    console.log(`Admin inicial criado: ${user.id} (${email})`);
+    console.log(`Admin inicial criado: ${novoUser.id} (${email})`);
   } else {
     console.log(`Já existe um usuário com o email ${email}.`);
   }
 
+  const perfilAdmin = await prisma.perfil.findUniqueOrThrow({ where: { role: 'ADMIN' } });
   const permissoes = await prisma.permissao.findMany();
   for (const permissao of permissoes) {
-    await prisma.usuarioPermissao.upsert({
-      where: { userId_permissaoId: { userId: user.id, permissaoId: permissao.id } },
+    await prisma.perfilPermissao.upsert({
+      where: { perfilId_permissaoId: { perfilId: perfilAdmin.id, permissaoId: permissao.id } },
       update: {},
-      create: { userId: user.id, permissaoId: permissao.id },
+      create: { perfilId: perfilAdmin.id, permissaoId: permissao.id },
     });
   }
 
-  console.log(`Permissões do catálogo garantidas para o admin ${email}.`);
+  console.log('Permissões do catálogo garantidas para o perfil ADMIN.');
   await prisma.$disconnect();
 }
 

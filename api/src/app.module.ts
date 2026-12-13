@@ -5,9 +5,10 @@ import { PrismaModule } from './prisma/prisma.module.js';
 import { BarbeariaModule } from './barbearia/barbearia.module.js';
 import { UserModule } from './user/user.module.js';
 import { AuthModule } from './auth/auth.module.js';
+import { PerfilModule } from './perfil/perfil.module.js';
 
 @Module({
-  imports: [PrismaModule, BarbeariaModule, UserModule, AuthModule],
+  imports: [PrismaModule, BarbeariaModule, UserModule, AuthModule, PerfilModule],
   controllers: [AppController],
   providers: [AppService],
 })
