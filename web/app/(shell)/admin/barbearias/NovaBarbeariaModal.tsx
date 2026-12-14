@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Plus, X, Store } from "lucide-react";
+import { Plus, X, Check, Store } from "lucide-react";
 import { useToast } from "@/app/components/ToastProvider";
 import Button from "@/app/components/Button";
 
@@ -43,8 +43,7 @@ export default function NovaBarbeariaModal() {
 
   return (
     <>
-      <Button onClick={() => setMostrarForm(true)} className="w-full sm:w-auto">
-        <Plus size={16} />
+      <Button icon={Plus} onClick={() => setMostrarForm(true)} className="w-full sm:w-auto">
         Nova barbearia
       </Button>
 
@@ -79,7 +78,7 @@ export default function NovaBarbeariaModal() {
 
               {erro && <p className="text-sm text-red-500">{erro}</p>}
 
-              <Button type="submit" carregando={criando} className="mt-1 w-full py-2.5">
+              <Button type="submit" icon={Check} carregando={criando} className="mt-1 w-full py-2.5">
                 Criar barbearia
               </Button>
             </form>

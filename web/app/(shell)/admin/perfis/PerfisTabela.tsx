@@ -83,8 +83,7 @@ export default function PerfisTabela({
           ]}
           acoes={(entrarEmEdicao) =>
             podeEditar && (
-              <Button variant="ghost" onClick={entrarEmEdicao}>
-                <Pencil size={14} />
+              <Button variant="ghost" icon={Pencil} onClick={entrarEmEdicao}>
                 Editar permissões
               </Button>
             )

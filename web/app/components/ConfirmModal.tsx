@@ -1,17 +1,20 @@
 "use client";
 
+import { X, type LucideIcon } from "lucide-react";
 import Button from "@/app/components/Button";
 
 export default function ConfirmModal({
   titulo,
   mensagem,
   carregando = false,
+  icon,
   onConfirm,
   onClose,
 }: {
   titulo: string;
   mensagem: string;
   carregando?: boolean;
+  icon?: LucideIcon;
   onConfirm: () => void;
   onClose: () => void;
 }) {
@@ -28,10 +31,22 @@ export default function ConfirmModal({
         <p className="mt-2 text-sm text-muted-foreground">{mensagem}</p>
 
         <div className="mt-6 flex justify-end gap-2">
-          <Button variant="ghost" onClick={onClose} disabled={carregando} className="font-semibold">
+          <Button
+            variant="ghost"
+            icon={X}
+            onClick={onClose}
+            disabled={carregando}
+            className="font-semibold"
+          >
             Cancelar
           </Button>
-          <Button variant="danger" onClick={onConfirm} carregando={carregando} className="!text-white !bg-red-500 hover:!bg-red-600">
+          <Button
+            variant="danger"
+            icon={icon}
+            onClick={onConfirm}
+            carregando={carregando}
+            className="!text-white !bg-red-500 hover:!bg-red-600"
+          >
             Confirmar
           </Button>
         </div>

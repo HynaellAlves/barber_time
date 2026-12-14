@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { Eye, EyeOff, Scissors } from "lucide-react";
+import { Eye, EyeOff, Scissors, LogIn } from "lucide-react";
 import Button from "@/app/components/Button";
 
 export default function LoginPage() {
@@ -111,6 +111,7 @@ export default function LoginPage() {
 
           <Button
             type="submit"
+            icon={LogIn}
             carregando={carregando}
             className="mt-2 w-full rounded-md !bg-brand-strong py-2.5 text-sm font-medium !text-white hover:!bg-brand-stronger"
           >

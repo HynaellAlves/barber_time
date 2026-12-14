@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Pencil } from "lucide-react";
+import { Pencil, X, Check } from "lucide-react";
 import { useMe } from "../../MeContext";
 import { useToast } from "@/app/components/ToastProvider";
 import Button from "@/app/components/Button";
@@ -25,8 +25,7 @@ export function BarbeariaAcoesBotoes({
   }
 
   return (
-    <Button variant="ghost" onClick={onEditar}>
-      <Pencil size={14} />
+    <Button variant="ghost" icon={Pencil} onClick={onEditar}>
       Editar
     </Button>
   );
@@ -88,10 +87,16 @@ export function BarbeariaFormEdicao({
       {erro && <p className="text-sm text-red-500">{erro}</p>}
 
       <div className="mt-1 flex justify-end gap-2">
-        <Button variant="ghost" onClick={onCancelar} disabled={salvando} className="font-semibold">
+        <Button
+          variant="ghost"
+          icon={X}
+          onClick={onCancelar}
+          disabled={salvando}
+          className="font-semibold"
+        >
           Cancelar
         </Button>
-        <Button type="submit" carregando={salvando}>
+        <Button type="submit" icon={Check} carregando={salvando}>
           Salvar
         </Button>
       </div>

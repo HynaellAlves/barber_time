@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { X, Check } from "lucide-react";
 import { useToast } from "@/app/components/ToastProvider";
 import Button from "@/app/components/Button";
 
@@ -102,10 +103,16 @@ export default function EditarPermissoesCampos({
       </div>
 
       <div className="flex justify-end gap-2 pt-2">
-        <Button variant="ghost" onClick={onCancelar} disabled={salvando} className="font-semibold">
+        <Button
+          variant="ghost"
+          icon={X}
+          onClick={onCancelar}
+          disabled={salvando}
+          className="font-semibold"
+        >
           Cancelar
         </Button>
-        <Button onClick={salvar} carregando={salvando}>
+        <Button icon={Check} onClick={salvar} carregando={salvando}>
           Salvar
         </Button>
       </div>

@@ -95,11 +95,11 @@ export default function ShellChrome({
             <div className="my-1 border-t border-border-subtle" />
             <Button
               variant="danger"
+              icon={LogOut}
               onClick={handleLogout}
               carregando={saindo}
               className="w-full justify-start !text-red-500"
             >
-              <LogOut size={14} />
               Sair da conta
             </Button>
           </div>
