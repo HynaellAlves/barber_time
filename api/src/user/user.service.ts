@@ -155,9 +155,44 @@ export class UserService {
       throw new BadRequestException('Usuário não encontrado.');
     }
 
-    return this.prisma.user.update({
+    const usuarioDesativado = await this.prisma.user.update({
       where: { id },
       data: { desactiveAt: new Date() },
+      select: {
+        id: true,
+        nome: true,
+        role: true,
+        createdAt: true,
+        desactiveAt: true,
+        credencial: { select: { email: true } },
+        barbeariaVinculos: { select: { barbeariaId: true } },
+      },
+    });
+
+    const sessaoMaisRecente = await this.prisma.sessao.findFirst({
+      where: { userId: id, deletedAt: null },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    if (sessaoMaisRecente) {
+      await this.prisma.sessao.update({
+        where: { id: sessaoMaisRecente.id },
+        data: { deletedAt: new Date() },
+      });
+    }
+
+    return usuarioDesativado;
+  }
+
+  async reativar(id: string) {
+    const user = await this.prisma.user.findUnique({ where: { id } });
+    if (!user) {
+      throw new BadRequestException('Usuário não encontrado.');
+    }
+
+    return this.prisma.user.update({
+      where: { id },
+      data: { desactiveAt: null },
       select: {
         id: true,
         nome: true,

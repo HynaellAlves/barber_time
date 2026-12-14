@@ -26,6 +26,10 @@ export class AuthService {
       throw new UnauthorizedException('Email ou senha inválidos.');
     }
 
+    if (credencial.user.desactiveAt) {
+      throw new UnauthorizedException('Usuário desativado.');
+    }
+
     const token = await this.jwtService.signAsync({
       userId: credencial.user.id,
       role: credencial.user.role,

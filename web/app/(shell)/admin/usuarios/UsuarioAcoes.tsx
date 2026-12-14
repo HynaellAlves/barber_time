@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Pencil, Ban } from "lucide-react";
+import { Pencil, Ban, RotateCcw } from "lucide-react";
 import { useMe } from "../../MeContext";
 import { useToast } from "@/app/components/ToastProvider";
 import Button from "@/app/components/Button";
@@ -33,6 +33,7 @@ export function UsuarioAcoesBotoes({
   const router = useRouter();
   const { toast } = useToast();
   const [desativando, setDesativando] = useState(false);
+  const [reativando, setReativando] = useState(false);
   const [confirmandoDesativar, setConfirmandoDesativar] = useState(false);
 
   const podeEditar = me?.permissoes.includes("usuarios.editar") ?? false;
@@ -40,7 +41,7 @@ export function UsuarioAcoesBotoes({
 
   async function desativar() {
     setDesativando(true);
-    const res = await fetch(`/api/users/${user.id}`, { method: "DELETE" });
+    const res = await fetch(`/api/users/${user.id}/desativar`, { method: "POST" });
 
     if (!res.ok) {
       toast("Erro ao desativar usuário.", "error");
@@ -50,6 +51,20 @@ export function UsuarioAcoesBotoes({
 
     setConfirmandoDesativar(false);
     toast("Usuário desativado com sucesso.", "success");
+    router.refresh();
+  }
+
+  async function reativar() {
+    setReativando(true);
+    const res = await fetch(`/api/users/${user.id}/reativar`, { method: "POST" });
+
+    if (!res.ok) {
+      toast("Erro ao reativar usuário.", "error");
+      setReativando(false);
+      return;
+    }
+
+    toast("Usuário reativado com sucesso.", "success");
     router.refresh();
   }
 
@@ -69,6 +84,12 @@ export function UsuarioAcoesBotoes({
         <Button variant="danger" onClick={() => setConfirmandoDesativar(true)}>
           <Ban size={14} />
           Desativar
+        </Button>
+      )}
+      {podeDesativar && user.desactiveAt && (
+        <Button variant="ghost" onClick={reativar} carregando={reativando}>
+          <RotateCcw size={14} />
+          Reativar
         </Button>
       )}
 

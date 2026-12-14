@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post, UseGuards } from '@nestjs/common';
 import { UserService } from './user.service.js';
 import { Role } from '../generated/prisma/enums.js';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
@@ -38,8 +38,13 @@ export class UserController {
     return this.userService.update(id, body);
   }
 
-  @Delete(':id')
+  @Post(':id/desativar')
   desativar(@Param('id') id: string) {
     return this.userService.desativar(id);
+  }
+
+  @Post(':id/reativar')
+  reativar(@Param('id') id: string) {
+    return this.userService.reativar(id);
   }
 }

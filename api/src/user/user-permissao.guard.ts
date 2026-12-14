@@ -4,14 +4,18 @@ const ACAO_POR_METODO: Record<string, string> = {
   POST: 'criar',
   GET: 'ler',
   PATCH: 'editar',
-  DELETE: 'desativar',
 };
 
 @Injectable()
 export class UserPermissaoGuard implements CanActivate {
   canActivate(context: ExecutionContext): boolean {
     const request = context.switchToHttp().getRequest();
-    const acao = ACAO_POR_METODO[request.method];
+    const url: string = request.route?.path ?? request.url;
+
+    const acao =
+      request.method === 'POST' && /\/(desativar|reativar)$/.test(url)
+        ? 'desativar'
+        : ACAO_POR_METODO[request.method];
     const chave = `usuarios.${acao}`;
 
     if (!acao || !request.user?.permissoes?.includes(chave)) {

@@ -25,6 +25,19 @@ export class JwtAuthGuard implements CanActivate {
         throw new UnauthorizedException('Sessão inválida ou encerrada.');
       }
 
+      const user = await this.prisma.user.findUnique({
+        where: { id: payload.userId },
+        select: { desactiveAt: true },
+      });
+
+      if (!user || user.desactiveAt) {
+        await this.prisma.sessao.update({
+          where: { token },
+          data: { deletedAt: new Date() },
+        });
+        throw new UnauthorizedException('Usuário desativado.');
+      }
+
       const perfil = await this.prisma.perfil.findUnique({
         where: { role: payload.role },
         include: {
