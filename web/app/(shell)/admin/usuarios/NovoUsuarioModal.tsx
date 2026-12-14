@@ -63,13 +63,10 @@ export default function NovoUsuarioModal({ barbearias }: { barbearias: Barbearia
 
   return (
     <>
-      <button
-        onClick={() => setMostrarForm(true)}
-        className="flex cursor-pointer items-center gap-1.5 rounded-md bg-brand px-4 py-2 text-sm font-semibold text-surface hover:bg-brand-light"
-      >
+      <Button onClick={() => setMostrarForm(true)} className="w-full sm:w-auto">
         <Plus size={16} />
         Novo usuário
-      </button>
+      </Button>
 
       {mostrarForm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4">

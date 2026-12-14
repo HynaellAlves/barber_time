@@ -29,7 +29,7 @@ export default function Button({
   return (
     <button
       disabled={disabled || carregando}
-      className={`cursor-pointer transition-colors disabled:cursor-not-allowed disabled:opacity-70 ${VARIANTE_CLASSNAME[variant]} ${className}`}
+      className={`cursor-pointer whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-70 ${VARIANTE_CLASSNAME[variant]} ${className}`}
       {...props}
     >
       {carregando ? <Loader2 size={18} className="animate-spin" /> : children}

@@ -2,9 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Scissors, User, LogOut, LayoutDashboard, Store, Users, ShieldCheck, KeyRound, Sun, Moon } from "lucide-react";
 import { useMe } from "./MeContext";
+import Button from "@/app/components/Button";
 
 const TABS = [
   { href: "/admin", label: "Visão geral", icon: LayoutDashboard, permissao: null },
@@ -21,13 +22,17 @@ export default function ShellChrome({
 }) {
   const me = useMe();
   const pathname = usePathname();
+  const router = useRouter();
   const [menuAberto, setMenuAberto] = useState(false);
   const [tema, setTema] = useState<"light" | "dark">("light");
+  const [saindo, setSaindo] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
   async function handleLogout() {
+    setSaindo(true);
     await fetch("/api/auth/logout", { method: "POST" });
-    window.location.href = "/login";
+    router.push("/login");
+    router.refresh();
   }
 
   function alternarTema() {
@@ -88,13 +93,15 @@ export default function ShellChrome({
               </div>
             )}
             <div className="my-1 border-t border-border-subtle" />
-            <button
+            <Button
+              variant="danger"
               onClick={handleLogout}
-              className="flex w-full cursor-pointer items-center gap-2 rounded-md px-3 py-2 text-left text-sm text-red-500 hover:bg-muted-bg"
+              carregando={saindo}
+              className="w-full justify-start !text-red-500"
             >
               <LogOut size={14} />
               Sair da conta
-            </button>
+            </Button>
           </div>
         )}
       </div>

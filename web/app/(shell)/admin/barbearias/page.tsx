@@ -36,7 +36,7 @@ async function PainelBarbearias() {
 export default function BarbeariasPage() {
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-8">
-      <div className="flex items-start justify-between gap-4">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <PageHeader
           eyebrow="UNIDADES"
           titulo="Barbearias"

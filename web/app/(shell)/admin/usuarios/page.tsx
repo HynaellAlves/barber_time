@@ -73,7 +73,7 @@ async function PainelUsuarios() {
 
   return (
     <>
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 gap-4 min-[950px]:grid-cols-3">
         <StatCard
           icon={Users}
           value={totalUsuarios}
@@ -102,7 +102,7 @@ async function PainelUsuarios() {
 export default function UsuariosPage() {
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-8">
-      <div className="flex items-start justify-between gap-4">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <PageHeader
           eyebrow="CONTROLE DE ACESSO"
           titulo="Usuários"

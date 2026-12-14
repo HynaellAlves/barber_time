@@ -43,7 +43,7 @@ export default function NovaBarbeariaModal() {
 
   return (
     <>
-      <Button onClick={() => setMostrarForm(true)}>
+      <Button onClick={() => setMostrarForm(true)} className="w-full sm:w-auto">
         <Plus size={16} />
         Nova barbearia
       </Button>
