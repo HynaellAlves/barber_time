@@ -93,7 +93,7 @@ export default function PerfisTabela({
               perfil={selecionado}
               catalogo={catalogo}
               onSalvo={() => {
-                sairDaEdicao();
+                setSelecionado(null);
                 router.refresh();
               }}
               onCancelar={sairDaEdicao}
