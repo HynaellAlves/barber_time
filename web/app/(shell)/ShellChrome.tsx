@@ -60,12 +60,14 @@ export default function ShellChrome({
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
-      <Link href="/" className="fixed left-6 top-6 z-50 flex items-center gap-2">
-        <Scissors size={20} className="text-brand" />
-        <span className="text-lg font-bold text-foreground">
-          BARBER <span className="text-brand">TIME</span>
-        </span>
-      </Link>
+      <div className="flex px-4 pt-6 sm:px-8">
+        <Link href="/" className="flex items-center gap-2">
+          <Scissors size={20} className="text-brand" />
+          <span className="text-lg font-bold text-foreground">
+            BARBER <span className="text-brand">TIME</span>
+          </span>
+        </Link>
+      </div>
 
       <button
         onClick={alternarTema}
@@ -106,7 +108,7 @@ export default function ShellChrome({
         )}
       </div>
 
-      <main className="flex-1 px-4 py-8 pt-24 pb-24 sm:px-8 sm:pb-8 sm:pl-24">{children}</main>
+      <main className="flex-1 px-4 py-8 pb-24 sm:px-8 sm:pb-8 sm:pl-24">{children}</main>
 
       <div className="fixed inset-x-0 bottom-6 z-50 flex justify-center gap-3 sm:left-6 sm:top-24 sm:inset-x-auto sm:bottom-auto sm:flex-col">
         {TABS.filter((tab) => !tab.permissao || me?.permissoes.includes(tab.permissao)).map((tab) => {
