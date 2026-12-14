@@ -37,12 +37,11 @@ export default function UsuariosTabela({
 
   return (
     <>
-      <Table headers={["Nome", "E-mail", "Barbearia", "Cargo"]}>
+      <Table headers={["Nome", "E-mail", "Cargo"]}>
         {users.map((u) => (
           <TableRow key={u.id} onClick={() => setSelecionado(u)}>
             <td className="px-5 py-4 font-medium text-foreground">{u.nome}</td>
             <td className="px-5 py-4 text-muted-foreground">{u.credencial.email}</td>
-            <td className="px-5 py-4 text-muted-foreground">{nomeBarbearia(u)}</td>
             <td className="px-5 py-4">
               <div className="flex items-center gap-2">
                 <span
@@ -65,7 +64,7 @@ export default function UsuariosTabela({
         ))}
         {users.length === 0 && (
           <tr>
-            <td colSpan={4} className="py-6 text-center text-sm text-muted-foreground">
+            <td colSpan={3} className="py-6 text-center text-sm text-muted-foreground">
               Nenhum usuário cadastrado ainda.
             </td>
           </tr>
@@ -91,6 +90,7 @@ export default function UsuariosTabela({
               user={selecionado}
               barbearias={barbearias}
               onSalvo={sairDaEdicao}
+              onCancelar={sairDaEdicao}
             />
           )}
         />

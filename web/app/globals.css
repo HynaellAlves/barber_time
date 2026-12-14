@@ -3,7 +3,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #f5f6f5;
+  --background: #f2e9e1;
   --foreground: #171717;
   --muted-foreground: #71717a;
   --border-subtle: #e4e4e7;

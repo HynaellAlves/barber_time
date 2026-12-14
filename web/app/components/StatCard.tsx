@@ -9,7 +9,7 @@ type StatCardProps = {
 
 export default function StatCard({ icon: Icon, value, label, description }: StatCardProps) {
   return (
-    <div className="rounded-xl border border-border-subtle bg-background p-5">
+    <div className="rounded-xl border border-border-subtle bg-muted-bg p-5">
       <div className="flex items-center gap-3">
         <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-brand/15 text-brand">
           <Icon size={20} />

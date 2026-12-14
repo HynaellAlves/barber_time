@@ -114,7 +114,7 @@ export default function ShellChrome({
               className={`flex h-12 w-12 cursor-pointer items-center justify-center rounded-full shadow-xl ring-1 transition-colors ${
                 active
                   ? "bg-brand text-surface ring-brand"
-                  : "bg-background text-muted-foreground ring-border-subtle hover:bg-muted-bg hover:text-foreground"
+                  : "bg-background text-muted-foreground ring-border-subtle hover:bg-brand hover:text-surface hover:ring-brand"
               }`}
             >
               <Icon size={20} />

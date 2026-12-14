@@ -89,10 +89,12 @@ export function UsuarioFormEdicao({
   user,
   barbearias,
   onSalvo,
+  onCancelar,
 }: {
   user: User;
   barbearias: Barbearia[];
   onSalvo: () => void;
+  onCancelar: () => void;
 }) {
   const router = useRouter();
   const { toast } = useToast();
@@ -178,9 +180,14 @@ export function UsuarioFormEdicao({
 
       {erro && <p className="text-sm text-red-500">{erro}</p>}
 
-      <Button type="submit" carregando={salvando} className="mt-1 w-full py-2.5">
-        Salvar
-      </Button>
+      <div className="mt-1 flex justify-end gap-2">
+        <Button variant="ghost" onClick={onCancelar} disabled={salvando} className="font-semibold">
+          Cancelar
+        </Button>
+        <Button type="submit" carregando={salvando}>
+          Salvar
+        </Button>
+      </div>
     </form>
   );
 }
