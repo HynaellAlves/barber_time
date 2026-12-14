@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import LoadingOverlay from "@/app/components/LoadingOverlay";
 import PageHeader from "@/app/components/PageHeader";
+import PermissoesTabela from "./PermissoesTabela";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -29,36 +30,7 @@ async function PainelPermissoes() {
 
   const data: { catalogo: Permissao[] } = res.ok ? await res.json() : { catalogo: [] };
 
-  return (
-    <div className="overflow-hidden rounded-xl border border-border-subtle">
-      <table className="w-full text-left text-sm">
-        <thead>
-          <tr className="border-b border-border-subtle bg-muted-bg text-xs uppercase tracking-wide text-muted-foreground">
-            <th className="px-5 py-3 font-medium">Chave</th>
-            <th className="px-5 py-3 font-medium">Descrição</th>
-          </tr>
-        </thead>
-        <tbody>
-          {data.catalogo.map((permissao) => (
-            <tr
-              key={permissao.id}
-              className="border-b border-border-subtle bg-background last:border-0"
-            >
-              <td className="px-5 py-4 font-medium text-foreground">{permissao.chave}</td>
-              <td className="px-5 py-4 text-muted-foreground">{permissao.descricao}</td>
-            </tr>
-          ))}
-          {data.catalogo.length === 0 && (
-            <tr>
-              <td colSpan={2} className="py-6 text-center text-sm text-muted-foreground">
-                Nenhuma permissão cadastrada ainda.
-              </td>
-            </tr>
-          )}
-        </tbody>
-      </table>
-    </div>
-  );
+  return <PermissoesTabela catalogo={data.catalogo} />;
 }
 
 export default function PermissoesPage() {

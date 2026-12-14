@@ -6,7 +6,7 @@ import StatCard from "@/app/components/StatCard";
 import NovoUsuarioModal from "./NovoUsuarioModal";
 import LoadingOverlay from "@/app/components/LoadingOverlay";
 import PageHeader from "@/app/components/PageHeader";
-import UsuarioAcoes from "./UsuarioAcoes";
+import UsuariosTabela from "./UsuariosTabela";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -94,63 +94,7 @@ async function PainelUsuarios() {
         />
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-border-subtle">
-       <table className="w-full text-left text-sm">
-        <thead>
-         <tr className="border-b border-border-subtle bg-muted-bg text-xs uppercase tracking-wide text-muted-foreground">
-          <th className="px-5 py-3 font-medium">Nome</th>
-          <th className="px-5 py-3 font-medium">E-mail</th>
-          <th className="px-5 py-3 font-medium">Barbearia</th>
-          <th className="px-5 py-3 font-medium">Cargo</th>
-          <th className="px-5 py-3 font-medium"></th>
-         </tr>
-        </thead>
-        <tbody>
-        {users.map((u) => (
-          <tr
-            key={u.id}
-            className="border-b border-border-subtle bg-background last:border-0"
-          >
-            <td className="px-5 py-4 font-medium text-foreground">{u.nome}</td>
-            <td className="px-5 py-4 text-muted-foreground">{u.credencial.email}</td>
-            <td className="px-5 py-4 text-muted-foreground">
-              {u.barbeariaVinculos.length > 0
-                ? barbearias.find((b) => b.id === u.barbeariaVinculos[0].barbeariaId)?.nome
-                : "—"}
-            </td>
-            <td className="px-5 py-4">
-              <div className="flex items-center gap-2">
-                <span
-                  className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                    u.role === "ADMIN"
-                      ? "bg-brand/15 text-brand"
-                      : "bg-muted-bg text-muted-foreground"
-                  }`}
-                >
-                  {u.role}
-                </span>
-                {u.desactiveAt && (
-                  <span className="rounded-full bg-red-500/15 px-3 py-1 text-xs font-semibold text-red-500">
-                    Desativado
-                  </span>
-                )}
-              </div>
-            </td>
-            <td className="px-5 py-4">
-              <UsuarioAcoes user={u} barbearias={barbearias} />
-            </td>
-          </tr>
-        ))}
-        {users.length === 0 && (
-          <tr>
-            <td colSpan={5} className="py-6 text-center text-sm text-muted-foreground">
-              Nenhum usuário cadastrado ainda.
-            </td>
-          </tr>
-        )}
-        </tbody>
-       </table>
-      </div>
+      <UsuariosTabela users={users} barbearias={barbearias} />
     </>
   );
 }
