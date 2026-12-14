@@ -34,7 +34,7 @@
 }
 
 :root.dark {
-  --background: #0a0a0a;
+  --background: #1c140d;
   --foreground: #ededed;
   --muted-foreground: #a1a1aa;
   --border-subtle: #3f3f46;
