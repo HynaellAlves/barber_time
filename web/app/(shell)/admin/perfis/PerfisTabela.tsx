@@ -1,9 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { Pencil } from "lucide-react";
 import Table from "@/app/components/Table";
 import TableRow from "@/app/components/TableRow";
 import DetailModal from "@/app/components/DetailModal";
+import Button from "@/app/components/Button";
+import EditarPermissoesCampos from "./EditarPermissoesCampos";
+import { useMe } from "../../MeContext";
 
 type Perfil = {
   id: string;
@@ -13,8 +18,24 @@ type Perfil = {
   permissoes: { permissao: { id: string; chave: string } }[];
 };
 
-export default function PerfisTabela({ perfis }: { perfis: Perfil[] }) {
+type Permissao = {
+  id: string;
+  chave: string;
+  descricao: string;
+};
+
+export default function PerfisTabela({
+  perfis,
+  catalogo,
+}: {
+  perfis: Perfil[];
+  catalogo: Permissao[];
+}) {
+  const me = useMe();
+  const router = useRouter();
   const [selecionado, setSelecionado] = useState<Perfil | null>(null);
+
+  const podeEditar = me?.permissoes.includes("perfis.editar") ?? false;
 
   return (
     <>
@@ -60,6 +81,25 @@ export default function PerfisTabela({ perfis }: { perfis: Perfil[] }) {
                   : "Nenhuma",
             },
           ]}
+          acoes={(entrarEmEdicao) =>
+            podeEditar && (
+              <Button variant="ghost" onClick={entrarEmEdicao}>
+                <Pencil size={14} />
+                Editar permissões
+              </Button>
+            )
+          }
+          edicao={(sairDaEdicao) => (
+            <EditarPermissoesCampos
+              perfil={selecionado}
+              catalogo={catalogo}
+              onSalvo={() => {
+                sairDaEdicao();
+                router.refresh();
+              }}
+              onCancelar={sairDaEdicao}
+            />
+          )}
         />
       )}
     </>

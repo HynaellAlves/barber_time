@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, X, UserPlus } from "lucide-react";
+import { useToast } from "@/app/components/ToastProvider";
+import Button from "@/app/components/Button";
 
 type Barbearia = {
   id: string;
@@ -11,6 +13,7 @@ type Barbearia = {
 
 export default function NovoUsuarioModal({ barbearias }: { barbearias: Barbearia[] }) {
   const router = useRouter();
+  const { toast } = useToast();
   const [mostrarForm, setMostrarForm] = useState(false);
 
   const [userNome, setUserNome] = useState("");
@@ -19,10 +22,12 @@ export default function NovoUsuarioModal({ barbearias }: { barbearias: Barbearia
   const [userSenha, setUserSenha] = useState("");
   const [userBarbeariaId, setUserBarbeariaId] = useState("");
   const [userErro, setUserErro] = useState("");
+  const [criando, setCriando] = useState(false);
 
   async function criarUser(e: React.FormEvent) {
     e.preventDefault();
     setUserErro("");
+    setCriando(true);
 
     const res = await fetch("/api/users", {
       method: "POST",
@@ -38,7 +43,10 @@ export default function NovoUsuarioModal({ barbearias }: { barbearias: Barbearia
 
     if (!res.ok) {
       const body = await res.json().catch(() => null);
-      setUserErro(body?.message ?? "Erro ao criar usuário.");
+      const mensagem = body?.message ?? "Erro ao criar usuário.";
+      setUserErro(mensagem);
+      toast(mensagem, "error");
+      setCriando(false);
       return;
     }
 
@@ -47,7 +55,9 @@ export default function NovoUsuarioModal({ barbearias }: { barbearias: Barbearia
     setUserEmail("");
     setUserSenha("");
     setUserBarbeariaId("");
+    setCriando(false);
     setMostrarForm(false);
+    toast("Usuário criado com sucesso.", "success");
     router.refresh();
   }
 
@@ -151,12 +161,9 @@ export default function NovoUsuarioModal({ barbearias }: { barbearias: Barbearia
 
               {userErro && <p className="text-sm text-red-500">{userErro}</p>}
 
-              <button
-                type="submit"
-                className="mt-1 cursor-pointer rounded-md bg-brand py-2.5 text-sm font-semibold text-surface hover:bg-brand-light"
-              >
+              <Button type="submit" carregando={criando} className="mt-1 w-full py-2.5">
                 Criar usuário
-              </button>
+              </Button>
             </form>
           </div>
         </div>

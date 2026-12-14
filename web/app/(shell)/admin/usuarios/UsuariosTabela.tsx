@@ -4,7 +4,7 @@ import { useState } from "react";
 import Table from "@/app/components/Table";
 import TableRow from "@/app/components/TableRow";
 import DetailModal from "@/app/components/DetailModal";
-import UsuarioAcoes from "./UsuarioAcoes";
+import { UsuarioAcoesBotoes, UsuarioFormEdicao } from "./UsuarioAcoes";
 
 type Barbearia = {
   id: string;
@@ -37,7 +37,7 @@ export default function UsuariosTabela({
 
   return (
     <>
-      <Table headers={["Nome", "E-mail", "Barbearia", "Cargo", ""]}>
+      <Table headers={["Nome", "E-mail", "Barbearia", "Cargo"]}>
         {users.map((u) => (
           <TableRow key={u.id} onClick={() => setSelecionado(u)}>
             <td className="px-5 py-4 font-medium text-foreground">{u.nome}</td>
@@ -61,14 +61,11 @@ export default function UsuariosTabela({
                 )}
               </div>
             </td>
-            <td className="px-5 py-4" onClick={(e) => e.stopPropagation()}>
-              <UsuarioAcoes user={u} barbearias={barbearias} />
-            </td>
           </TableRow>
         ))}
         {users.length === 0 && (
           <tr>
-            <td colSpan={5} className="py-6 text-center text-sm text-muted-foreground">
+            <td colSpan={4} className="py-6 text-center text-sm text-muted-foreground">
               Nenhum usuário cadastrado ainda.
             </td>
           </tr>
@@ -86,6 +83,16 @@ export default function UsuariosTabela({
             { label: "Barbearia", valor: nomeBarbearia(selecionado) },
             { label: "Status", valor: selecionado.desactiveAt ? "Desativado" : "Ativo" },
           ]}
+          acoes={(entrarEmEdicao) => (
+            <UsuarioAcoesBotoes user={selecionado} onEditar={entrarEmEdicao} />
+          )}
+          edicao={(sairDaEdicao) => (
+            <UsuarioFormEdicao
+              user={selecionado}
+              barbearias={barbearias}
+              onSalvo={sairDaEdicao}
+            />
+          )}
         />
       )}
     </>

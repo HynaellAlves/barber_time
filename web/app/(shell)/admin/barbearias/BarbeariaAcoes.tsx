@@ -4,6 +4,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Pencil, X } from "lucide-react";
 import { useMe } from "../../MeContext";
+import { useToast } from "@/app/components/ToastProvider";
+import Button from "@/app/components/Button";
 
 type Barbearia = {
   id: string;
@@ -13,15 +15,18 @@ type Barbearia = {
 export default function BarbeariaAcoes({ barbearia }: { barbearia: Barbearia }) {
   const me = useMe();
   const router = useRouter();
+  const { toast } = useToast();
   const [mostrarForm, setMostrarForm] = useState(false);
   const [nome, setNome] = useState(barbearia.nome);
   const [erro, setErro] = useState("");
+  const [salvando, setSalvando] = useState(false);
 
   const podeEditar = me?.permissoes.includes("barbearias.editar") ?? false;
 
   async function salvarEdicao(e: React.FormEvent) {
     e.preventDefault();
     setErro("");
+    setSalvando(true);
 
     const res = await fetch(`/api/barbearias/${barbearia.id}`, {
       method: "PATCH",
@@ -31,11 +36,16 @@ export default function BarbeariaAcoes({ barbearia }: { barbearia: Barbearia }) 
 
     if (!res.ok) {
       const body = await res.json().catch(() => null);
-      setErro(body?.message ?? "Erro ao editar barbearia.");
+      const mensagem = body?.message ?? "Erro ao editar barbearia.";
+      setErro(mensagem);
+      toast(mensagem, "error");
+      setSalvando(false);
       return;
     }
 
+    setSalvando(false);
     setMostrarForm(false);
+    toast("Barbearia atualizada com sucesso.", "success");
     router.refresh();
   }
 
@@ -45,13 +55,10 @@ export default function BarbeariaAcoes({ barbearia }: { barbearia: Barbearia }) 
 
   return (
     <>
-      <button
-        onClick={() => setMostrarForm(true)}
-        className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-muted-bg hover:text-foreground"
-        aria-label="Editar barbearia"
-      >
+      <Button variant="ghost" onClick={() => setMostrarForm(true)}>
         <Pencil size={14} />
-      </button>
+        Editar
+      </Button>
 
       {mostrarForm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4">
@@ -83,12 +90,9 @@ export default function BarbeariaAcoes({ barbearia }: { barbearia: Barbearia }) 
 
               {erro && <p className="text-sm text-red-500">{erro}</p>}
 
-              <button
-                type="submit"
-                className="mt-1 cursor-pointer rounded-md bg-brand py-2.5 text-sm font-semibold text-surface hover:bg-brand-light"
-              >
+              <Button type="submit" carregando={salvando} className="mt-1 w-full py-2.5">
                 Salvar
-              </button>
+              </Button>
             </form>
           </div>
         </div>

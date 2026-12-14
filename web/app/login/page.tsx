@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { Eye, EyeOff, Scissors, Loader2 } from "lucide-react";
+import { Eye, EyeOff, Scissors } from "lucide-react";
+import Button from "@/app/components/Button";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -108,13 +109,13 @@ export default function LoginPage() {
 
           {erro && <p className="text-sm text-red-300">{erro}</p>}
 
-          <button
+          <Button
             type="submit"
-            disabled={carregando}
-            className="mt-2 flex items-center justify-center rounded-md bg-brand-strong px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-brand-stronger disabled:cursor-not-allowed disabled:opacity-70 cursor-pointer"
+            carregando={carregando}
+            className="mt-2 w-full rounded-md !bg-brand-strong py-2.5 text-sm font-medium !text-white hover:!bg-brand-stronger"
           >
-            {carregando ? <Loader2 size={18} className="animate-spin" /> : "Entrar"}
-          </button>
+            Entrar
+          </Button>
         </form>
       </div>
     </div>

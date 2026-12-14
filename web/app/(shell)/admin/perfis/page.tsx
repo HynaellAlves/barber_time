@@ -15,6 +15,12 @@ type Perfil = {
   permissoes: { permissao: { id: string; chave: string } }[];
 };
 
+type Permissao = {
+  id: string;
+  chave: string;
+  descricao: string;
+};
+
 async function PainelPerfis() {
   const token = (await cookies()).get("token")?.value;
   if (!token) {
@@ -30,9 +36,11 @@ async function PainelPerfis() {
     redirect("/login");
   }
 
-  const data: { perfis: Perfil[] } = res.ok ? await res.json() : { perfis: [] };
+  const data: { perfis: Perfil[]; catalogo: Permissao[] } = res.ok
+    ? await res.json()
+    : { perfis: [], catalogo: [] };
 
-  return <PerfisTabela perfis={data.perfis} />;
+  return <PerfisTabela perfis={data.perfis} catalogo={data.catalogo} />;
 }
 
 export default function PerfisPage() {

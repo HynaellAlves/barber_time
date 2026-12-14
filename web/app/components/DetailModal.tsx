@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { X } from "lucide-react";
 
 export type Campo = {
@@ -10,15 +11,26 @@ export type Campo = {
 export default function DetailModal({
   titulo,
   campos,
+  acoes,
+  edicao,
   onClose,
 }: {
   titulo: string;
   campos: Campo[];
+  acoes?: (entrarEmEdicao: () => void) => React.ReactNode;
+  edicao?: (sairDaEdicao: () => void) => React.ReactNode;
   onClose: () => void;
 }) {
+  const [editando, setEditando] = useState(false);
+
+  function fechar() {
+    setEditando(false);
+    onClose();
+  }
+
   return (
     <div
-      onClick={onClose}
+      onClick={fechar}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4 backdrop-blur-sm"
     >
       <div
@@ -28,7 +40,7 @@ export default function DetailModal({
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-bold text-foreground">{titulo}</h2>
           <button
-            onClick={onClose}
+            onClick={fechar}
             className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-muted-bg hover:text-red-500"
             aria-label="Fechar"
           >
@@ -36,14 +48,26 @@ export default function DetailModal({
           </button>
         </div>
 
-        <div className="flex flex-col gap-3">
-          {campos.map((campo) => (
-            <div key={campo.label} className="flex flex-col gap-0.5">
-              <span className="text-xs font-medium text-muted-foreground">{campo.label}</span>
-              <div className="text-sm text-foreground">{campo.valor}</div>
+        {editando && edicao ? (
+          edicao(() => setEditando(false))
+        ) : (
+          <>
+            <div className="flex flex-col gap-3">
+              {campos.map((campo) => (
+                <div key={campo.label} className="flex flex-col gap-0.5">
+                  <span className="text-xs font-medium text-muted-foreground">{campo.label}</span>
+                  <div className="text-sm text-foreground">{campo.valor}</div>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
+
+            {acoes && (
+              <div className="mt-4 flex justify-end gap-2 border-t border-border-subtle pt-4">
+                {acoes(() => setEditando(true))}
+              </div>
+            )}
+          </>
+        )}
       </div>
     </div>
   );
