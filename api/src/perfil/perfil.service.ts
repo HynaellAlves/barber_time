@@ -31,6 +31,14 @@ export class PerfilService {
     });
   }
 
+  create(data: { nome: string; descricao: string }) {
+    const role = data.nome.trim().toUpperCase().replace(/\s+/g, '_');
+
+    return this.prisma.perfil.create({
+      data: { role, descricao: data.descricao },
+    });
+  }
+
   async revogar(perfilId: string, permissaoId: string) {
     return this.prisma.perfilPermissao.update({
       where: { perfilId_permissaoId: { perfilId, permissaoId } },

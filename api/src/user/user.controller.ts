@@ -1,12 +1,11 @@
 import { Body, Controller, Get, Param, Patch, Post, UseGuards } from '@nestjs/common';
 import { UserService } from './user.service.js';
-import { Role } from '../generated/prisma/enums.js';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 import { UserPermissaoGuard } from './user-permissao.guard.js';
 
 interface CreateUserBody {
   nome: string;
-  role: Role;
+  role: string;
   email: string;
   senha: string;
   barbeariaId?: string;

@@ -1,16 +1,20 @@
 import { CanActivate, ExecutionContext, ForbiddenException, Injectable } from '@nestjs/common';
 
-const ACAO_POR_METODO: Record<string, string> = {
-  GET: 'ler',
-  POST: 'editar',
-  DELETE: 'editar',
-};
-
 @Injectable()
 export class PerfilPermissaoGuard implements CanActivate {
   canActivate(context: ExecutionContext): boolean {
     const request = context.switchToHttp().getRequest();
-    const acao = ACAO_POR_METODO[request.method];
+    const url: string = request.route?.path ?? request.url;
+
+    let acao: string | undefined;
+    if (request.method === 'GET') {
+      acao = 'ler';
+    } else if (/\/permissoes/.test(url)) {
+      acao = 'editar';
+    } else if (request.method === 'POST') {
+      acao = 'criar';
+    }
+
     const chave = `perfis.${acao}`;
 
     if (!acao || !request.user?.permissoes?.includes(chave)) {

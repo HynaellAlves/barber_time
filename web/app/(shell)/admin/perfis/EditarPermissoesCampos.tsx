@@ -13,7 +13,7 @@ type Permissao = {
 
 type Perfil = {
   id: string;
-  role: "ADMIN" | "BARBEIRO";
+  role: string;
   permissoes: { permissao: { id: string; chave: string } }[];
 };
 

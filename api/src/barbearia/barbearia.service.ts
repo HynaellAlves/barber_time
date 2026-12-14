@@ -16,4 +16,8 @@ export class BarbeariaService {
   update(id: string, data: { nome: string }) {
     return this.prisma.barbearia.update({ where: { id }, data });
   }
+
+  remove(id: string) {
+    return this.prisma.barbearia.delete({ where: { id } });
+  }
 }

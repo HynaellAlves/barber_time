@@ -13,6 +13,11 @@ export class PerfilController {
     return this.perfilService.findAll();
   }
 
+  @Post()
+  create(@Body() body: { nome: string; descricao: string }) {
+    return this.perfilService.create(body);
+  }
+
   @Post(':id/permissoes')
   atribuir(@Param('id') id: string, @Body() body: { permissaoId: string }) {
     return this.perfilService.atribuir(id, body.permissaoId);

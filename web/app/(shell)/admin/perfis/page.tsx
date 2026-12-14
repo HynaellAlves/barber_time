@@ -4,12 +4,13 @@ import { redirect } from "next/navigation";
 import LoadingOverlay from "@/app/components/LoadingOverlay";
 import PageHeader from "@/app/components/PageHeader";
 import PerfisTabela from "./PerfisTabela";
+import NovoPerfilModal from "./NovoPerfilModal";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 type Perfil = {
   id: string;
-  role: "ADMIN" | "BARBEIRO";
+  role: string;
   descricao: string;
   desactiveAt: string | null;
   permissoes: { permissao: { id: string; chave: string } }[];
@@ -46,11 +47,15 @@ async function PainelPerfis() {
 export default function PerfisPage() {
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-8">
-      <PageHeader
-        eyebrow="CONTROLE DE ACESSO"
-        titulo="Perfis"
-        descricao="Perfis existentes na plataforma."
-      />
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <PageHeader
+          eyebrow="CONTROLE DE ACESSO"
+          titulo="Perfis"
+          descricao="Perfis existentes na plataforma."
+        />
+
+        <NovoPerfilModal />
+      </div>
 
       <Suspense fallback={<LoadingOverlay />}>
         <PainelPerfis />

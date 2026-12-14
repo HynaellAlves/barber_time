@@ -12,7 +12,7 @@ import { useMe } from "../../MeContext";
 
 type Perfil = {
   id: string;
-  role: "ADMIN" | "BARBEIRO";
+  role: string;
   descricao: string;
   desactiveAt: string | null;
   permissoes: { permissao: { id: string; chave: string } }[];

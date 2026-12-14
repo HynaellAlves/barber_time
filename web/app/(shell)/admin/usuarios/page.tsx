@@ -18,10 +18,16 @@ type Barbearia = {
 type User = {
   id: string;
   nome: string;
-  role: "ADMIN" | "BARBEIRO";
+  role: string;
   desactiveAt: string | null;
   credencial: { email: string };
   barbeariaVinculos: { barbeariaId: string }[];
+};
+
+type Perfil = {
+  role: string;
+  descricao: string;
+  desactiveAt: string | null;
 };
 
 async function BotaoNovoUsuario() {
@@ -30,18 +36,28 @@ async function BotaoNovoUsuario() {
     redirect("/login");
   }
 
-  const res = await fetch(`${API_URL}/barbearias`, {
-    headers: { Authorization: `Bearer ${token}` },
-    cache: "no-store",
-  });
+  const [resBarbearias, resPerfis] = await Promise.all([
+    fetch(`${API_URL}/barbearias`, {
+      headers: { Authorization: `Bearer ${token}` },
+      cache: "no-store",
+    }),
+    fetch(`${API_URL}/perfis`, {
+      headers: { Authorization: `Bearer ${token}` },
+      cache: "no-store",
+    }),
+  ]);
 
-  if (res.status === 401) {
+  if (resBarbearias.status === 401 || resPerfis.status === 401) {
     redirect("/login");
   }
 
-  const barbearias: Barbearia[] = res.ok ? await res.json() : [];
+  const barbearias: Barbearia[] = resBarbearias.ok ? await resBarbearias.json() : [];
+  const dataPerfis: { perfis: Perfil[] } = resPerfis.ok
+    ? await resPerfis.json()
+    : { perfis: [] };
+  const perfis = dataPerfis.perfis.filter((p) => !p.desactiveAt);
 
-  return <NovoUsuarioModal barbearias={barbearias} />;
+  return <NovoUsuarioModal barbearias={barbearias} perfis={perfis} />;
 }
 
 async function PainelUsuarios() {

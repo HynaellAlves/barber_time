@@ -4,6 +4,7 @@ const ACAO_POR_METODO: Record<string, string> = {
   POST: 'criar',
   GET: 'ler',
   PATCH: 'editar',
+  DELETE: 'excluir',
 };
 
 @Injectable()

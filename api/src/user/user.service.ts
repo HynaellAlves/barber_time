@@ -1,11 +1,10 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import * as argon2 from 'argon2';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { Role } from '../generated/prisma/enums.js';
 
 interface CreateUserInput {
   nome: string;
-  role: Role;
+  role: string;
   email: string;
   senha: string;
   barbeariaId?: string;

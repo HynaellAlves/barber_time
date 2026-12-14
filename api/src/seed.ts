@@ -16,7 +16,9 @@ const CATALOGO_PERMISSOES = [
   { chave: 'barbearias.criar', descricao: 'Criar barbearias.' },
   { chave: 'barbearias.ler', descricao: 'Listar barbearias.' },
   { chave: 'barbearias.editar', descricao: 'Editar barbearias.' },
+  { chave: 'barbearias.excluir', descricao: 'Excluir barbearias.' },
   { chave: 'perfis.ler', descricao: 'Listar perfis e suas permissões.' },
+  { chave: 'perfis.criar', descricao: 'Criar perfis de acesso.' },
   { chave: 'perfis.editar', descricao: 'Atribuir/revogar permissões de um perfil.' },
 ];
 

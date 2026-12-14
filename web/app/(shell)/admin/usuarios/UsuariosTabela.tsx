@@ -14,7 +14,7 @@ type Barbearia = {
 type User = {
   id: string;
   nome: string;
-  role: "ADMIN" | "BARBEIRO";
+  role: string;
   desactiveAt: string | null;
   credencial: { email: string };
   barbeariaVinculos: { barbeariaId: string }[];

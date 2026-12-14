@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Pencil, X, Check } from "lucide-react";
+import { Pencil, X, Check, Trash2 } from "lucide-react";
 import { useMe } from "../../MeContext";
 import { useToast } from "@/app/components/ToastProvider";
 import Button from "@/app/components/Button";
+import ConfirmModal from "@/app/components/ConfirmModal";
 
 type Barbearia = {
   id: string;
@@ -13,21 +14,66 @@ type Barbearia = {
 };
 
 export function BarbeariaAcoesBotoes({
+  barbearia,
   onEditar,
+  onFechar,
 }: {
+  barbearia: Barbearia;
   onEditar: () => void;
+  onFechar: () => void;
 }) {
   const me = useMe();
-  const podeEditar = me?.permissoes.includes("barbearias.editar") ?? false;
+  const router = useRouter();
+  const { toast } = useToast();
+  const [excluindo, setExcluindo] = useState(false);
+  const [confirmandoExcluir, setConfirmandoExcluir] = useState(false);
 
-  if (!podeEditar) {
+  const podeEditar = me?.permissoes.includes("barbearias.editar") ?? false;
+  const podeExcluir = me?.permissoes.includes("barbearias.excluir") ?? false;
+
+  async function excluir() {
+    setExcluindo(true);
+    const res = await fetch(`/api/barbearias/${barbearia.id}`, { method: "DELETE" });
+
+    if (!res.ok) {
+      toast("Erro ao excluir barbearia.", "error");
+      setExcluindo(false);
+      return;
+    }
+
+    toast("Barbearia excluída com sucesso.", "success");
+    router.refresh();
+    onFechar();
+  }
+
+  if (!podeEditar && !podeExcluir) {
     return null;
   }
 
   return (
-    <Button variant="ghost" icon={Pencil} onClick={onEditar}>
-      Editar
-    </Button>
+    <>
+      {podeEditar && (
+        <Button variant="ghost" icon={Pencil} onClick={onEditar}>
+          Editar
+        </Button>
+      )}
+      {podeExcluir && (
+        <Button variant="danger" icon={Trash2} onClick={() => setConfirmandoExcluir(true)}>
+          Excluir
+        </Button>
+      )}
+
+      {confirmandoExcluir && (
+        <ConfirmModal
+          titulo="Excluir barbearia"
+          mensagem={`Excluir definitivamente ${barbearia.nome}? Essa ação não pode ser desfeita.`}
+          icon={Trash2}
+          carregando={excluindo}
+          onConfirm={excluir}
+          onClose={() => setConfirmandoExcluir(false)}
+        />
+      )}
+    </>
   );
 }
 

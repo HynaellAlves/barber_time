@@ -37,7 +37,11 @@ export default function BarbeariasTabela({ barbearias }: { barbearias: Barbearia
           onClose={() => setSelecionado(null)}
           campos={[{ label: "Nome", valor: selecionado.nome }]}
           acoes={(entrarEmEdicao) => (
-            <BarbeariaAcoesBotoes onEditar={entrarEmEdicao} />
+            <BarbeariaAcoesBotoes
+              barbearia={selecionado}
+              onEditar={entrarEmEdicao}
+              onFechar={() => setSelecionado(null)}
+            />
           )}
           edicao={(sairDaEdicao) => (
             <BarbeariaFormEdicao

@@ -11,13 +11,24 @@ type Barbearia = {
   nome: string;
 };
 
-export default function NovoUsuarioModal({ barbearias }: { barbearias: Barbearia[] }) {
+type Perfil = {
+  role: string;
+  descricao: string;
+};
+
+export default function NovoUsuarioModal({
+  barbearias,
+  perfis,
+}: {
+  barbearias: Barbearia[];
+  perfis: Perfil[];
+}) {
   const router = useRouter();
   const { toast } = useToast();
   const [mostrarForm, setMostrarForm] = useState(false);
 
   const [userNome, setUserNome] = useState("");
-  const [userRole, setUserRole] = useState<"" | "ADMIN" | "BARBEIRO">("");
+  const [userRole, setUserRole] = useState("");
   const [userEmail, setUserEmail] = useState("");
   const [userSenha, setUserSenha] = useState("");
   const [userBarbeariaId, setUserBarbeariaId] = useState("");
@@ -101,14 +112,17 @@ export default function NovoUsuarioModal({ barbearias }: { barbearias: Barbearia
                 <select
                   className="rounded-md border border-border-subtle bg-muted-bg px-3 py-2 text-sm text-foreground outline-none focus:border-brand"
                   value={userRole}
-                  onChange={(e) => setUserRole(e.target.value as "" | "ADMIN" | "BARBEIRO")}
+                  onChange={(e) => setUserRole(e.target.value)}
                   required
                 >
                   <option value="" disabled>
                     Selecione o cargo
                   </option>
-                  <option value="ADMIN">Administrador</option>
-                  <option value="BARBEIRO">Barbeiro</option>
+                  {perfis.map((p) => (
+                    <option key={p.role} value={p.role}>
+                      {p.descricao}
+                    </option>
+                  ))}
                 </select>
               </div>
 
