@@ -25,9 +25,11 @@ type User = {
 export function UsuarioAcoesBotoes({
   user,
   onEditar,
+  onFechar,
 }: {
   user: User;
   onEditar: () => void;
+  onFechar: () => void;
 }) {
   const me = useMe();
   const router = useRouter();
@@ -49,9 +51,9 @@ export function UsuarioAcoesBotoes({
       return;
     }
 
-    setConfirmandoDesativar(false);
     toast("Usuário desativado com sucesso.", "success");
     router.refresh();
+    onFechar();
   }
 
   async function reativar() {
@@ -66,6 +68,7 @@ export function UsuarioAcoesBotoes({
 
     toast("Usuário reativado com sucesso.", "success");
     router.refresh();
+    onFechar();
   }
 
   if (!podeEditar && !podeDesativar) {

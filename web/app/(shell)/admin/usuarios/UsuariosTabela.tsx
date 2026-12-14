@@ -83,7 +83,11 @@ export default function UsuariosTabela({
             { label: "Status", valor: selecionado.desactiveAt ? "Desativado" : "Ativo" },
           ]}
           acoes={(entrarEmEdicao) => (
-            <UsuarioAcoesBotoes user={selecionado} onEditar={entrarEmEdicao} />
+            <UsuarioAcoesBotoes
+              user={selecionado}
+              onEditar={entrarEmEdicao}
+              onFechar={() => setSelecionado(null)}
+            />
           )}
           edicao={(sairDaEdicao) => (
             <UsuarioFormEdicao
