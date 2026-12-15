@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Pencil, X, Check, Trash2 } from "lucide-react";
 import { useMe } from "@/app/(shell)/contexts/MeContext";
+import { useBarbearias } from "@/app/(shell)/contexts/BarbeariasContext";
 import { useToast } from "@/app/components/ToastProvider";
 import Button from "@/app/components/Button";
 import ConfirmModal from "@/app/components/ConfirmModal";
@@ -23,7 +23,7 @@ export function BarbeariaAcoesBotoes({
   onFechar: () => void;
 }) {
   const me = useMe();
-  const router = useRouter();
+  const { invalidar } = useBarbearias();
   const { toast } = useToast();
   const [excluindo, setExcluindo] = useState(false);
   const [confirmandoExcluir, setConfirmandoExcluir] = useState(false);
@@ -42,7 +42,7 @@ export function BarbeariaAcoesBotoes({
     }
 
     toast("Barbearia excluída com sucesso.", "success");
-    router.refresh();
+    invalidar();
     onFechar();
   }
 
@@ -86,7 +86,7 @@ export function BarbeariaFormEdicao({
   onSalvo: () => void;
   onCancelar: () => void;
 }) {
-  const router = useRouter();
+  const { invalidar } = useBarbearias();
   const { toast } = useToast();
   const [nome, setNome] = useState(barbearia.nome);
   const [erro, setErro] = useState("");
@@ -114,7 +114,7 @@ export function BarbeariaFormEdicao({
 
     setSalvando(false);
     toast("Barbearia atualizada com sucesso.", "success");
-    router.refresh();
+    invalidar();
     onSalvo();
   }
 

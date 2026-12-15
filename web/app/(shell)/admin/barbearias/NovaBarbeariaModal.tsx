@@ -1,13 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Plus, X, Check, Store } from "lucide-react";
 import { useToast } from "@/app/components/ToastProvider";
+import { useBarbearias } from "@/app/(shell)/contexts/BarbeariasContext";
 import Button from "@/app/components/Button";
 
 export default function NovaBarbeariaModal() {
-  const router = useRouter();
+  const { invalidar } = useBarbearias();
   const { toast } = useToast();
   const [mostrarForm, setMostrarForm] = useState(false);
   const [nome, setNome] = useState("");
@@ -38,7 +38,7 @@ export default function NovaBarbeariaModal() {
     setCriando(false);
     setMostrarForm(false);
     toast("Barbearia criada com sucesso.", "success");
-    router.refresh();
+    invalidar();
   }
 
   return (

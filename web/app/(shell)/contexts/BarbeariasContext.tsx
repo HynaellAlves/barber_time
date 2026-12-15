@@ -1,8 +1,7 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState } from "react";
-import { estaExpirado } from "@/app/lib/cache";
 import { useMe } from "@/app/(shell)/contexts/MeContext";
+import { criarContextoComCache } from "@/app/(shell)/contexts/criarContextoComCache";
 
 export type Barbearia = {
   id: string;
@@ -14,80 +13,42 @@ export type BarbeariasDados = {
   barbearias: Barbearia[];
 };
 
-type BarbeariasContextValue = {
-  barbeariasDados: BarbeariasDados | null;
-  atualizadoEm: string | null;
-  setBarbeariasDados: (dados: BarbeariasDados) => void;
-};
+async function buscarBarbearias(): Promise<BarbeariasDados | null> {
+  const res = await fetch("/api/barbearias");
+  if (!res.ok) return null;
+  const barbearias = await res.json();
+  return { totalBarbearias: barbearias.length, barbearias };
+}
 
-const BarbeariasContext = createContext<BarbeariasContextValue | null>(null);
-
-const SEM_CONTEXTO: BarbeariasContextValue = {
-  barbeariasDados: null,
-  atualizadoEm: null,
-  setBarbeariasDados: () => {},
-};
+const { Provider, useContextoComCache } = criarContextoComCache<BarbeariasDados>({
+  buscar: buscarBarbearias,
+});
 
 export function BarbeariasProvider({
-  barbeariasDados: barbeariasDadosInicial,
-  atualizadoEm: atualizadoEmInicial,
+  barbeariasDados,
+  atualizadoEm,
   children,
 }: {
   barbeariasDados: BarbeariasDados | null;
   atualizadoEm: string | null;
   children: React.ReactNode;
 }) {
-  const [barbeariasDados, setBarbeariasDadosState] = useState(barbeariasDadosInicial);
-  const [atualizadoEm, setAtualizadoEm] = useState(atualizadoEmInicial);
-  const [propsAnteriores, setPropsAnteriores] = useState({
-    barbeariasDados: barbeariasDadosInicial,
-    atualizadoEm: atualizadoEmInicial,
-  });
-
-  if (
-    propsAnteriores.barbeariasDados !== barbeariasDadosInicial ||
-    propsAnteriores.atualizadoEm !== atualizadoEmInicial
-  ) {
-    setPropsAnteriores({ barbeariasDados: barbeariasDadosInicial, atualizadoEm: atualizadoEmInicial });
-    setBarbeariasDadosState(barbeariasDadosInicial);
-    setAtualizadoEm(atualizadoEmInicial);
-  }
-
-  function setBarbeariasDados(novo: BarbeariasDados) {
-    setBarbeariasDadosState(novo);
-    setAtualizadoEm(new Date().toISOString());
-  }
-
   return (
-    <BarbeariasContext.Provider value={{ barbeariasDados, atualizadoEm, setBarbeariasDados }}>
+    <Provider dados={barbeariasDados} atualizadoEm={atualizadoEm}>
       {children}
-    </BarbeariasContext.Provider>
+    </Provider>
   );
 }
 
 export function useBarbearias() {
   const me = useMe();
-  const { barbeariasDados, atualizadoEm, setBarbeariasDados } =
-    useContext(BarbeariasContext) ?? SEM_CONTEXTO;
   const temPermissao = me?.permissoes.includes("barbearias.ler") ?? false;
-
-  useEffect(() => {
-    if (!temPermissao || !estaExpirado(atualizadoEm)) return;
-
-    fetch("/api/barbearias")
-      .then((res) => (res.ok ? res.json() : null))
-      .then((barbearias) => {
-        if (barbearias) {
-          setBarbeariasDados({ totalBarbearias: barbearias.length, barbearias });
-        }
-      })
-      .catch(() => {});
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [atualizadoEm, temPermissao]);
+  const { dados, atualizadoEm, setDados, invalidar } = useContextoComCache(temPermissao);
 
   return {
-    barbeariasDados: temPermissao ? barbeariasDados : null,
-    atualizadoEm: temPermissao ? atualizadoEm : null,
-    setBarbeariasDados,
+    barbeariasDados: dados,
+    atualizadoEm,
+    setBarbeariasDados: setDados,
+    invalidar,
   };
 }
