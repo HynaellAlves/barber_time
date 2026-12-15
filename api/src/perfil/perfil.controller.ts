@@ -15,14 +15,19 @@ export class PerfilController {
   ) {}
 
   @Get()
-  findAll() {
-    return this.perfilService.findAll();
+  findAll(@Req() req: RequestComUsuario) {
+    return this.perfilService.findAll(req.user.permissoes);
   }
 
   @Post()
   async create(@Body() body: { nome: string; descricao: string }, @Req() req: RequestComUsuario) {
     const resultado = await this.perfilService.create(body);
-    await this.auditoriaService.registrarPerfil(req.user.userId, 'CRIAR', resultado);
+    await this.auditoriaService.registrarPerfil(
+      req.user.userId,
+      'CRIAR',
+      resultado,
+      req.user.permissoes,
+    );
     return resultado;
   }
 
@@ -37,6 +42,7 @@ export class PerfilController {
       req.user.userId,
       'ATRIBUIR_PERMISSAO',
       resultado,
+      req.user.permissoes,
     );
     return resultado;
   }
@@ -52,6 +58,7 @@ export class PerfilController {
       req.user.userId,
       'REVOGAR_PERMISSAO',
       resultado,
+      req.user.permissoes,
     );
     return resultado;
   }

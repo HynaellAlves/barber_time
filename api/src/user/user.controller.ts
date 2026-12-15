@@ -30,8 +30,13 @@ export class UserController {
 
   @Post()
   async create(@Body() body: CreateUserBody, @Req() req: RequestComUsuario) {
-    const resultado = await this.userService.create(body);
-    await this.auditoriaService.registrarUsuario(req.user.userId, 'CRIAR', resultado);
+    const resultado = await this.userService.create(body, req.user.permissoes);
+    await this.auditoriaService.registrarUsuario(
+      req.user.userId,
+      'CRIAR',
+      resultado,
+      req.user.permissoes,
+    );
     return resultado;
   }
 
@@ -46,22 +51,37 @@ export class UserController {
     @Body() body: UpdateUserBody,
     @Req() req: RequestComUsuario,
   ) {
-    const resultado = await this.userService.update(id, body);
-    await this.auditoriaService.registrarUsuario(req.user.userId, 'EDITAR', resultado);
+    const resultado = await this.userService.update(id, body, req.user.permissoes);
+    await this.auditoriaService.registrarUsuario(
+      req.user.userId,
+      'EDITAR',
+      resultado,
+      req.user.permissoes,
+    );
     return resultado;
   }
 
   @Post(':id/desativar')
   async desativar(@Param('id') id: string, @Req() req: RequestComUsuario) {
     const resultado = await this.userService.desativar(id);
-    await this.auditoriaService.registrarUsuario(req.user.userId, 'DESATIVAR', resultado);
+    await this.auditoriaService.registrarUsuario(
+      req.user.userId,
+      'DESATIVAR',
+      resultado,
+      req.user.permissoes,
+    );
     return resultado;
   }
 
   @Post(':id/reativar')
   async reativar(@Param('id') id: string, @Req() req: RequestComUsuario) {
     const resultado = await this.userService.reativar(id);
-    await this.auditoriaService.registrarUsuario(req.user.userId, 'ATIVAR', resultado);
+    await this.auditoriaService.registrarUsuario(
+      req.user.userId,
+      'ATIVAR',
+      resultado,
+      req.user.permissoes,
+    );
     return resultado;
   }
 }

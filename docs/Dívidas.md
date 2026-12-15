@@ -1,0 +1,34 @@
+# Dívidas Técnicas
+
+Última atualização: 2026-12-15
+
+Registro de dívidas técnicas identificadas durante a implementação de features, correções ou testes — coisas que foram conscientemente deixadas de lado (por escopo, tempo ou decisão explícita) e precisam ser resolvidas em algum momento futuro. Não é uma lista de bugs em produção; é o que sabemos que falta ou está frágil, mas aceitamos por ora.
+
+Cada item abaixo deve conter: identificador sequencial (DT-N), data em que foi identificado, título curto, origem (o que estava sendo feito quando foi descoberto) e descrição técnica do que falta/está frágil e por quê.
+
+## Lista
+
+### DT-1. `BarbeariaUsuario` sem policy de DELETE no RLS
+- **Data**: 2026-12-15
+- **Origem**: feature de RLS nas tabelas de negócio (`specs/spec_2026-12-15_rls`)
+- **Descrição**: a tabela `BarbeariaUsuario` teve RLS habilitado com policies de SELECT/INSERT/UPDATE, mas nenhuma de DELETE, porque nenhum código hoje remove um vínculo de usuário com barbearia. Se um fluxo futuro passar a excluir vínculos, o DELETE vai afetar 0 linhas silenciosamente (RLS nega por padrão sem policy) até que a policy seja adicionada.
+
+### DT-2. `GET /auditoria` sem paginação
+- **Data**: 2026-12-15
+- **Origem**: feature de auditoria (`specs/spec_2026-12-15_auditoria`)
+- **Descrição**: o endpoint retorna todos os registros que casam com os filtros (`entidade`/`userEmail`), sem `skip`/`take`. Conforme o volume de ações cresce, a listagem completa fica cara tanto pra API quanto pro carregamento da tela `/admin/auditoria`.
+
+### DT-3. Tela `/admin/auditoria` sem filtros de UI
+- **Data**: 2026-12-15
+- **Origem**: feature de auditoria (`specs/spec_2026-12-15_auditoria`)
+- **Descrição**: a API já aceita `entidade` e `userEmail` como query params, mas a tela não expõe nenhum campo de filtro — só lista tudo. Usuário precisa rolar manualmente pra achar o que procura.
+
+### DT-4. Cache de contexto (`BarbeariasContext`/`MeContext`) sem invalidação entre abas/usuários
+- **Data**: 2026-12-15
+- **Origem**: fix do bug de lista desatualizada após criar barbearia (`invalidar()` no `BarbeariasContext`)
+- **Descrição**: `invalidar()` força refetch só na aba/sessão React que chamou a ação. Se dois usuários (ou duas abas do mesmo usuário) estiverem com a tela de barbearias aberta, só quem executou a escrita vê a atualização imediata — as outras abas continuam servindo do cache até o TTL de 5 minutos expirar.
+
+### DT-5. Senha da role `barber_time_app` sem rotação automática
+- **Data**: 2026-12-15
+- **Origem**: feature de RLS nas tabelas de negócio (`specs/spec_2026-12-15_rls`)
+- **Descrição**: a senha da role usada pela API em runtime foi gerada manualmente uma vez e vive em `DATABASE_URL_APP` (env var local e no Render). Não há processo de rotação periódica nem de revogação rápida em caso de vazamento — hoje seria uma troca manual (gerar senha nova, `ALTER ROLE`, atualizar a env var, redeploy).

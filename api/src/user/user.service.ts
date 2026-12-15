@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import * as argon2 from 'argon2';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { comPermissoes } from '../prisma/com-permissoes.js';
 
 interface CreateUserInput {
   nome: string;
@@ -20,7 +21,7 @@ interface UpdateUserInput {
 export class UserService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async create(data: CreateUserInput) {
+  async create(data: CreateUserInput, permissoes: string[]) {
     if (data.role === 'BARBEIRO' && !data.barbeariaId) {
       throw new BadRequestException('barbeariaId é obrigatório para usuários do tipo BARBEIRO.');
     }
@@ -29,19 +30,19 @@ export class UserService {
       throw new BadRequestException('Usuários ADMIN não podem ser vinculados a uma barbearia.');
     }
 
-    if (data.role === 'BARBEIRO' && data.barbeariaId) {
-      const barbearia = await this.prisma.barbearia.findUnique({
-        where: { id: data.barbeariaId },
-      });
-
-      if (!barbearia) {
-        throw new BadRequestException('Barbearia informada não existe.');
-      }
-    }
-
     const senhaHash = await argon2.hash(data.senha);
 
-    return this.prisma.$transaction(async (tx) => {
+    return comPermissoes(this.prisma, permissoes, async (tx) => {
+      if (data.role === 'BARBEIRO' && data.barbeariaId) {
+        const barbearia = await tx.barbearia.findUnique({
+          where: { id: data.barbeariaId },
+        });
+
+        if (!barbearia) {
+          throw new BadRequestException('Barbearia informada não existe.');
+        }
+      }
+
       const user = await tx.user.create({
         data: {
           nome: data.nome,
@@ -92,27 +93,27 @@ export class UserService {
     });
   }
 
-  async update(id: string, data: UpdateUserInput) {
+  async update(id: string, data: UpdateUserInput, permissoes: string[]) {
     const user = await this.prisma.user.findUnique({ where: { id } });
     if (!user) {
       throw new BadRequestException('Usuário não encontrado.');
     }
 
-    if (data.barbeariaId) {
-      if (user.role !== 'BARBEIRO') {
-        throw new BadRequestException('Apenas usuários BARBEIRO podem ser vinculados a uma barbearia.');
-      }
-
-      const barbearia = await this.prisma.barbearia.findUnique({
-        where: { id: data.barbeariaId },
-      });
-
-      if (!barbearia) {
-        throw new BadRequestException('Barbearia informada não existe.');
-      }
+    if (data.barbeariaId && user.role !== 'BARBEIRO') {
+      throw new BadRequestException('Apenas usuários BARBEIRO podem ser vinculados a uma barbearia.');
     }
 
-    return this.prisma.$transaction(async (tx) => {
+    return comPermissoes(this.prisma, permissoes, async (tx) => {
+      if (data.barbeariaId) {
+        const barbearia = await tx.barbearia.findUnique({
+          where: { id: data.barbeariaId },
+        });
+
+        if (!barbearia) {
+          throw new BadRequestException('Barbearia informada não existe.');
+        }
+      }
+
       if (data.nome || data.email) {
         await tx.user.update({
           where: { id },

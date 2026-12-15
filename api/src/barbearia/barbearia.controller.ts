@@ -16,14 +16,19 @@ export class BarbeariaController {
 
   @Post()
   async create(@Body() body: { nome: string }, @Req() req: RequestComUsuario) {
-    const resultado = await this.barbeariaService.create(body);
-    await this.auditoriaService.registrarBarbearia(req.user.userId, 'CRIAR', resultado);
+    const resultado = await this.barbeariaService.create(body, req.user.permissoes);
+    await this.auditoriaService.registrarBarbearia(
+      req.user.userId,
+      'CRIAR',
+      resultado,
+      req.user.permissoes,
+    );
     return resultado;
   }
 
   @Get()
-  findAll() {
-    return this.barbeariaService.findAll();
+  findAll(@Req() req: RequestComUsuario) {
+    return this.barbeariaService.findAll(req.user.permissoes);
   }
 
   @Patch(':id')
@@ -32,15 +37,25 @@ export class BarbeariaController {
     @Body() body: { nome: string },
     @Req() req: RequestComUsuario,
   ) {
-    const resultado = await this.barbeariaService.update(id, body);
-    await this.auditoriaService.registrarBarbearia(req.user.userId, 'EDITAR', resultado);
+    const resultado = await this.barbeariaService.update(id, body, req.user.permissoes);
+    await this.auditoriaService.registrarBarbearia(
+      req.user.userId,
+      'EDITAR',
+      resultado,
+      req.user.permissoes,
+    );
     return resultado;
   }
 
   @Delete(':id')
   async remove(@Param('id') id: string, @Req() req: RequestComUsuario) {
-    const resultado = await this.barbeariaService.remove(id);
-    await this.auditoriaService.registrarBarbearia(req.user.userId, 'EXCLUIR', resultado);
+    const resultado = await this.barbeariaService.remove(id, req.user.permissoes);
+    await this.auditoriaService.registrarBarbearia(
+      req.user.userId,
+      'EXCLUIR',
+      resultado,
+      req.user.permissoes,
+    );
     return resultado;
   }
 }
