@@ -37,6 +37,9 @@ export default function ShellChrome({
 
   useEffect(() => {
     if (document.documentElement.classList.contains("dark")) {
+      // Sincroniza com a classe dark aplicada no <html> antes da hidratacao; nao ha outra
+      // forma SSR-safe de ler isso.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setTema("dark");
     }
   }, []);

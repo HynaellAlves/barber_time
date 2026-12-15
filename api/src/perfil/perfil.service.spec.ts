@@ -11,20 +11,20 @@ function criarServico() {
 }
 
 describe('PerfilService.create', () => {
-  it('normaliza o nome para uppercase com underscore', () => {
+  it('normaliza o nome para uppercase com underscore', async () => {
     const { servico, prisma } = criarServico();
 
-    servico.create({ nome: 'Gerente Regional', descricao: 'Gerencia uma regiao' });
+    await servico.create({ nome: 'Gerente Regional', descricao: 'Gerencia uma regiao' });
 
     expect(prisma.perfil.create).toHaveBeenCalledWith({
       data: { role: 'GERENTE_REGIONAL', descricao: 'Gerencia uma regiao' },
     });
   });
 
-  it('colapsa espacos multiplos e remove espacos nas pontas', () => {
+  it('colapsa espacos multiplos e remove espacos nas pontas', async () => {
     const { servico, prisma } = criarServico();
 
-    servico.create({ nome: '  recepcionista   chefe  ', descricao: 'x' });
+    await servico.create({ nome: '  recepcionista   chefe  ', descricao: 'x' });
 
     expect(prisma.perfil.create).toHaveBeenCalledWith({
       data: { role: 'RECEPCIONISTA_CHEFE', descricao: 'x' },

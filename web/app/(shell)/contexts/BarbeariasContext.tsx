@@ -39,12 +39,19 @@ export function BarbeariasProvider({
 }) {
   const [barbeariasDados, setBarbeariasDadosState] = useState(barbeariasDadosInicial);
   const [atualizadoEm, setAtualizadoEm] = useState(atualizadoEmInicial);
+  const [propsAnteriores, setPropsAnteriores] = useState({
+    barbeariasDados: barbeariasDadosInicial,
+    atualizadoEm: atualizadoEmInicial,
+  });
 
-  useEffect(() => {
+  if (
+    propsAnteriores.barbeariasDados !== barbeariasDadosInicial ||
+    propsAnteriores.atualizadoEm !== atualizadoEmInicial
+  ) {
+    setPropsAnteriores({ barbeariasDados: barbeariasDadosInicial, atualizadoEm: atualizadoEmInicial });
     setBarbeariasDadosState(barbeariasDadosInicial);
     setAtualizadoEm(atualizadoEmInicial);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [barbeariasDadosInicial, atualizadoEmInicial]);
+  }
 
   function setBarbeariasDados(novo: BarbeariasDados) {
     setBarbeariasDadosState(novo);

@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+
+jobs:
+  web:
+    name: web (lint, typecheck, build, test)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run lint --workspace=web
+
+      - run: npx tsc --noEmit
+        working-directory: web
+
+      - run: npm run build --workspace=web
+
+      - run: npm run test --workspace=web
+
+  api:
+    name: api (lint, typecheck, build, test)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+
+      - run: npm ci
+
+      - run: npx prisma generate --schema=./prisma/schema.prisma
+        working-directory: api
+
+      - run: npm run lint --workspace=api
+
+      - run: npx tsc --noEmit
+        working-directory: api
+
+      - run: npm run build --workspace=api
+
+      - run: npm run test --workspace=api
