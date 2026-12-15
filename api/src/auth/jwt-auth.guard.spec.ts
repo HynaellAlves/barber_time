@@ -12,30 +12,38 @@ function contexto(request: Partial<Record<string, unknown>>) {
 }
 
 function criarGuard() {
-  const jwtService = { verifyAsync: vi.fn() } as unknown as JwtService;
+  const mocks = {
+    verifyAsync: vi.fn(),
+    sessaoFindUnique: vi.fn(),
+    sessaoUpdate: vi.fn().mockResolvedValue({}),
+    userFindUnique: vi.fn(),
+    perfilFindUnique: vi.fn(),
+  };
+
+  const jwtService = { verifyAsync: mocks.verifyAsync } as unknown as JwtService;
   const prisma = {
-    sessao: { findUnique: vi.fn(), update: vi.fn().mockResolvedValue({}) },
-    user: { findUnique: vi.fn() },
-    perfil: { findUnique: vi.fn() },
+    sessao: { findUnique: mocks.sessaoFindUnique, update: mocks.sessaoUpdate },
+    user: { findUnique: mocks.userFindUnique },
+    perfil: { findUnique: mocks.perfilFindUnique },
   } as unknown as PrismaService;
 
-  return { guard: new JwtAuthGuard(jwtService, prisma), jwtService, prisma };
+  return { guard: new JwtAuthGuard(jwtService, prisma), mocks };
 }
 
 describe('JwtAuthGuard.canActivate', () => {
   it('token inexistente: rejeita sem chamar o jwtService', async () => {
-    const { guard, jwtService } = criarGuard();
+    const { guard, mocks } = criarGuard();
     const ctx = contexto({ headers: {} });
 
     await expect(guard.canActivate(ctx)).rejects.toThrow(
       new UnauthorizedException('Token não informado.'),
     );
-    expect(jwtService.verifyAsync).not.toHaveBeenCalled();
+    expect(mocks.verifyAsync).not.toHaveBeenCalled();
   });
 
   it('token invalido/expirado: rejeita com mensagem generica', async () => {
-    const { guard, jwtService } = criarGuard();
-    vi.mocked(jwtService.verifyAsync).mockRejectedValue(new Error('jwt expired'));
+    const { guard, mocks } = criarGuard();
+    mocks.verifyAsync.mockRejectedValue(new Error('jwt expired'));
     const ctx = contexto({ headers: { authorization: 'Bearer token-x' } });
 
     await expect(guard.canActivate(ctx)).rejects.toThrow(
@@ -44,40 +52,40 @@ describe('JwtAuthGuard.canActivate', () => {
   });
 
   it('token valido sem sessao correspondente: rejeita', async () => {
-    const { guard, jwtService, prisma } = criarGuard();
-    vi.mocked(jwtService.verifyAsync).mockResolvedValue({ userId: 'user-1', role: 'GERENTE' });
-    vi.mocked(prisma.sessao.findUnique).mockResolvedValue(null);
+    const { guard, mocks } = criarGuard();
+    mocks.verifyAsync.mockResolvedValue({ userId: 'user-1', role: 'GERENTE' });
+    mocks.sessaoFindUnique.mockResolvedValue(null);
     const ctx = contexto({ headers: { authorization: 'Bearer token-valido' } });
 
     await expect(guard.canActivate(ctx)).rejects.toThrow(
       new UnauthorizedException('Sessão inválida ou encerrada.'),
     );
-    expect(prisma.user.findUnique).not.toHaveBeenCalled();
+    expect(mocks.userFindUnique).not.toHaveBeenCalled();
   });
 
   it('token valido com sessao encerrada (deletedAt): rejeita', async () => {
-    const { guard, jwtService, prisma } = criarGuard();
-    vi.mocked(jwtService.verifyAsync).mockResolvedValue({ userId: 'user-1', role: 'GERENTE' });
-    vi.mocked(prisma.sessao.findUnique).mockResolvedValue({ deletedAt: new Date() } as never);
+    const { guard, mocks } = criarGuard();
+    mocks.verifyAsync.mockResolvedValue({ userId: 'user-1', role: 'GERENTE' });
+    mocks.sessaoFindUnique.mockResolvedValue({ deletedAt: new Date() });
     const ctx = contexto({ headers: { authorization: 'Bearer token-valido' } });
 
     await expect(guard.canActivate(ctx)).rejects.toThrow(
       new UnauthorizedException('Sessão inválida ou encerrada.'),
     );
-    expect(prisma.user.findUnique).not.toHaveBeenCalled();
+    expect(mocks.userFindUnique).not.toHaveBeenCalled();
   });
 
   it('token valido, sessao ativa, usuario desativado: rejeita e encerra a sessao', async () => {
-    const { guard, jwtService, prisma } = criarGuard();
-    vi.mocked(jwtService.verifyAsync).mockResolvedValue({ userId: 'user-1', role: 'GERENTE' });
-    vi.mocked(prisma.sessao.findUnique).mockResolvedValue({ deletedAt: null } as never);
-    vi.mocked(prisma.user.findUnique).mockResolvedValue({ desactiveAt: new Date() } as never);
+    const { guard, mocks } = criarGuard();
+    mocks.verifyAsync.mockResolvedValue({ userId: 'user-1', role: 'GERENTE' });
+    mocks.sessaoFindUnique.mockResolvedValue({ deletedAt: null });
+    mocks.userFindUnique.mockResolvedValue({ desactiveAt: new Date() });
     const ctx = contexto({ headers: { authorization: 'Bearer token-valido' } });
 
     await expect(guard.canActivate(ctx)).rejects.toThrow(
       new UnauthorizedException('Usuário desativado.'),
     );
-    expect(prisma.sessao.update).toHaveBeenCalledWith(
+    expect(mocks.sessaoUpdate).toHaveBeenCalledWith(
       expect.objectContaining({
         where: { token: 'token-valido' },
         data: expect.objectContaining({ deletedAt: expect.any(Date) }),
@@ -86,14 +94,14 @@ describe('JwtAuthGuard.canActivate', () => {
   });
 
   it('token valido, sessao ativa, usuario ativo: permite e popula request.user/token', async () => {
-    const { guard, jwtService, prisma } = criarGuard();
-    vi.mocked(jwtService.verifyAsync).mockResolvedValue({ userId: 'user-1', role: 'GERENTE' });
-    vi.mocked(prisma.sessao.findUnique).mockResolvedValue({ deletedAt: null } as never);
-    vi.mocked(prisma.user.findUnique).mockResolvedValue({ desactiveAt: null } as never);
-    vi.mocked(prisma.perfil.findUnique).mockResolvedValue({
+    const { guard, mocks } = criarGuard();
+    mocks.verifyAsync.mockResolvedValue({ userId: 'user-1', role: 'GERENTE' });
+    mocks.sessaoFindUnique.mockResolvedValue({ deletedAt: null });
+    mocks.userFindUnique.mockResolvedValue({ desactiveAt: null });
+    mocks.perfilFindUnique.mockResolvedValue({
       desactiveAt: null,
       permissoes: [{ permissao: { chave: 'barbearias.ler' } }],
-    } as never);
+    });
     const request: Record<string, unknown> = {
       headers: { authorization: 'Bearer token-valido' },
     };
