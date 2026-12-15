@@ -15,8 +15,8 @@ export class PerfilController {
   ) {}
 
   @Get()
-  findAll(@Req() req: RequestComUsuario) {
-    return this.perfilService.findAll(req.user.permissoes);
+  findAll() {
+    return this.perfilService.findAll();
   }
 
   @Post()

@@ -58,10 +58,9 @@ CREATE POLICY barbearia_usuario_insert ON "BarbeariaUsuario" FOR INSERT
 CREATE POLICY barbearia_usuario_update ON "BarbeariaUsuario" FOR UPDATE
   USING (app_tem_permissao('usuarios.editar')) WITH CHECK (app_tem_permissao('usuarios.editar'));
 
--- Permissao
-ALTER TABLE "Permissao" ENABLE ROW LEVEL SECURITY;
-CREATE POLICY permissao_select ON "Permissao" FOR SELECT
-  USING (app_tem_permissao('perfis.ler'));
+-- Permissao: ficou de fora do RLS (ver correção pós-deploy no relat.md) — o
+-- JwtAuthGuard faz join com ela pra montar a propria lista de permissoes,
+-- antes de haver qualquer app.permissoes definido.
 
 -- AuditoriaLog
 CREATE OR REPLACE FUNCTION app_permissao_para_auditoria(entidade text, acao text) RETURNS text AS $$
@@ -129,7 +128,6 @@ export function comPermissoes<T>(
 | `barbearia.service.ts` | `findAll` | Barbearia | `barbearias.ler` |
 | `barbearia.service.ts` | `update` | Barbearia | `barbearias.editar` |
 | `barbearia.service.ts` | `remove` | Barbearia | `barbearias.excluir` |
-| `perfil.service.ts` | `findAll` (só a query de `permissao.findMany`) | Permissao | `perfis.ler` |
 | `user.service.ts` | `create` | Barbearia (FK check) + BarbeariaUsuario (create) | `usuarios.criar` |
 | `user.service.ts` | `update` | Barbearia (FK check) + BarbeariaUsuario (upsert) | `usuarios.editar` |
 | `auditoria.service.ts` | `findAll` | AuditoriaLog | `auditoria.ler` |
@@ -145,6 +143,6 @@ Cada controller passa a repassar `req.user.permissoes` pro service (hoje só rep
 - Reexecutar toda a suíte (`npm test`, `npm run lint`, `npx tsc --noEmit`, `npm run build`) após as mudanças.
 
 ## 6. Fora de escopo (confirmado na Etapa 1)
-- `Credencial`, `Sessao`, `User`, `Perfil`, `PerfilPermissao`: sem RLS.
+- `Credencial`, `Sessao`, `User`, `Perfil`, `PerfilPermissao`, `Permissao` (esta última, correção pós-deploy — ver `relat.md`): sem RLS.
 - Isolamento de dados operacionais por barbearia (não há tabelas de agendamento/serviço ainda).
 - Rotação automática de senha da nova role.

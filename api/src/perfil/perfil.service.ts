@@ -1,12 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { comPermissoes } from '../prisma/com-permissoes.js';
 
 @Injectable()
 export class PerfilService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async findAll(permissoes: string[]) {
+  async findAll() {
     const [perfis, catalogo] = await Promise.all([
       this.prisma.perfil.findMany({
         include: {
@@ -16,11 +15,9 @@ export class PerfilService {
           },
         },
       }),
-      comPermissoes(this.prisma, permissoes, (tx) =>
-        tx.permissao.findMany({
-          select: { id: true, chave: true, descricao: true },
-        }),
-      ),
+      this.prisma.permissao.findMany({
+        select: { id: true, chave: true, descricao: true },
+      }),
     ]);
 
     return { perfis, catalogo };

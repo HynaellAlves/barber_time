@@ -17,11 +17,11 @@ Com base nas decisões tomadas:
 - `User` (checagem de `desactiveAt` pelo guard)
 - `Perfil` (resolução das permissões do usuário, usado pelo próprio guard)
 - `PerfilPermissao` (join usado para montar a lista de permissões)
+- `Permissao` (**correção pós-deploy**, ver `relat.md`: o mesmo join do guard inclui `Permissao` pra resolver a `chave` de cada permissão; a policy original exigia `perfis.ler`, que ainda não existe nesse momento, e isso quebrava todo login)
 
 **Com RLS** (tabelas de ação de negócio, protegidas por permissão):
 - `Barbearia`
 - `BarbeariaUsuario`
-- `Permissao`
 - `AuditoriaLog`
 
 Cada policy de RLS libera a linha somente se a sessão de banco carregar, via `SET LOCAL`, a permissão necessária (ex.: `barbearias.ler`, `barbearias.editar`, `auditoria.ler`) — replicando no banco a mesma checagem que os guards (`JwtAuthGuard`, guards de permissão por rota) já fazem na aplicação. Sem a permissão setada na sessão, a query retorna 0 linhas (não erro) — esse é o comportamento de defesa em profundidade pedido.

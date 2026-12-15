@@ -22,6 +22,18 @@
 - `npm audit --omit=dev`: 0 vulnerabilidades.
 - Verificação de RLS ao vivo contra o Postgres de dev: comportamento confirmado em todos os casos (sem permissão, permissão errada, permissão certa, tabela sem RLS).
 
+## Correção pós-deploy: RLS em `Permissao` quebrava todo login
+
+Depois do primeiro deploy, todo request autenticado (inclusive `GET /auth/me` logo após o login) passou a retornar 401 "Token inválido ou expirado." — mesmo com login bem-sucedido. Causa raiz: o `JwtAuthGuard` monta a lista de permissões da sessão via um join `Perfil` → `PerfilPermissao` → `Permissao`, e isso acontece **antes** de haver qualquer `app.permissoes` definido (é esse join que produz esse valor). Como a policy de SELECT de `Permissao` exigia `perfis.ler`, o join vinha com `permissao: null` em cada item, e o guard quebrava ao acessar `p.permissao.chave` — um erro de JS comum, mascarado pelo catch genérico do guard como "token inválido".
+
+`Permissao` estava na lista "Com RLS" desde a Etapa 1/2 (decisão conjunta, não um desvio do plano) — o problema só apareceu ao testar de ponta a ponta, porque o impacto no próprio pipeline de autenticação não tinha sido percebido até então.
+
+**Correção aplicada** (migration `20261215031912_rls_permissao_fix`): `Permissao` passou pra lista "sem RLS", junto com `Credencial`/`Sessao`/`User`/`Perfil`/`PerfilPermissao` — reconhecendo que ela é estruturalmente parte do mesmo pipeline de identidade/permissão, não uma tabela de negócio isolada. `PerfilService.findAll` voltou a ler `Permissao` direto, sem `comPermissoes(...)`. A tela de perfis continua protegida pelo guard de rota (`perfis.ler`), só sem a camada extra de RLS no banco para essa tabela específica.
+
+Verificado de ponta a ponta localmente após a correção: login → `/auth/me` → `/barbearias` → `/perfis`, todos `200`.
+
+**Atenção**: essa correção precisa ser reaplicada em produção (nova migration) e a API redeployada — o primeiro deploy já estava no ar com o bug.
+
 ## Decisões tomadas durante a execução (além do que já estava no plano)
 - `AuditoriaLog` INSERT: trocado de "sempre permite" pra checar a permissão mapeada de `(entidade, acao)` — decisão do dono do produto durante a Etapa 2, incorporada à migration.
 - A leitura de `Barbearia` dentro de `UserService.create`/`update` (validação de FK) foi movida pra dentro da mesma transação que já escrevia `BarbeariaUsuario`, em vez de ficar numa leitura solta antes — unifica num só `SET LOCAL` por operação.
