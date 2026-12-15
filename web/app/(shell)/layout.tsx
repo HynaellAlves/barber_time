@@ -2,12 +2,13 @@ import { Suspense } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import ShellChrome from "./ShellChrome";
-import { MeProvider, type Me } from "./MeContext";
+import { MeProvider } from "./MeContext";
+import { BarbeariasProvider } from "./BarbeariasContext";
 import LoadingOverlay from "@/app/components/LoadingOverlay";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
-async function MeLoader({ children }: { children: React.ReactNode }) {
+async function AuthGate({ children }: { children: React.ReactNode }) {
   const token = (await cookies()).get("token")?.value;
   if (!token) {
     redirect("/login");
@@ -22,11 +23,11 @@ async function MeLoader({ children }: { children: React.ReactNode }) {
     redirect("/login");
   }
 
-  const me: Me | null = res.ok ? await res.json() : null;
-
   return (
-    <MeProvider me={me}>
-      <ShellChrome>{children}</ShellChrome>
+    <MeProvider me={null} atualizadoEm={null}>
+      <BarbeariasProvider barbeariasDados={null} atualizadoEm={null}>
+        <ShellChrome>{children}</ShellChrome>
+      </BarbeariasProvider>
     </MeProvider>
   );
 }
@@ -34,7 +35,7 @@ async function MeLoader({ children }: { children: React.ReactNode }) {
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
     <Suspense fallback={<LoadingOverlay />}>
-      <MeLoader>{children}</MeLoader>
+      <AuthGate>{children}</AuthGate>
     </Suspense>
   );
 }

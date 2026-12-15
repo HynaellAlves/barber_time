@@ -3,17 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Scissors, User, LogOut, LayoutDashboard, Store, Users, ShieldCheck, KeyRound, Sun, Moon } from "lucide-react";
+import { Scissors, User, LogOut, Sun, Moon } from "lucide-react";
 import { useMe } from "./MeContext";
 import Button from "@/app/components/Button";
-
-const TABS = [
-  { href: "/admin", label: "Visão geral", icon: LayoutDashboard, permissao: null },
-  { href: "/admin/barbearias", label: "Barbearias", icon: Store, permissao: "barbearias.ler" },
-  { href: "/admin/usuarios", label: "Usuários", icon: Users, permissao: "usuarios.ler" },
-  { href: "/admin/perfis", label: "Perfis", icon: ShieldCheck, permissao: "perfis.ler" },
-  { href: "/admin/permissoes", label: "Permissões", icon: KeyRound, permissao: "perfis.ler" },
-];
+import { NAV_ITEMS as TABS } from "@/app/navItems";
 
 export default function ShellChrome({
   children,
