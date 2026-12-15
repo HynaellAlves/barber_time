@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { Store } from "lucide-react";
-import { useMe } from "../MeContext";
-import { useBarbearias } from "../BarbeariasContext";
+import { useMe } from "@/app/(shell)/contexts/MeContext";
+import { useBarbearias } from "@/app/(shell)/contexts/BarbeariasContext";
 import { NAV_ITEMS } from "@/app/navItems";
 import PageHeader from "@/app/components/PageHeader";
 import StatCard from "@/app/components/StatCard";

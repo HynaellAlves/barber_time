@@ -2,8 +2,8 @@ import { Suspense } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import ShellChrome from "./ShellChrome";
-import { MeProvider } from "./MeContext";
-import { BarbeariasProvider } from "./BarbeariasContext";
+import { MeProvider } from "@/app/(shell)/contexts/MeContext";
+import { BarbeariasProvider } from "@/app/(shell)/contexts/BarbeariasContext";
 import LoadingOverlay from "@/app/components/LoadingOverlay";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;

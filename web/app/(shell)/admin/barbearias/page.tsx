@@ -1,6 +1,6 @@
 "use client";
 
-import { useBarbearias } from "../../BarbeariasContext";
+import { useBarbearias } from "@/app/(shell)/contexts/BarbeariasContext";
 import NovaBarbeariaModal from "./NovaBarbeariaModal";
 import BarbeariasTabela from "./BarbeariasTabela";
 import PageHeader from "@/app/components/PageHeader";

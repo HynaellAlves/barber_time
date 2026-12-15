@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useState } from "react";
 import { estaExpirado } from "@/app/lib/cache";
-import { useMe } from "./MeContext";
+import { useMe } from "@/app/(shell)/contexts/MeContext";
 
 export type Barbearia = {
   id: string;

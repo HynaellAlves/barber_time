@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Scissors, User, LogOut, Sun, Moon } from "lucide-react";
-import { useMe } from "./MeContext";
+import { useMe } from "@/app/(shell)/contexts/MeContext";
 import Button from "@/app/components/Button";
 import { NAV_ITEMS as TABS } from "@/app/navItems";
 

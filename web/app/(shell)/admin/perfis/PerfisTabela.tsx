@@ -8,7 +8,7 @@ import TableRow from "@/app/components/TableRow";
 import DetailModal from "@/app/components/DetailModal";
 import Button from "@/app/components/Button";
 import EditarPermissoesCampos from "./EditarPermissoesCampos";
-import { useMe } from "../../MeContext";
+import { useMe } from "@/app/(shell)/contexts/MeContext";
 
 type Perfil = {
   id: string;
