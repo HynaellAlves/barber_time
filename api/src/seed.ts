@@ -20,6 +20,7 @@ const CATALOGO_PERMISSOES = [
   { chave: 'perfis.ler', descricao: 'Listar perfis e suas permissões.' },
   { chave: 'perfis.criar', descricao: 'Criar perfis de acesso.' },
   { chave: 'perfis.editar', descricao: 'Atribuir/revogar permissões de um perfil.' },
+  { chave: 'auditoria.ler', descricao: 'Consultar o histórico de auditoria.' },
 ];
 
 const CATALOGO_PERFIS = [

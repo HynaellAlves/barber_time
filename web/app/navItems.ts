@@ -1,4 +1,4 @@
-import { LayoutDashboard, Store, Users, ShieldCheck, KeyRound } from "lucide-react";
+import { LayoutDashboard, Store, Users, ShieldCheck, KeyRound, ScrollText } from "lucide-react";
 
 export const NAV_ITEMS = [
   {
@@ -35,5 +35,12 @@ export const NAV_ITEMS = [
     descricao: "Consulte o catálogo de permissões do sistema.",
     icon: KeyRound,
     permissao: "perfis.ler",
+  },
+  {
+    href: "/admin/auditoria",
+    label: "Auditoria",
+    descricao: "Histórico de ações realizadas no sistema.",
+    icon: ScrollText,
+    permissao: "auditoria.ler",
   },
 ];

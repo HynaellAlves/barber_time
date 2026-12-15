@@ -100,3 +100,17 @@ model Sessao {
 
   user User @relation(fields: [userId], references: [id])
 }
+
+model AuditoriaLog {
+  id         String   @id @default(cuid())
+  entidade   String
+  entidadeId String
+  acao       String
+  userEmail  String
+  payload    Json
+  createdAt  DateTime @default(now())
+
+  @@index([entidade, entidadeId])
+  @@index([userEmail])
+  @@index([createdAt])
+}
