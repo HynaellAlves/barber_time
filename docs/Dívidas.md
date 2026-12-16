@@ -1,17 +1,12 @@
 # Dívidas Técnicas
 
-Última atualização: 2026-12-15
+Última atualização: 2026-12-16
 
 Registro de dívidas técnicas identificadas durante a implementação de features, correções ou testes — coisas que foram conscientemente deixadas de lado (por escopo, tempo ou decisão explícita) e precisam ser resolvidas em algum momento futuro. Não é uma lista de bugs em produção; é o que sabemos que falta ou está frágil, mas aceitamos por ora.
 
-Cada item abaixo deve conter: identificador sequencial (DT-N), data em que foi identificado, título curto, origem (o que estava sendo feito quando foi descoberto) e descrição técnica do que falta/está frágil e por quê.
+Cada item deve conter: identificador sequencial (DT-N, nunca reutilizado), data em que foi identificado, título curto, origem (o que estava sendo feito quando foi descoberto) e descrição técnica do que falta/está frágil e por quê. Um item fechado também traz data de fechamento e resolução.
 
-## Lista
-
-### DT-1. `BarbeariaUsuario` sem policy de DELETE no RLS
-- **Data**: 2026-12-15
-- **Origem**: feature de RLS nas tabelas de negócio (`specs/spec_2026-12-15_rls`)
-- **Descrição**: a tabela `BarbeariaUsuario` teve RLS habilitado com policies de SELECT/INSERT/UPDATE, mas nenhuma de DELETE, porque nenhum código hoje remove um vínculo de usuário com barbearia. Se um fluxo futuro passar a excluir vínculos, o DELETE vai afetar 0 linhas silenciosamente (RLS nega por padrão sem policy) até que a policy seja adicionada.
+## Dívidas Abertas
 
 ### DT-2. `GET /auditoria` sem paginação
 - **Data**: 2026-12-15
@@ -32,3 +27,12 @@ Cada item abaixo deve conter: identificador sequencial (DT-N), data em que foi i
 - **Data**: 2026-12-15
 - **Origem**: feature de RLS nas tabelas de negócio (`specs/spec_2026-12-15_rls`)
 - **Descrição**: a senha da role usada pela API em runtime foi gerada manualmente uma vez e vive em `DATABASE_URL_APP` (env var local e no Render). Não há processo de rotação periódica nem de revogação rápida em caso de vazamento — hoje seria uma troca manual (gerar senha nova, `ALTER ROLE`, atualizar a env var, redeploy).
+
+## Dívidas Fechadas
+
+### DT-1. `BarbeariaUsuario` sem policy de DELETE no RLS
+- **Data**: 2026-12-15
+- **Origem**: feature de RLS nas tabelas de negócio (`specs/spec_2026-12-15_rls`)
+- **Descrição**: a tabela `BarbeariaUsuario` teve RLS habilitado com policies de SELECT/INSERT/UPDATE, mas nenhuma de DELETE, porque nenhum código ainda removia um vínculo de usuário com barbearia. Se um fluxo futuro passasse a excluir vínculos, o DELETE afetaria 0 linhas silenciosamente (RLS nega por padrão sem policy) até que a policy fosse adicionada.
+- **Data de fechamento**: 2026-12-16
+- **Resolução**: adicionada a policy `barbearia_usuario_delete` (migration `20261216004957_barbearia_usuario_delete_policy`), exigindo `usuarios.editar`, como parte da feature de troca de cargo de usuário (`specs/spec_2026-12-15_editar-cargo-usuario`), que passou a fazer hard-delete do vínculo quando o cargo muda para fora de BARBEIRO. Verificado contra o Postgres de dev: DELETE funciona quando o chamador tem `usuarios.editar` junto com `usuarios.ler` (RLS exige que a linha também passe pela policy de SELECT).

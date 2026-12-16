@@ -14,6 +14,7 @@ interface CreateUserInput {
 interface UpdateUserInput {
   nome?: string;
   email?: string;
+  role?: string;
   barbeariaId?: string;
 }
 
@@ -94,12 +95,26 @@ export class UserService {
   }
 
   async update(id: string, data: UpdateUserInput, permissoes: string[]) {
-    const user = await this.prisma.user.findUnique({ where: { id } });
+    const user = await this.prisma.user.findUnique({
+      where: { id },
+      include: { barbeariaVinculos: true },
+    });
     if (!user) {
       throw new BadRequestException('Usuário não encontrado.');
     }
 
-    if (data.barbeariaId && user.role !== 'BARBEIRO') {
+    const roleFinal = data.role ?? user.role;
+    const temVinculoExistente = user.barbeariaVinculos.length > 0;
+
+    if (roleFinal === 'ADMIN' && data.barbeariaId) {
+      throw new BadRequestException('Usuários ADMIN não podem ser vinculados a uma barbearia.');
+    }
+
+    if (roleFinal === 'BARBEIRO' && !data.barbeariaId && !temVinculoExistente) {
+      throw new BadRequestException('barbeariaId é obrigatório para usuários do tipo BARBEIRO.');
+    }
+
+    if (data.barbeariaId && roleFinal !== 'BARBEIRO') {
       throw new BadRequestException('Apenas usuários BARBEIRO podem ser vinculados a uma barbearia.');
     }
 
@@ -114,16 +129,21 @@ export class UserService {
         }
       }
 
-      if (data.nome || data.email) {
+      if (data.nome || data.email || data.role) {
         await tx.user.update({
           where: { id },
           data: {
             ...(data.nome ? { nome: data.nome } : {}),
+            ...(data.role ? { role: data.role } : {}),
             ...(data.email
               ? { credencial: { update: { email: data.email } } }
               : {}),
           },
         });
+      }
+
+      if (data.role && roleFinal !== 'BARBEIRO') {
+        await tx.barbeariaUsuario.deleteMany({ where: { userId: id } });
       }
 
       if (data.barbeariaId) {

@@ -66,7 +66,7 @@ async function PainelUsuarios() {
     redirect("/login");
   }
 
-  const [resBarbearias, resUsers] = await Promise.all([
+  const [resBarbearias, resUsers, resPerfis] = await Promise.all([
     fetch(`${API_URL}/barbearias`, {
       headers: { Authorization: `Bearer ${token}` },
       cache: "no-store",
@@ -75,14 +75,22 @@ async function PainelUsuarios() {
       headers: { Authorization: `Bearer ${token}` },
       cache: "no-store",
     }),
+    fetch(`${API_URL}/perfis`, {
+      headers: { Authorization: `Bearer ${token}` },
+      cache: "no-store",
+    }),
   ]);
 
-  if (resBarbearias.status === 401 || resUsers.status === 401) {
+  if (resBarbearias.status === 401 || resUsers.status === 401 || resPerfis.status === 401) {
     redirect("/login");
   }
 
   const barbearias: Barbearia[] = resBarbearias.ok ? await resBarbearias.json() : [];
   const users: User[] = resUsers.ok ? await resUsers.json() : [];
+  const dataPerfis: { perfis: Perfil[] } = resPerfis.ok
+    ? await resPerfis.json()
+    : { perfis: [] };
+  const perfis = dataPerfis.perfis.filter((p) => !p.desactiveAt);
 
   const totalUsuarios = users.length;
   const totalAdmins = users.filter((u) => u.role === "ADMIN").length;
@@ -110,7 +118,7 @@ async function PainelUsuarios() {
         />
       </div>
 
-      <UsuariosTabela users={users} barbearias={barbearias} />
+      <UsuariosTabela users={users} barbearias={barbearias} perfis={perfis} />
     </>
   );
 }

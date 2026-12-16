@@ -13,6 +13,11 @@ type Barbearia = {
   nome: string;
 };
 
+type Perfil = {
+  role: string;
+  descricao: string;
+};
+
 type User = {
   id: string;
   nome: string;
@@ -110,11 +115,13 @@ export function UsuarioAcoesBotoes({
 export function UsuarioFormEdicao({
   user,
   barbearias,
+  perfis,
   onSalvo,
   onCancelar,
 }: {
   user: User;
   barbearias: Barbearia[];
+  perfis: Perfil[];
   onSalvo: () => void;
   onCancelar: () => void;
 }) {
@@ -122,6 +129,7 @@ export function UsuarioFormEdicao({
   const { toast } = useToast();
   const [nome, setNome] = useState(user.nome);
   const [email, setEmail] = useState(user.credencial.email);
+  const [role, setRole] = useState(user.role);
   const [barbeariaId, setBarbeariaId] = useState(
     user.barbeariaVinculos[0]?.barbeariaId ?? "",
   );
@@ -139,7 +147,8 @@ export function UsuarioFormEdicao({
       body: JSON.stringify({
         nome,
         email,
-        ...(user.role === "BARBEIRO" ? { barbeariaId } : {}),
+        role,
+        ...(role === "BARBEIRO" ? { barbeariaId } : {}),
       }),
     });
 
@@ -181,7 +190,26 @@ export function UsuarioFormEdicao({
         />
       </div>
 
-      {user.role === "BARBEIRO" && (
+      <div className="flex flex-col gap-1.5">
+        <label className="text-xs font-medium text-muted-foreground">Cargo</label>
+        <select
+          className="rounded-md border border-border-subtle bg-muted-bg px-3 py-2 text-sm text-foreground outline-none focus:border-brand"
+          value={role}
+          onChange={(e) => setRole(e.target.value)}
+          required
+        >
+          {!perfis.some((p) => p.role === user.role) && (
+            <option value={user.role}>{user.role}</option>
+          )}
+          {perfis.map((p) => (
+            <option key={p.role} value={p.role}>
+              {p.descricao}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      {role === "BARBEIRO" && (
         <div className="flex flex-col gap-1.5">
           <label className="text-xs font-medium text-muted-foreground">Barbearia</label>
           <select

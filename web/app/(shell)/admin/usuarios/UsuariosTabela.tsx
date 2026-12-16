@@ -11,6 +11,11 @@ type Barbearia = {
   nome: string;
 };
 
+type Perfil = {
+  role: string;
+  descricao: string;
+};
+
 type User = {
   id: string;
   nome: string;
@@ -23,9 +28,11 @@ type User = {
 export default function UsuariosTabela({
   users,
   barbearias,
+  perfis,
 }: {
   users: User[];
   barbearias: Barbearia[];
+  perfis: Perfil[];
 }) {
   const [selecionado, setSelecionado] = useState<User | null>(null);
 
@@ -93,6 +100,7 @@ export default function UsuariosTabela({
             <UsuarioFormEdicao
               user={selecionado}
               barbearias={barbearias}
+              perfis={perfis}
               onSalvo={sairDaEdicao}
               onCancelar={sairDaEdicao}
             />

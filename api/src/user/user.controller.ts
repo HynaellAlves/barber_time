@@ -15,6 +15,7 @@ interface CreateUserBody {
 interface UpdateUserBody {
   nome?: string;
   email?: string;
+  role?: string;
   barbeariaId?: string;
 }
 
