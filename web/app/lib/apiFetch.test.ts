@@ -1,0 +1,41 @@
+import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
+import { apiFetch } from "./apiFetch";
+
+describe("apiFetch", () => {
+  const originalLocation = window.location;
+
+  beforeEach(() => {
+    Object.defineProperty(window, "location", {
+      value: { ...originalLocation, href: "" },
+      writable: true,
+    });
+  });
+
+  afterEach(() => {
+    Object.defineProperty(window, "location", {
+      value: originalLocation,
+      writable: true,
+    });
+    vi.restoreAllMocks();
+  });
+
+  it("repassa a resposta normalmente quando nao e 401", async () => {
+    const res = new Response(null, { status: 200 });
+    vi.spyOn(global, "fetch").mockResolvedValue(res);
+
+    const resultado = await apiFetch("/api/barbearias");
+
+    expect(resultado.status).toBe(200);
+    expect(window.location.href).toBe("");
+  });
+
+  it("redireciona para /login quando a resposta e 401", async () => {
+    const res = new Response(null, { status: 401 });
+    vi.spyOn(global, "fetch").mockResolvedValue(res);
+
+    const resultado = await apiFetch("/api/barbearias");
+
+    expect(resultado.status).toBe(401);
+    expect(window.location.href).toBe("/login");
+  });
+});

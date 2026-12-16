@@ -7,6 +7,7 @@ import { Scissors, User, LogOut, Sun, Moon } from "lucide-react";
 import { useMe } from "@/app/(shell)/contexts/MeContext";
 import Button from "@/app/components/Button";
 import { NAV_ITEMS as TABS } from "@/app/navItems";
+import { apiFetch } from "@/app/lib/apiFetch";
 
 export default function ShellChrome({
   children,
@@ -23,7 +24,7 @@ export default function ShellChrome({
 
   async function handleLogout() {
     setSaindo(true);
-    await fetch("/api/auth/logout", { method: "POST" });
+    await apiFetch("/api/auth/logout", { method: "POST" });
     router.push("/login");
     router.refresh();
   }

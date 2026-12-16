@@ -2,6 +2,7 @@
 
 import { useMe } from "@/app/(shell)/contexts/MeContext";
 import { criarContextoComCache } from "@/app/(shell)/contexts/criarContextoComCache";
+import { apiFetch } from "@/app/lib/apiFetch";
 
 export type Barbearia = {
   id: string;
@@ -14,7 +15,7 @@ export type BarbeariasDados = {
 };
 
 async function buscarBarbearias(): Promise<BarbeariasDados | null> {
-  const res = await fetch("/api/barbearias");
+  const res = await apiFetch("/api/barbearias");
   if (!res.ok) return null;
   const barbearias = await res.json();
   return { totalBarbearias: barbearias.length, barbearias };

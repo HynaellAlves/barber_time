@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Plus, X, Check, ShieldPlus } from "lucide-react";
 import { useToast } from "@/app/components/ToastProvider";
 import Button from "@/app/components/Button";
+import { apiFetch } from "@/app/lib/apiFetch";
 
 export default function NovoPerfilModal() {
   const router = useRouter();
@@ -20,7 +21,7 @@ export default function NovoPerfilModal() {
     setErro("");
     setCriando(true);
 
-    const res = await fetch("/api/perfis", {
+    const res = await apiFetch("/api/perfis", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ nome, descricao }),

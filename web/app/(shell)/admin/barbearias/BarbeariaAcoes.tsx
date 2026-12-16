@@ -7,6 +7,7 @@ import { useBarbearias } from "@/app/(shell)/contexts/BarbeariasContext";
 import { useToast } from "@/app/components/ToastProvider";
 import Button from "@/app/components/Button";
 import ConfirmModal from "@/app/components/ConfirmModal";
+import { apiFetch } from "@/app/lib/apiFetch";
 
 type Barbearia = {
   id: string;
@@ -33,7 +34,7 @@ export function BarbeariaAcoesBotoes({
 
   async function excluir() {
     setExcluindo(true);
-    const res = await fetch(`/api/barbearias/${barbearia.id}`, { method: "DELETE" });
+    const res = await apiFetch(`/api/barbearias/${barbearia.id}`, { method: "DELETE" });
 
     if (!res.ok) {
       toast("Erro ao excluir barbearia.", "error");
@@ -97,7 +98,7 @@ export function BarbeariaFormEdicao({
     setErro("");
     setSalvando(true);
 
-    const res = await fetch(`/api/barbearias/${barbearia.id}`, {
+    const res = await apiFetch(`/api/barbearias/${barbearia.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ nome }),

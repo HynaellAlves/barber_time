@@ -5,6 +5,7 @@ import { Plus, X, Check, Store } from "lucide-react";
 import { useToast } from "@/app/components/ToastProvider";
 import { useBarbearias } from "@/app/(shell)/contexts/BarbeariasContext";
 import Button from "@/app/components/Button";
+import { apiFetch } from "@/app/lib/apiFetch";
 
 export default function NovaBarbeariaModal() {
   const { invalidar } = useBarbearias();
@@ -19,7 +20,7 @@ export default function NovaBarbeariaModal() {
     setErro("");
     setCriando(true);
 
-    const res = await fetch("/api/barbearias", {
+    const res = await apiFetch("/api/barbearias", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ nome }),

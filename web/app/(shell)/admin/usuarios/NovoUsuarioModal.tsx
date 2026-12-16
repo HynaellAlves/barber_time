@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Plus, X, UserPlus, Check } from "lucide-react";
 import { useToast } from "@/app/components/ToastProvider";
 import Button from "@/app/components/Button";
+import { apiFetch } from "@/app/lib/apiFetch";
 
 type Barbearia = {
   id: string;
@@ -40,7 +41,7 @@ export default function NovoUsuarioModal({
     setUserErro("");
     setCriando(true);
 
-    const res = await fetch("/api/users", {
+    const res = await apiFetch("/api/users", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({

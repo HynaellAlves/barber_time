@@ -1,6 +1,7 @@
 "use client";
 
 import { criarContextoComCache } from "@/app/(shell)/contexts/criarContextoComCache";
+import { apiFetch } from "@/app/lib/apiFetch";
 
 export type Me = {
   nome: string;
@@ -9,7 +10,7 @@ export type Me = {
 };
 
 async function buscarMe(): Promise<Me | null> {
-  const res = await fetch("/api/auth/me");
+  const res = await apiFetch("/api/auth/me");
   return res.ok ? res.json() : null;
 }
 

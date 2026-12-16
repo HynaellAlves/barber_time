@@ -4,6 +4,7 @@ import { useState } from "react";
 import { X, Check } from "lucide-react";
 import { useToast } from "@/app/components/ToastProvider";
 import Button from "@/app/components/Button";
+import { apiFetch } from "@/app/lib/apiFetch";
 
 type Permissao = {
   id: string;
@@ -54,14 +55,14 @@ export default function EditarPermissoesCampos({
     try {
       const resultados = await Promise.all([
         ...adicionadas.map((permissaoId) =>
-          fetch(`/api/perfis/${perfil.id}/permissoes`, {
+          apiFetch(`/api/perfis/${perfil.id}/permissoes`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ permissaoId }),
           }),
         ),
         ...removidas.map((permissaoId) =>
-          fetch(`/api/perfis/${perfil.id}/permissoes/${permissaoId}`, {
+          apiFetch(`/api/perfis/${perfil.id}/permissoes/${permissaoId}`, {
             method: "DELETE",
           }),
         ),
