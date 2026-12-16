@@ -33,7 +33,10 @@ export default function LoginPage() {
         return;
       }
 
-      router.push("/admin");
+      setEmail("");
+      setSenha("");
+      setCarregando(false);
+      router.replace("/admin");
     } catch {
       setErro("Erro ao fazer login.");
       setCarregando(false);

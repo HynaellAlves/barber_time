@@ -25,7 +25,7 @@ export default function ShellChrome({
   async function handleLogout() {
     setSaindo(true);
     await apiFetch("/api/auth/logout", { method: "POST" });
-    router.push("/login");
+    router.replace("/login");
     router.refresh();
   }
 

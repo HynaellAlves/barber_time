@@ -4,8 +4,8 @@ export async function apiFetch(input: string, init?: RequestInit): Promise<Respo
   if (res.status === 401) {
     // Funcao utilitaria fora de componentes React, sem acesso a useRouter;
     // navegacao completa forca o AuthGate do layout a reavaliar a sessao.
-    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-    window.location.href = "/login";
+    // replace (nao href/assign) para o "voltar" do navegador nao retornar a uma pagina sem sessao valida.
+    window.location.replace("/login");
   }
 
   return res;

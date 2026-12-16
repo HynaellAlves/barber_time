@@ -3,10 +3,12 @@ import { apiFetch } from "./apiFetch";
 
 describe("apiFetch", () => {
   const originalLocation = window.location;
+  const replaceMock = vi.fn();
 
   beforeEach(() => {
+    replaceMock.mockClear();
     Object.defineProperty(window, "location", {
-      value: { ...originalLocation, href: "" },
+      value: { ...originalLocation, replace: replaceMock },
       writable: true,
     });
   });
@@ -26,7 +28,7 @@ describe("apiFetch", () => {
     const resultado = await apiFetch("/api/barbearias");
 
     expect(resultado.status).toBe(200);
-    expect(window.location.href).toBe("");
+    expect(replaceMock).not.toHaveBeenCalled();
   });
 
   it("redireciona para /login quando a resposta e 401", async () => {
@@ -36,6 +38,6 @@ describe("apiFetch", () => {
     const resultado = await apiFetch("/api/barbearias");
 
     expect(resultado.status).toBe(401);
-    expect(window.location.href).toBe("/login");
+    expect(replaceMock).toHaveBeenCalledWith("/login");
   });
 });
