@@ -34,25 +34,23 @@ export default function PainelInicial() {
         )}
       </div>
 
-      <div className="flex flex-col items-center justify-center py-8">
-        <div className="flex flex-wrap justify-center gap-3">
-          {itens.map((item) => {
-            const Icon = item.icon;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="group flex aspect-square w-48 flex-col items-center justify-center gap-3 rounded-2xl border border-border-subtle bg-muted-bg p-5 text-center text-muted-foreground shadow-sm transition-colors hover:border-brand hover:bg-brand hover:text-surface sm:w-52"
-              >
-                <Icon size={36} />
-                <span className="text-base font-semibold text-foreground group-hover:text-surface">{item.label}</span>
-                <span className="text-xs text-muted-foreground group-hover:text-surface/80">
-                  {item.descricao}
-                </span>
-              </Link>
-            );
-          })}
-        </div>
+      <div className="grid grid-cols-[repeat(auto-fit,13rem)] justify-start gap-3 py-8">
+        {itens.map((item) => {
+          const Icon = item.icon;
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="group flex aspect-square w-48 flex-col items-center justify-center gap-3 rounded-2xl border border-border-subtle bg-muted-bg p-5 text-center text-muted-foreground shadow-sm transition-colors hover:border-brand hover:bg-brand hover:text-surface sm:w-52"
+            >
+              <Icon size={36} />
+              <span className="text-base font-semibold text-foreground group-hover:text-surface">{item.label}</span>
+              <span className="text-xs text-muted-foreground group-hover:text-surface/80">
+                {item.descricao}
+              </span>
+            </Link>
+          );
+        })}
       </div>
     </div>
   );
