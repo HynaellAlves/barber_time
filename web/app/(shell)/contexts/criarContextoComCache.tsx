@@ -10,10 +10,21 @@ type ContextoComCacheValue<T> = {
   invalidar: () => void;
 };
 
+// Chave unica e compartilhada por todos os contexts com cache: qualquer
+// invalidacao em qualquer aba forca refetch em todas as outras abas, sem
+// distincao de qual contexto mudou (simplicidade sobre granularidade). O
+// valor gravado e um timestamp (nao um booleano): a fonte de verdade e so
+// o disparo do evento `storage`, mas um timestamp garante que cada chamada
+// de invalidar() sempre muda o valor, mesmo em invalidacoes consecutivas
+// (o evento so dispara quando o valor muda de fato).
+const CHAVE_INVALIDACAO_CROSS_TAB = "contextoComCache:invalidado";
+
 /**
  * Cria um par Provider/hook com cache por TTL (ver `estaExpirado`), sync de
  * props no render (sem useEffect) e `invalidar()` para forçar refetch
  * imediato — mecanismo compartilhado por todos os contexts com cache.
+ * `invalidar()` também propaga via localStorage + evento `storage`, para
+ * outras abas do mesmo navegador invalidarem seus próprios caches.
  */
 export function criarContextoComCache<T>(opcoes: { buscar: () => Promise<T | null> }) {
   const Contexto = createContext<ContextoComCacheValue<T> | null>(null);
@@ -54,7 +65,22 @@ export function criarContextoComCache<T>(opcoes: { buscar: () => Promise<T | nul
 
     function invalidar() {
       setAtualizadoEm(null);
+      try {
+        localStorage.setItem(CHAVE_INVALIDACAO_CROSS_TAB, new Date().toISOString());
+      } catch {
+        // localStorage indisponivel (ex.: modo privado); invalidacao local ja ocorreu.
+      }
     }
+
+    useEffect(() => {
+      function aoMudarStorage(e: StorageEvent) {
+        if (e.key === CHAVE_INVALIDACAO_CROSS_TAB) {
+          setAtualizadoEm(null);
+        }
+      }
+      window.addEventListener("storage", aoMudarStorage);
+      return () => window.removeEventListener("storage", aoMudarStorage);
+    }, []);
 
     return (
       <Contexto.Provider value={{ dados, atualizadoEm, setDados, invalidar }}>

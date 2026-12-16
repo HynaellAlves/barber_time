@@ -18,10 +18,10 @@ Cada item deve conter: identificador sequencial (DT-N, nunca reutilizado), data 
 - **Origem**: feature de auditoria (`specs/spec_2026-12-15_auditoria`)
 - **Descrição**: a API já aceita `entidade` e `userEmail` como query params, mas a tela não expõe nenhum campo de filtro — só lista tudo. Usuário precisa rolar manualmente pra achar o que procura.
 
-### DT-4. Cache de contexto (`BarbeariasContext`/`MeContext`) sem invalidação entre abas/usuários
-- **Data**: 2026-12-15
-- **Origem**: fix do bug de lista desatualizada após criar barbearia (`invalidar()` no `BarbeariasContext`)
-- **Descrição**: `invalidar()` força refetch só na aba/sessão React que chamou a ação. Se dois usuários (ou duas abas do mesmo usuário) estiverem com a tela de barbearias aberta, só quem executou a escrita vê a atualização imediata — as outras abas continuam servindo do cache até o TTL de 5 minutos expirar.
+### DT-6. Cache de contexto sem sincronização entre usuários diferentes
+- **Data**: 2026-12-16
+- **Origem**: fechamento parcial do DT-4 (invalidação cross-tab via `localStorage`)
+- **Descrição**: a invalidação cross-tab resolve abas do mesmo navegador/usuário, mas dois usuários diferentes (ex.: dois admins em máquinas distintas) continuam sem sincronização — cada um só vê a atualização quando o próprio TTL de 5 minutos expirar. Resolver isso exigiria infraestrutura de tempo real (WebSocket/SSE) com o backend empurrando eventos de invalidação, escopo bem maior que um ajuste de cache.
 
 ### DT-5. Senha da role `barber_time_app` sem rotação automática
 - **Data**: 2026-12-15
@@ -29,6 +29,13 @@ Cada item deve conter: identificador sequencial (DT-N, nunca reutilizado), data 
 - **Descrição**: a senha da role usada pela API em runtime foi gerada manualmente uma vez e vive em `DATABASE_URL_APP` (env var local e no Render). Não há processo de rotação periódica nem de revogação rápida em caso de vazamento — hoje seria uma troca manual (gerar senha nova, `ALTER ROLE`, atualizar a env var, redeploy).
 
 ## Dívidas Fechadas
+
+### DT-4. Cache de contexto (`BarbeariasContext`/`MeContext`) sem invalidação entre abas/usuários
+- **Data**: 2026-12-15
+- **Origem**: fix do bug de lista desatualizada após criar barbearia (`invalidar()` no `BarbeariasContext`)
+- **Descrição**: `invalidar()` força refetch só na aba/sessão React que chamou a ação. Se dois usuários (ou duas abas do mesmo usuário) estiverem com a tela de barbearias aberta, só quem executou a escrita vê a atualização imediata — as outras abas continuam servindo do cache até o TTL de 5 minutos expirar.
+- **Data de fechamento**: 2026-12-16
+- **Resolução**: `criarContextoComCache` passou a propagar `invalidar()` via `localStorage` (chave única e compartilhada por todos os contexts, sem distinção de tipo; valor gravado é um timestamp, para garantir que cada chamada mude o valor) e o evento `storage`, que dispara nas demais abas do mesmo navegador/origem. Fecha o caso de múltiplas abas do mesmo usuário; o caso de usuários diferentes continua em aberto, registrado como DT-6.
 
 ### DT-1. `BarbeariaUsuario` sem policy de DELETE no RLS
 - **Data**: 2026-12-15
