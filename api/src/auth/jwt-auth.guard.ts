@@ -1,6 +1,9 @@
 import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { jwtExpiresInSeconds } from './jwt-expiration.js';
+
+const TOLERANCIA_CLOCK_SKEW_SEGUNDOS = 60;
 
 @Injectable()
 export class JwtAuthGuard implements CanActivate {
@@ -20,9 +23,24 @@ export class JwtAuthGuard implements CanActivate {
     try {
       const payload = await this.jwtService.verifyAsync(token);
 
+      const vidaMaximaSegundos = jwtExpiresInSeconds() + TOLERANCIA_CLOCK_SKEW_SEGUNDOS;
+      if (typeof payload.iat === 'number' && typeof payload.exp === 'number') {
+        if (payload.exp - payload.iat > vidaMaximaSegundos) {
+          throw new UnauthorizedException('Token inválido ou expirado.');
+        }
+      }
+
       const sessao = await this.prisma.sessao.findUnique({ where: { token } });
       if (!sessao || sessao.deletedAt) {
         throw new UnauthorizedException('Sessão inválida ou encerrada.');
+      }
+
+      if (sessao.expiresAt < new Date()) {
+        await this.prisma.sessao.update({
+          where: { token },
+          data: { deletedAt: new Date() },
+        });
+        throw new UnauthorizedException('Sessão expirada.');
       }
 
       const user = await this.prisma.user.findUnique({
