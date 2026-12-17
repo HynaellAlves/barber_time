@@ -16,7 +16,7 @@ export default function PainelInicial() {
   );
 
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-6">
+    <div className="mx-auto flex max-w-6xl flex-col gap-6">
       <PageHeader
         eyebrow="PAINEL ADMINISTRATIVO"
         titulo={`Bem-vindo${me ? `, ${me.nome.split(" ")[0]}` : ""}`}
