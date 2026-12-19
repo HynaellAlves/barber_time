@@ -7,9 +7,6 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> },
 ) {
   const token = (await cookies()).get("token")?.value;
-  if (!token) {
-    return Response.json({ message: "Não autenticado." }, { status: 401 });
-  }
 
   const { id } = await params;
   const payload = await request.json();
@@ -32,9 +29,6 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> },
 ) {
   const token = (await cookies()).get("token")?.value;
-  if (!token) {
-    return Response.json({ message: "Não autenticado." }, { status: 401 });
-  }
 
   const { id } = await params;
 

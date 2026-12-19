@@ -1,7 +1,22 @@
 import { NextRequest, NextResponse } from "next/server";
 
+// Rotas de API que nao exigem token: login (ainda nao autenticado) e
+// logout (trata o token como opcional, precisa funcionar mesmo sem um).
+const ROTAS_API_SEM_CHECAGEM = ["/api/auth/login", "/api/auth/logout"];
+
 export function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
   const token = request.cookies.get("token")?.value;
+
+  if (pathname.startsWith("/api/")) {
+    if (ROTAS_API_SEM_CHECAGEM.includes(pathname)) {
+      return NextResponse.next();
+    }
+    if (!token) {
+      return NextResponse.json({ message: "Não autenticado." }, { status: 401 });
+    }
+    return NextResponse.next();
+  }
 
   if (!token) {
     return NextResponse.redirect(new URL("/login", request.url));
@@ -11,5 +26,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/"],
+  matcher: ["/", "/api/:path*"],
 };

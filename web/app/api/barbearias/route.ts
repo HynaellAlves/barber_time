@@ -4,9 +4,6 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export async function GET() {
   const token = (await cookies()).get("token")?.value;
-  if (!token) {
-    return Response.json({ message: "Não autenticado." }, { status: 401 });
-  }
 
   const res = await fetch(`${API_URL}/barbearias`, {
     headers: { Authorization: `Bearer ${token}` },
@@ -19,9 +16,6 @@ export async function GET() {
 
 export async function POST(request: Request) {
   const token = (await cookies()).get("token")?.value;
-  if (!token) {
-    return Response.json({ message: "Não autenticado." }, { status: 401 });
-  }
 
   const payload = await request.json();
 

@@ -7,9 +7,6 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string; permissaoId: string }> },
 ) {
   const token = (await cookies()).get("token")?.value;
-  if (!token) {
-    return Response.json({ message: "Não autenticado." }, { status: 401 });
-  }
 
   const { id, permissaoId } = await params;
 

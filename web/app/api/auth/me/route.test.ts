@@ -17,20 +17,6 @@ afterEach(() => {
 });
 
 describe("GET /api/auth/me (proxy)", () => {
-  it("retorna 401 sem chamar a API quando nao ha cookie token", async () => {
-    vi.mocked(cookies).mockResolvedValue({ get: () => undefined } as never);
-    const fetchMock = vi.fn();
-    vi.stubGlobal("fetch", fetchMock);
-
-    const { GET } = await import("./route");
-    const res = await GET();
-    const body = await res.json();
-
-    expect(res.status).toBe(401);
-    expect(body).toEqual({ message: "Não autenticado." });
-    expect(fetchMock).not.toHaveBeenCalled();
-  });
-
   it("repassa o Authorization e o resultado da API quando ha cookie token", async () => {
     vi.mocked(cookies).mockResolvedValue({
       get: (nome: string) => (nome === "token" ? { value: "token-123" } : undefined),
