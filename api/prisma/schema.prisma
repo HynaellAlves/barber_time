@@ -23,6 +23,7 @@ model User {
   credential     Credential?
   barbershopLinks BarbershopUser[]
   sessions       Session[]
+  appointments   Appointment[]
 }
 
 model Credential {
@@ -42,7 +43,8 @@ model Barbershop {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  users BarbershopUser[]
+  users        BarbershopUser[]
+  appointments Appointment[]
 }
 
 model BarbershopUser {
@@ -113,4 +115,21 @@ model AuditLog {
   @@index([entity, entityId])
   @@index([userEmail])
   @@index([createdAt])
+}
+
+model Appointment {
+  id           String   @id @default(cuid())
+  barbershopId String
+  barberId     String
+  startAt      DateTime
+  endAt        DateTime
+  clientName   String
+  clientPhone  String
+  clientEmail  String
+  lookupCode   String   @unique
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  barbershop Barbershop @relation(fields: [barbershopId], references: [id], onDelete: Cascade)
+  barber     User       @relation(fields: [barberId], references: [id])
 }

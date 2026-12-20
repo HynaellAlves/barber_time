@@ -25,6 +25,7 @@ const PERMISSION_CATALOG = [
   { key: 'schedule.read', description: 'Ver a agenda e os agendamentos do barbeiro.' },
   { key: 'home.admin', description: 'Direciona o login para o painel administrativo.' },
   { key: 'home.barber', description: 'Direciona o login para a agenda do barbeiro.' },
+  { key: 'appointments.read', description: 'Ver os agendamentos de todas as barbearias.' },
 ];
 
 const PROFILE_CATALOG = [

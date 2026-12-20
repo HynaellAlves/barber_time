@@ -7,9 +7,18 @@ import { UserModule } from './user/user.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { ProfileModule } from './profile/profile.module.js';
 import { AuditModule } from './audit/audit.module.js';
+import { AppointmentModule } from './appointment/appointment.module.js';
 
 @Module({
-  imports: [PrismaModule, BarbershopModule, UserModule, AuthModule, ProfileModule, AuditModule],
+  imports: [
+    PrismaModule,
+    BarbershopModule,
+    UserModule,
+    AuthModule,
+    ProfileModule,
+    AuditModule,
+    AppointmentModule,
+  ],
   controllers: [AppController],
   providers: [AppService],
 })
