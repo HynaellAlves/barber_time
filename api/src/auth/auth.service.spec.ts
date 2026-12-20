@@ -15,13 +15,13 @@ afterEach(() => {
 
 function criarServico() {
   const mocks = {
-    credencialFindUnique: vi.fn(),
-    sessaoCreate: vi.fn().mockResolvedValue({}),
+    credentialFindUnique: vi.fn(),
+    sessionCreate: vi.fn().mockResolvedValue({}),
   };
 
   const prisma = {
-    credencial: { findUnique: mocks.credencialFindUnique },
-    sessao: { create: mocks.sessaoCreate },
+    credential: { findUnique: mocks.credentialFindUnique },
+    session: { create: mocks.sessionCreate },
     user: { findUnique: vi.fn() },
   } as unknown as PrismaService;
 
@@ -34,69 +34,69 @@ function criarServico() {
 
 const credencialFixture = {
   email: 'ana@exemplo.com',
-  senha: 'hash-armazenado',
-  user: { id: 'user-1', role: 'GERENTE', desactiveAt: null },
+  password: 'hash-armazenado',
+  user: { id: 'user-1', role: 'GERENTE', deactivatedAt: null },
 };
 
 describe('AuthService.login', () => {
-  it('email certo e senha certa: retorna token e cria sessao', async () => {
+  it('email certo e password certa: retorna token e cria session', async () => {
     const { servico, mocks } = criarServico();
-    mocks.credencialFindUnique.mockResolvedValue(credencialFixture);
+    mocks.credentialFindUnique.mockResolvedValue(credencialFixture);
     vi.mocked(argon2.verify).mockResolvedValue(true as never);
 
-    const resultado = await servico.login('ana@exemplo.com', 'senha-certa');
+    const result = await servico.login('ana@exemplo.com', 'password-certa');
 
-    expect(resultado).toEqual({ token: 'token-fixo' });
-    expect(mocks.sessaoCreate).toHaveBeenCalledWith(
+    expect(result).toEqual({ token: 'token-fixo' });
+    expect(mocks.sessionCreate).toHaveBeenCalledWith(
       expect.objectContaining({
         data: expect.objectContaining({ userId: 'user-1', token: 'token-fixo' }),
       }),
     );
   });
 
-  it('email certo e senha errada: rejeita com mensagem generica e nao cria sessao', async () => {
+  it('email certo e password errada: rejeita com mensagem generica e nao cria session', async () => {
     const { servico, mocks } = criarServico();
-    mocks.credencialFindUnique.mockResolvedValue(credencialFixture);
+    mocks.credentialFindUnique.mockResolvedValue(credencialFixture);
     vi.mocked(argon2.verify).mockResolvedValue(false as never);
 
-    await expect(servico.login('ana@exemplo.com', 'senha-errada')).rejects.toThrow(
-      new UnauthorizedException('Email ou senha inválidos.'),
+    await expect(servico.login('ana@exemplo.com', 'password-errada')).rejects.toThrow(
+      new UnauthorizedException('Email ou password inválidos.'),
     );
-    expect(mocks.sessaoCreate).not.toHaveBeenCalled();
+    expect(mocks.sessionCreate).not.toHaveBeenCalled();
   });
 
-  it('email errado: rejeita com mensagem generica sem checar a senha', async () => {
+  it('email errado: rejeita com mensagem generica sem checar a password', async () => {
     const { servico, mocks } = criarServico();
-    mocks.credencialFindUnique.mockResolvedValue(null);
+    mocks.credentialFindUnique.mockResolvedValue(null);
 
-    await expect(servico.login('nao-existe@exemplo.com', 'qualquer-senha')).rejects.toThrow(
-      new UnauthorizedException('Email ou senha inválidos.'),
+    await expect(servico.login('nao-existe@exemplo.com', 'qualquer-password')).rejects.toThrow(
+      new UnauthorizedException('Email ou password inválidos.'),
     );
     expect(argon2.verify).not.toHaveBeenCalled();
-    expect(mocks.sessaoCreate).not.toHaveBeenCalled();
+    expect(mocks.sessionCreate).not.toHaveBeenCalled();
   });
 
-  it('email errado e senha errada: rejeita com a mesma mensagem generica', async () => {
+  it('email errado e password errada: rejeita com a mesma mensagem generica', async () => {
     const { servico, mocks } = criarServico();
-    mocks.credencialFindUnique.mockResolvedValue(null);
+    mocks.credentialFindUnique.mockResolvedValue(null);
 
-    await expect(servico.login('nao-existe@exemplo.com', 'senha-errada')).rejects.toThrow(
-      new UnauthorizedException('Email ou senha inválidos.'),
+    await expect(servico.login('nao-existe@exemplo.com', 'password-errada')).rejects.toThrow(
+      new UnauthorizedException('Email ou password inválidos.'),
     );
-    expect(mocks.sessaoCreate).not.toHaveBeenCalled();
+    expect(mocks.sessionCreate).not.toHaveBeenCalled();
   });
 
-  it('usuario desativado, mesmo com credenciais corretas: rejeita e nao cria sessao', async () => {
+  it('usuario desativado, mesmo com credenciais corretas: rejeita e nao cria session', async () => {
     const { servico, mocks } = criarServico();
-    mocks.credencialFindUnique.mockResolvedValue({
+    mocks.credentialFindUnique.mockResolvedValue({
       ...credencialFixture,
-      user: { ...credencialFixture.user, desactiveAt: new Date() },
+      user: { ...credencialFixture.user, deactivatedAt: new Date() },
     });
     vi.mocked(argon2.verify).mockResolvedValue(true as never);
 
-    await expect(servico.login('ana@exemplo.com', 'senha-certa')).rejects.toThrow(
+    await expect(servico.login('ana@exemplo.com', 'password-certa')).rejects.toThrow(
       new UnauthorizedException('Usuário desativado.'),
     );
-    expect(mocks.sessaoCreate).not.toHaveBeenCalled();
+    expect(mocks.sessionCreate).not.toHaveBeenCalled();
   });
 });

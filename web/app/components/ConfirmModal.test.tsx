@@ -10,7 +10,7 @@ describe("ConfirmModal", () => {
 
     render(
       <ConfirmModal
-        titulo="Excluir item"
+        title="Excluir item"
         mensagem="Tem certeza?"
         onConfirm={onConfirm}
         onClose={onClose}
@@ -29,7 +29,7 @@ describe("ConfirmModal", () => {
 
     render(
       <ConfirmModal
-        titulo="Excluir item"
+        title="Excluir item"
         mensagem="Tem certeza?"
         onConfirm={onConfirm}
         onClose={onClose}
@@ -48,7 +48,7 @@ describe("ConfirmModal", () => {
 
     render(
       <ConfirmModal
-        titulo="Excluir item"
+        title="Excluir item"
         mensagem="Tem certeza?"
         onConfirm={onConfirm}
         onClose={onClose}

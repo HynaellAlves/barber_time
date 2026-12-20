@@ -30,13 +30,13 @@ export class JwtAuthGuard implements CanActivate {
         }
       }
 
-      const sessao = await this.prisma.sessao.findUnique({ where: { token } });
-      if (!sessao || sessao.deletedAt) {
+      const session = await this.prisma.session.findUnique({ where: { token } });
+      if (!session || session.deletedAt) {
         throw new UnauthorizedException('Sessão inválida ou encerrada.');
       }
 
-      if (sessao.expiresAt < new Date()) {
-        await this.prisma.sessao.update({
+      if (session.expiresAt < new Date()) {
+        await this.prisma.session.update({
           where: { token },
           data: { deletedAt: new Date() },
         });
@@ -45,33 +45,33 @@ export class JwtAuthGuard implements CanActivate {
 
       const user = await this.prisma.user.findUnique({
         where: { id: payload.userId },
-        select: { desactiveAt: true },
+        select: { deactivatedAt: true },
       });
 
-      if (!user || user.desactiveAt) {
-        await this.prisma.sessao.update({
+      if (!user || user.deactivatedAt) {
+        await this.prisma.session.update({
           where: { token },
           data: { deletedAt: new Date() },
         });
         throw new UnauthorizedException('Usuário desativado.');
       }
 
-      const perfil = await this.prisma.perfil.findUnique({
+      const profile = await this.prisma.profile.findUnique({
         where: { role: payload.role },
         include: {
-          permissoes: {
+          permissions: {
             where: { deletedAt: null },
-            select: { permissao: { select: { chave: true } } },
+            select: { permission: { select: { key: true } } },
           },
         },
       });
 
-      const permissoes =
-        perfil && !perfil.desactiveAt
-          ? perfil.permissoes.map((p) => p.permissao.chave)
+      const permissions =
+        profile && !profile.deactivatedAt
+          ? profile.permissions.map((p) => p.permission.key)
           : [];
 
-      request.user = { ...payload, permissoes };
+      request.user = { ...payload, permissions };
       request.token = token;
       return true;
     } catch (err) {

@@ -13,22 +13,22 @@ datasource db {
 }
 
 model User {
-  id          String    @id @default(cuid())
-  nome        String
-  role        String
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
-  desactiveAt DateTime?
+  id            String    @id @default(cuid())
+  name          String
+  role          String
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  deactivatedAt DateTime?
 
-  credencial        Credencial?
-  barbeariaVinculos BarbeariaUsuario[]
-  sessoes           Sessao[]
+  credential     Credential?
+  barbershopLinks BarbershopUser[]
+  sessions       Session[]
 }
 
-model Credencial {
+model Credential {
   id        String   @id @default(cuid())
   email     String   @unique
-  senha     String
+  password  String
   userId    String   @unique
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -36,61 +36,61 @@ model Credencial {
   user User @relation(fields: [userId], references: [id])
 }
 
-model Barbearia {
+model Barbershop {
   id        String   @id @default(cuid())
-  nome      String
+  name      String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  usuarios BarbeariaUsuario[]
+  users BarbershopUser[]
 }
 
-model BarbeariaUsuario {
+model BarbershopUser {
+  id           String   @id @default(cuid())
+  barbershopId String
+  userId       String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  barbershop Barbershop @relation(fields: [barbershopId], references: [id], onDelete: Cascade)
+  user       User       @relation(fields: [userId], references: [id])
+
+  @@unique([barbershopId, userId])
+}
+
+model Permission {
   id          String   @id @default(cuid())
-  barbeariaId String
-  userId      String
+  key         String   @unique
+  description String
   createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
 
-  barbearia Barbearia @relation(fields: [barbeariaId], references: [id], onDelete: Cascade)
-  user      User      @relation(fields: [userId], references: [id])
-
-  @@unique([barbeariaId, userId])
+  profiles ProfilePermission[]
 }
 
-model Permissao {
-  id        String   @id @default(cuid())
-  chave     String   @unique
-  descricao String
-  createdAt DateTime @default(now())
+model Profile {
+  id            String    @id @default(cuid())
+  role          String    @unique
+  description   String
+  createdAt     DateTime  @default(now())
+  deactivatedAt DateTime?
 
-  perfis PerfilPermissao[]
+  permissions ProfilePermission[]
 }
 
-model Perfil {
-  id          String    @id @default(cuid())
-  role        String    @unique
-  descricao   String
-  createdAt   DateTime  @default(now())
-  desactiveAt DateTime?
+model ProfilePermission {
+  id           String    @id @default(cuid())
+  profileId    String
+  permissionId String
+  createdAt    DateTime  @default(now())
+  deletedAt    DateTime?
 
-  permissoes PerfilPermissao[]
+  profile    Profile    @relation(fields: [profileId], references: [id])
+  permission Permission @relation(fields: [permissionId], references: [id])
+
+  @@unique([profileId, permissionId])
 }
 
-model PerfilPermissao {
-  id          String    @id @default(cuid())
-  perfilId    String
-  permissaoId String
-  createdAt   DateTime  @default(now())
-  deletedAt   DateTime?
-
-  perfil    Perfil    @relation(fields: [perfilId], references: [id])
-  permissao Permissao @relation(fields: [permissaoId], references: [id])
-
-  @@unique([perfilId, permissaoId])
-}
-
-model Sessao {
+model Session {
   id        String    @id @default(cuid())
   userId    String
   token     String    @unique
@@ -101,16 +101,16 @@ model Sessao {
   user User @relation(fields: [userId], references: [id])
 }
 
-model AuditoriaLog {
-  id         String   @id @default(cuid())
-  entidade   String
-  entidadeId String
-  acao       String
-  userEmail  String
-  payload    Json
-  createdAt  DateTime @default(now())
+model AuditLog {
+  id        String   @id @default(cuid())
+  entity    String
+  entityId  String
+  action    String
+  userEmail String
+  payload   Json
+  createdAt DateTime @default(now())
 
-  @@index([entidade, entidadeId])
+  @@index([entity, entityId])
   @@index([userEmail])
   @@index([createdAt])
 }

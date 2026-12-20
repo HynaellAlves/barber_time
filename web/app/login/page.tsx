@@ -47,7 +47,7 @@ export default function LoginPage() {
     <div className="relative flex flex-1 items-center justify-center overflow-hidden bg-surface px-6">
       <Image
         src="/login-background.png"
-        alt="Interior de uma barbearia"
+        alt="Interior de uma barbershop"
         fill
         priority
         className="object-cover"

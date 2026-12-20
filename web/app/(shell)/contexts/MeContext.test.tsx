@@ -5,12 +5,12 @@ import { MeProvider, useMe, type Me } from "./MeContext";
 const meInicial: Me = {
   nome: "Ana Souza",
   email: "ana@exemplo.com",
-  permissoes: ["barbearias.ler"],
+  permissions: ["barbershops.read"],
 };
 
 function Leitor() {
   const me = useMe();
-  return <span>{me ? me.nome : "sem usuario"}</span>;
+  return <span>{me ? me.nome : "sem user"}</span>;
 }
 
 afterEach(() => {
@@ -33,8 +33,8 @@ describe("useMe / MeProvider", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("busca em /api/auth/me quando o cache esta ausente e atualiza o valor", async () => {
-    const novoMe: Me = { nome: "Bruno Lima", email: "bruno@exemplo.com", permissoes: [] };
+  it("busca em /api/auth/me quando o cache esta ausente e atualiza o value", async () => {
+    const novoMe: Me = { nome: "Bruno Lima", email: "bruno@exemplo.com", permissions: [] };
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,
       json: async () => novoMe,
@@ -51,7 +51,7 @@ describe("useMe / MeProvider", () => {
     expect(fetchMock).toHaveBeenCalledWith("/api/auth/me");
   });
 
-  it("mantem o valor anterior quando o fetch falha", async () => {
+  it("mantem o value anterior quando o fetch falha", async () => {
     const fetchMock = vi.fn().mockRejectedValue(new Error("rede indisponivel"));
     vi.stubGlobal("fetch", fetchMock);
 
@@ -71,7 +71,7 @@ describe("useMe / MeProvider", () => {
 
     render(<Leitor />);
 
-    expect(screen.getByText("sem usuario")).toBeInTheDocument();
+    expect(screen.getByText("sem user")).toBeInTheDocument();
     await waitFor(() => expect(fetchMock).toHaveBeenCalledWith("/api/auth/me"));
   });
 });

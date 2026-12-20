@@ -8,83 +8,83 @@ try {
   // .env é opcional (ex: variáveis já definidas pelo ambiente de deploy)
 }
 
-const CATALOGO_PERMISSOES = [
-  { chave: 'usuarios.criar', descricao: 'Criar usuários.' },
-  { chave: 'usuarios.ler', descricao: 'Listar usuários.' },
-  { chave: 'usuarios.editar', descricao: 'Editar usuários.' },
-  { chave: 'usuarios.desativar', descricao: 'Desativar usuários.' },
-  { chave: 'barbearias.criar', descricao: 'Criar barbearias.' },
-  { chave: 'barbearias.ler', descricao: 'Listar barbearias.' },
-  { chave: 'barbearias.editar', descricao: 'Editar barbearias.' },
-  { chave: 'barbearias.excluir', descricao: 'Excluir barbearias.' },
-  { chave: 'perfis.ler', descricao: 'Listar perfis e suas permissões.' },
-  { chave: 'perfis.criar', descricao: 'Criar perfis de acesso.' },
-  { chave: 'perfis.editar', descricao: 'Atribuir/revogar permissões de um perfil.' },
-  { chave: 'auditoria.ler', descricao: 'Consultar o histórico de auditoria.' },
+const PERMISSION_CATALOG = [
+  { key: 'users.create', description: 'Criar usuários.' },
+  { key: 'users.read', description: 'Listar usuários.' },
+  { key: 'users.edit', description: 'Editar usuários.' },
+  { key: 'users.deactivate', description: 'Desativar usuários.' },
+  { key: 'barbershops.create', description: 'Criar barbearias.' },
+  { key: 'barbershops.read', description: 'Listar barbearias.' },
+  { key: 'barbershops.edit', description: 'Editar barbearias.' },
+  { key: 'barbershops.delete', description: 'Excluir barbearias.' },
+  { key: 'profiles.read', description: 'Listar profiles e suas permissões.' },
+  { key: 'profiles.create', description: 'Criar profiles de acesso.' },
+  { key: 'profiles.edit', description: 'Atribuir/revogar permissões de um profile.' },
+  { key: 'audit.read', description: 'Consultar o histórico de auditoria.' },
 ];
 
-const CATALOGO_PERFIS = [
-  { role: 'ADMIN' as const, descricao: 'Administrador do sistema.' },
-  { role: 'BARBEIRO' as const, descricao: 'Barbeiro.' },
+const PROFILE_CATALOG = [
+  { role: 'ADMIN' as const, description: 'Administrador do sistema.' },
+  { role: 'BARBER' as const, description: 'Barbeiro.' },
 ];
 
 async function main() {
   const email = process.env.SEED_ADMIN_EMAIL;
-  const senha = process.env.SEED_ADMIN_SENHA;
+  const password = process.env.SEED_ADMIN_PASSWORD;
 
-  if (!email || !senha) {
-    throw new Error('SEED_ADMIN_EMAIL e SEED_ADMIN_SENHA são obrigatórios.');
+  if (!email || !password) {
+    throw new Error('SEED_ADMIN_EMAIL e SEED_ADMIN_PASSWORD são obrigatórios.');
   }
 
   const prisma = new PrismaClient({
     adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
   });
 
-  for (const permissao of CATALOGO_PERMISSOES) {
-    await prisma.permissao.upsert({
-      where: { chave: permissao.chave },
-      update: { descricao: permissao.descricao },
-      create: permissao,
+  for (const permission of PERMISSION_CATALOG) {
+    await prisma.permission.upsert({
+      where: { key: permission.key },
+      update: { description: permission.description },
+      create: permission,
     });
   }
 
-  for (const perfil of CATALOGO_PERFIS) {
-    await prisma.perfil.upsert({
-      where: { role: perfil.role },
-      update: { descricao: perfil.descricao },
-      create: perfil,
+  for (const profile of PROFILE_CATALOG) {
+    await prisma.profile.upsert({
+      where: { role: profile.role },
+      update: { description: profile.description },
+      create: profile,
     });
   }
 
   const user = await prisma.user.findFirst({
-    where: { credencial: { email } },
+    where: { credential: { email } },
   });
 
   if (!user) {
-    const senhaHash = await argon2.hash(senha);
-    const novoUser = await prisma.user.create({
+    const passwordHash = await argon2.hash(password);
+    const newUser = await prisma.user.create({
       data: {
-        nome: 'Admin',
+        name: 'Admin',
         role: 'ADMIN',
-        credencial: { create: { email, senha: senhaHash } },
+        credential: { create: { email, password: passwordHash } },
       },
     });
-    console.log(`Admin inicial criado: ${novoUser.id} (${email})`);
+    console.log(`Admin inicial criado: ${newUser.id} (${email})`);
   } else {
     console.log(`Já existe um usuário com o email ${email}.`);
   }
 
-  const perfilAdmin = await prisma.perfil.findUniqueOrThrow({ where: { role: 'ADMIN' } });
-  const permissoes = await prisma.permissao.findMany();
-  for (const permissao of permissoes) {
-    await prisma.perfilPermissao.upsert({
-      where: { perfilId_permissaoId: { perfilId: perfilAdmin.id, permissaoId: permissao.id } },
+  const adminProfile = await prisma.profile.findUniqueOrThrow({ where: { role: 'ADMIN' } });
+  const permissions = await prisma.permission.findMany();
+  for (const permission of permissions) {
+    await prisma.profilePermission.upsert({
+      where: { profileId_permissionId: { profileId: adminProfile.id, permissionId: permission.id } },
       update: {},
-      create: { perfilId: perfilAdmin.id, permissaoId: permissao.id },
+      create: { profileId: adminProfile.id, permissionId: permission.id },
     });
   }
 
-  console.log('Permissões do catálogo garantidas para o perfil ADMIN.');
+  console.log('Permissões do catálogo garantidas para o profile ADMIN.');
   await prisma.$disconnect();
 }
 

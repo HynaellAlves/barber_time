@@ -21,7 +21,7 @@ function ComEstado({
 }: {
   Comp: typeof InputTelefone;
   label: string;
-  onChangeFinal: (valor: string) => void;
+  onChangeFinal: (value: string) => void;
 }) {
   const [value, setValue] = useState("");
   return (
@@ -46,7 +46,7 @@ describe("Input: padrão editável fora de um Modal", () => {
 describe("Input: dentro de Modal não-visualização", () => {
   it("permanece editável", () => {
     render(
-      <Modal variante="edicao" onClose={() => {}}>
+      <Modal variante="editContent" onClose={() => {}}>
         <InputTexto label="Nome" value="Ana" onChange={() => {}} />
       </Modal>,
     );
@@ -75,7 +75,7 @@ describe("Input: dentro de Modal em visualização", () => {
           onChange={() => {}}
           opcoes={[
             { value: "ADMIN", label: "Administrador" },
-            { value: "BARBEIRO", label: "Barbeiro" },
+            { value: "BARBER", label: "Barbeiro" },
           ]}
         />
       </Modal>,
@@ -167,7 +167,7 @@ describe("Inputs com máscara", () => {
     expect(onChangeFinal).toHaveBeenLastCalledWith("12");
   });
 
-  it("InputMoeda exibe o valor digitado sem formatar, com o R$ fixo fora do campo", () => {
+  it("InputMoeda exibe o value digitado sem formatar, com o R$ fixo fora do campo", () => {
     render(<InputMoeda label="Preço" value="12,5" onChange={() => {}} />);
     const campo = screen.getByLabelText("Preço") as HTMLInputElement;
     expect(campo.value).toBe("12,5");

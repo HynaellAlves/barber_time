@@ -3,34 +3,34 @@
 import { useState } from "react";
 import { X } from "lucide-react";
 
-export type Campo = {
+export type Field = {
   label: string;
-  valor: React.ReactNode;
+  value: React.ReactNode;
 };
 
 export default function DetailModal({
-  titulo,
-  campos,
-  acoes,
-  edicao,
+  title,
+  fields,
+  actions,
+  editContent,
   onClose,
 }: {
-  titulo: string;
-  campos: Campo[];
-  acoes?: (entrarEmEdicao: () => void) => React.ReactNode;
-  edicao?: (sairDaEdicao: () => void) => React.ReactNode;
+  title: string;
+  fields: Field[];
+  actions?: (enterEdit: () => void) => React.ReactNode;
+  editContent?: (exitEdit: () => void) => React.ReactNode;
   onClose: () => void;
 }) {
-  const [editando, setEditando] = useState(false);
+  const [editing, setEditing] = useState(false);
 
-  function fechar() {
-    setEditando(false);
+  function close() {
+    setEditing(false);
     onClose();
   }
 
   return (
     <div
-      onClick={fechar}
+      onClick={close}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4 backdrop-blur-sm"
     >
       <div
@@ -38,9 +38,9 @@ export default function DetailModal({
         className="w-full max-w-sm rounded-2xl border border-border-subtle bg-background p-6 shadow-xl"
       >
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-bold text-foreground">{titulo}</h2>
+          <h2 className="text-lg font-bold text-foreground">{title}</h2>
           <button
-            onClick={fechar}
+            onClick={close}
             className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-muted-bg hover:text-red-500"
             aria-label="Fechar"
           >
@@ -48,22 +48,22 @@ export default function DetailModal({
           </button>
         </div>
 
-        {editando && edicao ? (
-          edicao(() => setEditando(false))
+        {editing && editContent ? (
+          editContent(() => setEditing(false))
         ) : (
           <>
             <div className="flex flex-col gap-3">
-              {campos.map((campo) => (
+              {fields.map((campo) => (
                 <div key={campo.label} className="flex flex-col gap-0.5">
                   <span className="text-xs font-medium text-muted-foreground">{campo.label}</span>
-                  <div className="text-sm text-foreground">{campo.valor}</div>
+                  <div className="text-sm text-foreground">{campo.value}</div>
                 </div>
               ))}
             </div>
 
-            {acoes && (
+            {actions && (
               <div className="mt-4 flex justify-end gap-2 border-t border-border-subtle pt-4">
-                {acoes(() => setEditando(true))}
+                {actions(() => setEditing(true))}
               </div>
             )}
           </>

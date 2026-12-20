@@ -25,7 +25,7 @@ describe("apiFetch", () => {
     const res = new Response(null, { status: 200 });
     vi.spyOn(global, "fetch").mockResolvedValue(res);
 
-    const resultado = await apiFetch("/api/barbearias");
+    const resultado = await apiFetch("/api/barbershops");
 
     expect(resultado.status).toBe(200);
     expect(replaceMock).not.toHaveBeenCalled();
@@ -35,7 +35,7 @@ describe("apiFetch", () => {
     const res = new Response(null, { status: 401 });
     vi.spyOn(global, "fetch").mockResolvedValue(res);
 
-    const resultado = await apiFetch("/api/barbearias");
+    const resultado = await apiFetch("/api/barbershops");
 
     expect(resultado.status).toBe(401);
     expect(replaceMock).toHaveBeenCalledWith("/login");

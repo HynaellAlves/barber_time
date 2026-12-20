@@ -108,7 +108,7 @@ export default function ShellChrome({
       <main className="flex-1 px-4 py-8 pb-24 sm:px-8 sm:pb-8 sm:pl-24">{children}</main>
 
       <div className="fixed inset-x-0 bottom-6 z-50 flex justify-center gap-3 sm:left-6 sm:top-24 sm:inset-x-auto sm:bottom-auto sm:flex-col">
-        {TABS.filter((tab) => !tab.permissao || me?.permissoes.includes(tab.permissao)).map((tab) => {
+        {TABS.filter((tab) => !tab.permission || me?.permissions.includes(tab.permission)).map((tab) => {
           const active = pathname === tab.href;
           const Icon = tab.icon;
           return (

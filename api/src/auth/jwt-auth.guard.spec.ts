@@ -14,17 +14,17 @@ function contexto(request: Partial<Record<string, unknown>>) {
 function criarGuard() {
   const mocks = {
     verifyAsync: vi.fn(),
-    sessaoFindUnique: vi.fn(),
-    sessaoUpdate: vi.fn().mockResolvedValue({}),
+    sessionFindUnique: vi.fn(),
+    sessionUpdate: vi.fn().mockResolvedValue({}),
     userFindUnique: vi.fn(),
-    perfilFindUnique: vi.fn(),
+    profileFindUnique: vi.fn(),
   };
 
   const jwtService = { verifyAsync: mocks.verifyAsync } as unknown as JwtService;
   const prisma = {
-    sessao: { findUnique: mocks.sessaoFindUnique, update: mocks.sessaoUpdate },
+    session: { findUnique: mocks.sessionFindUnique, update: mocks.sessionUpdate },
     user: { findUnique: mocks.userFindUnique },
-    perfil: { findUnique: mocks.perfilFindUnique },
+    profile: { findUnique: mocks.profileFindUnique },
   } as unknown as PrismaService;
 
   return { guard: new JwtAuthGuard(jwtService, prisma), mocks };
@@ -51,10 +51,10 @@ describe('JwtAuthGuard.canActivate', () => {
     );
   });
 
-  it('token valido sem sessao correspondente: rejeita', async () => {
+  it('token valido sem session correspondente: rejeita', async () => {
     const { guard, mocks } = criarGuard();
     mocks.verifyAsync.mockResolvedValue({ userId: 'user-1', role: 'GERENTE' });
-    mocks.sessaoFindUnique.mockResolvedValue(null);
+    mocks.sessionFindUnique.mockResolvedValue(null);
     const ctx = contexto({ headers: { authorization: 'Bearer token-valido' } });
 
     await expect(guard.canActivate(ctx)).rejects.toThrow(
@@ -63,7 +63,7 @@ describe('JwtAuthGuard.canActivate', () => {
     expect(mocks.userFindUnique).not.toHaveBeenCalled();
   });
 
-  it('token com exp além do limite configurado (indício de manipulação): rejeita sem consultar sessao', async () => {
+  it('token com exp além do limite configurado (indício de manipulação): rejeita sem consultar session', async () => {
     const { guard, mocks } = criarGuard();
     const iat = Math.floor(Date.now() / 1000);
     mocks.verifyAsync.mockResolvedValue({
@@ -77,13 +77,13 @@ describe('JwtAuthGuard.canActivate', () => {
     await expect(guard.canActivate(ctx)).rejects.toThrow(
       new UnauthorizedException('Token inválido ou expirado.'),
     );
-    expect(mocks.sessaoFindUnique).not.toHaveBeenCalled();
+    expect(mocks.sessionFindUnique).not.toHaveBeenCalled();
   });
 
-  it('token valido com sessao encerrada (deletedAt): rejeita', async () => {
+  it('token valido com session encerrada (deletedAt): rejeita', async () => {
     const { guard, mocks } = criarGuard();
     mocks.verifyAsync.mockResolvedValue({ userId: 'user-1', role: 'GERENTE' });
-    mocks.sessaoFindUnique.mockResolvedValue({ deletedAt: new Date(), expiresAt: new Date(Date.now() + 86400000) });
+    mocks.sessionFindUnique.mockResolvedValue({ deletedAt: new Date(), expiresAt: new Date(Date.now() + 86400000) });
     const ctx = contexto({ headers: { authorization: 'Bearer token-valido' } });
 
     await expect(guard.canActivate(ctx)).rejects.toThrow(
@@ -92,10 +92,10 @@ describe('JwtAuthGuard.canActivate', () => {
     expect(mocks.userFindUnique).not.toHaveBeenCalled();
   });
 
-  it('token valido, sessao com expiresAt vencido: rejeita e encerra a sessao', async () => {
+  it('token valido, session com expiresAt vencido: rejeita e encerra a session', async () => {
     const { guard, mocks } = criarGuard();
     mocks.verifyAsync.mockResolvedValue({ userId: 'user-1', role: 'GERENTE' });
-    mocks.sessaoFindUnique.mockResolvedValue({
+    mocks.sessionFindUnique.mockResolvedValue({
       deletedAt: null,
       expiresAt: new Date(Date.now() - 1000),
     });
@@ -104,7 +104,7 @@ describe('JwtAuthGuard.canActivate', () => {
     await expect(guard.canActivate(ctx)).rejects.toThrow(
       new UnauthorizedException('Sessão expirada.'),
     );
-    expect(mocks.sessaoUpdate).toHaveBeenCalledWith(
+    expect(mocks.sessionUpdate).toHaveBeenCalledWith(
       expect.objectContaining({
         where: { token: 'token-valido' },
         data: expect.objectContaining({ deletedAt: expect.any(Date) }),
@@ -113,17 +113,17 @@ describe('JwtAuthGuard.canActivate', () => {
     expect(mocks.userFindUnique).not.toHaveBeenCalled();
   });
 
-  it('token valido, sessao ativa, usuario desativado: rejeita e encerra a sessao', async () => {
+  it('token valido, session ativa, usuario desativado: rejeita e encerra a session', async () => {
     const { guard, mocks } = criarGuard();
     mocks.verifyAsync.mockResolvedValue({ userId: 'user-1', role: 'GERENTE' });
-    mocks.sessaoFindUnique.mockResolvedValue({ deletedAt: null, expiresAt: new Date(Date.now() + 86400000) });
-    mocks.userFindUnique.mockResolvedValue({ desactiveAt: new Date() });
+    mocks.sessionFindUnique.mockResolvedValue({ deletedAt: null, expiresAt: new Date(Date.now() + 86400000) });
+    mocks.userFindUnique.mockResolvedValue({ deactivatedAt: new Date() });
     const ctx = contexto({ headers: { authorization: 'Bearer token-valido' } });
 
     await expect(guard.canActivate(ctx)).rejects.toThrow(
       new UnauthorizedException('Usuário desativado.'),
     );
-    expect(mocks.sessaoUpdate).toHaveBeenCalledWith(
+    expect(mocks.sessionUpdate).toHaveBeenCalledWith(
       expect.objectContaining({
         where: { token: 'token-valido' },
         data: expect.objectContaining({ deletedAt: expect.any(Date) }),
@@ -131,27 +131,27 @@ describe('JwtAuthGuard.canActivate', () => {
     );
   });
 
-  it('token valido, sessao ativa, usuario ativo: permite e popula request.user/token', async () => {
+  it('token valido, session ativa, usuario ativo: permite e popula request.user/token', async () => {
     const { guard, mocks } = criarGuard();
     mocks.verifyAsync.mockResolvedValue({ userId: 'user-1', role: 'GERENTE' });
-    mocks.sessaoFindUnique.mockResolvedValue({ deletedAt: null, expiresAt: new Date(Date.now() + 86400000) });
-    mocks.userFindUnique.mockResolvedValue({ desactiveAt: null });
-    mocks.perfilFindUnique.mockResolvedValue({
-      desactiveAt: null,
-      permissoes: [{ permissao: { chave: 'barbearias.ler' } }],
+    mocks.sessionFindUnique.mockResolvedValue({ deletedAt: null, expiresAt: new Date(Date.now() + 86400000) });
+    mocks.userFindUnique.mockResolvedValue({ deactivatedAt: null });
+    mocks.profileFindUnique.mockResolvedValue({
+      deactivatedAt: null,
+      permissions: [{ permission: { key: 'barbershops.read' } }],
     });
     const request: Record<string, unknown> = {
       headers: { authorization: 'Bearer token-valido' },
     };
     const ctx = contexto(request);
 
-    const resultado = await guard.canActivate(ctx);
+    const result = await guard.canActivate(ctx);
 
-    expect(resultado).toBe(true);
+    expect(result).toBe(true);
     expect(request.user).toEqual({
       userId: 'user-1',
       role: 'GERENTE',
-      permissoes: ['barbearias.ler'],
+      permissions: ['barbershops.read'],
     });
     expect(request.token).toBe('token-valido');
   });

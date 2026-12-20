@@ -11,17 +11,17 @@ function criarServico() {
     userUpdate: vi.fn().mockResolvedValue({}),
     userFindUniqueOrThrow: vi.fn().mockResolvedValue({ id: 'user-1', role: 'ADMIN' }),
     barbeariaFindUnique: vi.fn().mockResolvedValue({ id: 'barb-1' }),
-    barbeariaUsuarioUpsert: vi.fn().mockResolvedValue({}),
-    barbeariaUsuarioDeleteMany: vi.fn().mockResolvedValue({ count: 1 }),
+    barbershopUserUpsert: vi.fn().mockResolvedValue({}),
+    barbershopUserDeleteMany: vi.fn().mockResolvedValue({ count: 1 }),
     executeRawUnsafe: vi.fn().mockResolvedValue(undefined),
   };
 
   const tx = {
     user: { update: mocks.userUpdate, findUniqueOrThrow: mocks.userFindUniqueOrThrow },
-    barbearia: { findUnique: mocks.barbeariaFindUnique },
-    barbeariaUsuario: {
-      upsert: mocks.barbeariaUsuarioUpsert,
-      deleteMany: mocks.barbeariaUsuarioDeleteMany,
+    barbershop: { findUnique: mocks.barbeariaFindUnique },
+    barbershopUser: {
+      upsert: mocks.barbershopUserUpsert,
+      deleteMany: mocks.barbershopUserDeleteMany,
     },
     $executeRawUnsafe: mocks.executeRawUnsafe,
   };
@@ -37,77 +37,77 @@ function criarServico() {
 describe('UserService.update — troca de cargo', () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it('BARBEIRO -> ADMIN remove o vinculo existente de barbearia', async () => {
+  it('BARBER -> ADMIN remove o link existente de barbershop', async () => {
     const { servico, mocks } = criarServico();
     mocks.userFindUnique.mockResolvedValue({
       id: 'user-1',
-      role: 'BARBEIRO',
-      barbeariaVinculos: [{ barbeariaId: 'barb-1' }],
+      role: 'BARBER',
+      barbershopLinks: [{ barbershopId: 'barb-1' }],
     });
 
-    await servico.update('user-1', { role: 'ADMIN' }, ['usuarios.editar']);
+    await servico.update('user-1', { role: 'ADMIN' }, ['users.edit']);
 
-    expect(mocks.barbeariaUsuarioDeleteMany).toHaveBeenCalledWith({ where: { userId: 'user-1' } });
-    expect(mocks.barbeariaUsuarioUpsert).not.toHaveBeenCalled();
+    expect(mocks.barbershopUserDeleteMany).toHaveBeenCalledWith({ where: { userId: 'user-1' } });
+    expect(mocks.barbershopUserUpsert).not.toHaveBeenCalled();
   });
 
-  it('ADMIN -> BARBEIRO exige barbeariaId quando nao ha vinculo existente', async () => {
+  it('ADMIN -> BARBER exige barbershopId quando nao ha link existente', async () => {
     const { servico, mocks } = criarServico();
-    mocks.userFindUnique.mockResolvedValue({ id: 'user-1', role: 'ADMIN', barbeariaVinculos: [] });
+    mocks.userFindUnique.mockResolvedValue({ id: 'user-1', role: 'ADMIN', barbershopLinks: [] });
 
-    await expect(servico.update('user-1', { role: 'BARBEIRO' }, ['usuarios.editar'])).rejects.toThrow(
+    await expect(servico.update('user-1', { role: 'BARBER' }, ['users.edit'])).rejects.toThrow(
       BadRequestException,
     );
   });
 
-  it('ADMIN -> BARBEIRO funciona quando barbeariaId e informado', async () => {
+  it('ADMIN -> BARBER funciona quando barbershopId e informado', async () => {
     const { servico, mocks } = criarServico();
-    mocks.userFindUnique.mockResolvedValue({ id: 'user-1', role: 'ADMIN', barbeariaVinculos: [] });
+    mocks.userFindUnique.mockResolvedValue({ id: 'user-1', role: 'ADMIN', barbershopLinks: [] });
 
-    await servico.update('user-1', { role: 'BARBEIRO', barbeariaId: 'barb-1' }, ['usuarios.editar']);
+    await servico.update('user-1', { role: 'BARBER', barbershopId: 'barb-1' }, ['users.edit']);
 
-    expect(mocks.barbeariaUsuarioUpsert).toHaveBeenCalledWith({
-      where: { barbeariaId_userId: { barbeariaId: 'barb-1', userId: 'user-1' } },
+    expect(mocks.barbershopUserUpsert).toHaveBeenCalledWith({
+      where: { barbershopId_userId: { barbershopId: 'barb-1', userId: 'user-1' } },
       update: {},
-      create: { barbeariaId: 'barb-1', userId: 'user-1' },
+      create: { barbershopId: 'barb-1', userId: 'user-1' },
     });
-    expect(mocks.barbeariaUsuarioDeleteMany).not.toHaveBeenCalled();
+    expect(mocks.barbershopUserDeleteMany).not.toHaveBeenCalled();
   });
 
-  it('BARBEIRO -> BARBEIRO so troca a barbearia, sem remover o vinculo antes', async () => {
+  it('BARBER -> BARBER so troca a barbershop, sem remover o link antes', async () => {
     const { servico, mocks } = criarServico();
     mocks.userFindUnique.mockResolvedValue({
       id: 'user-1',
-      role: 'BARBEIRO',
-      barbeariaVinculos: [{ barbeariaId: 'barb-antiga' }],
+      role: 'BARBER',
+      barbershopLinks: [{ barbershopId: 'barb-antiga' }],
     });
 
-    await servico.update('user-1', { role: 'BARBEIRO', barbeariaId: 'barb-1' }, ['usuarios.editar']);
+    await servico.update('user-1', { role: 'BARBER', barbershopId: 'barb-1' }, ['users.edit']);
 
-    expect(mocks.barbeariaUsuarioDeleteMany).not.toHaveBeenCalled();
-    expect(mocks.barbeariaUsuarioUpsert).toHaveBeenCalled();
+    expect(mocks.barbershopUserDeleteMany).not.toHaveBeenCalled();
+    expect(mocks.barbershopUserUpsert).toHaveBeenCalled();
   });
 
-  it('sem mudanca de role nao mexe no vinculo', async () => {
+  it('sem mudanca de role nao mexe no link', async () => {
     const { servico, mocks } = criarServico();
     mocks.userFindUnique.mockResolvedValue({
       id: 'user-1',
       role: 'ADMIN',
-      barbeariaVinculos: [],
+      barbershopLinks: [],
     });
 
-    await servico.update('user-1', { nome: 'Novo Nome' }, ['usuarios.editar']);
+    await servico.update('user-1', { name: 'Novo Nome' }, ['users.edit']);
 
-    expect(mocks.barbeariaUsuarioDeleteMany).not.toHaveBeenCalled();
-    expect(mocks.barbeariaUsuarioUpsert).not.toHaveBeenCalled();
+    expect(mocks.barbershopUserDeleteMany).not.toHaveBeenCalled();
+    expect(mocks.barbershopUserUpsert).not.toHaveBeenCalled();
   });
 
-  it('rejeita ADMIN com barbeariaId informado', async () => {
+  it('rejeita ADMIN com barbershopId informado', async () => {
     const { servico, mocks } = criarServico();
-    mocks.userFindUnique.mockResolvedValue({ id: 'user-1', role: 'ADMIN', barbeariaVinculos: [] });
+    mocks.userFindUnique.mockResolvedValue({ id: 'user-1', role: 'ADMIN', barbershopLinks: [] });
 
     await expect(
-      servico.update('user-1', { role: 'ADMIN', barbeariaId: 'barb-1' }, ['usuarios.editar']),
+      servico.update('user-1', { role: 'ADMIN', barbershopId: 'barb-1' }, ['users.edit']),
     ).rejects.toThrow(BadRequestException);
   });
 });

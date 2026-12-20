@@ -2,13 +2,13 @@
 
 import { useId, useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
-import { useSomenteLeitura } from "./modalSomenteLeituraContext";
-import { formatarCpf, formatarTelefone, formatarMoeda } from "@/app/lib/formatadores/numero";
+import { useSomenteLeitura } from "./readOnlyModalContext";
+import { formatCpf, formatPhone, formatCurrency } from "@/app/lib/formatters/number";
 
 type InputBaseProps = {
   label: string;
   value: string;
-  onChange: (valor: string) => void;
+  onChange: (value: string) => void;
   required?: boolean;
   placeholder?: string;
 };
@@ -24,11 +24,11 @@ function Rotulo({ htmlFor, children }: { htmlFor: string; children: React.ReactN
   );
 }
 
-function ValorEstatico({ label, valor }: { label: string; valor: string }) {
+function ValorEstatico({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex flex-col gap-0.5">
       <span className="text-xs font-medium text-muted-foreground">{label}</span>
-      <div className="text-sm text-foreground">{valor || "—"}</div>
+      <div className="text-sm text-foreground">{value || "—"}</div>
     </div>
   );
 }
@@ -36,7 +36,7 @@ function ValorEstatico({ label, valor }: { label: string; valor: string }) {
 export function InputTexto({ label, value, onChange, required, placeholder }: InputBaseProps) {
   const somenteLeitura = useSomenteLeitura();
   const id = useId();
-  if (somenteLeitura) return <ValorEstatico label={label} valor={value} />;
+  if (somenteLeitura) return <ValorEstatico label={label} value={value} />;
 
   return (
     <div className="flex flex-col gap-1.5">
@@ -56,7 +56,7 @@ export function InputTexto({ label, value, onChange, required, placeholder }: In
 export function InputEmail({ label, value, onChange, required, placeholder }: InputBaseProps) {
   const somenteLeitura = useSomenteLeitura();
   const id = useId();
-  if (somenteLeitura) return <ValorEstatico label={label} valor={value} />;
+  if (somenteLeitura) return <ValorEstatico label={label} value={value} />;
 
   return (
     <div className="flex flex-col gap-1.5">
@@ -120,7 +120,7 @@ export function InputSelect({
   const id = useId();
   if (somenteLeitura) {
     const selecionada = opcoes.find((o) => o.value === value);
-    return <ValorEstatico label={label} valor={selecionada?.label ?? value} />;
+    return <ValorEstatico label={label} value={selecionada?.label ?? value} />;
   }
 
   return (
@@ -153,8 +153,8 @@ export function InputTelefone({ label, value, onChange, required, placeholder }:
   const id = useId();
   const digitos = value.replace(/\D/g, "").slice(0, 11);
   // Só formata ao atingir 10 ou 11 dígitos (fixo ou celular); enquanto digita, exibe só os dígitos.
-  const exibicao = digitos.length === 10 || digitos.length === 11 ? formatarTelefone(digitos) : digitos;
-  if (somenteLeitura) return <ValorEstatico label={label} valor={exibicao} />;
+  const exibicao = digitos.length === 10 || digitos.length === 11 ? formatPhone(digitos) : digitos;
+  if (somenteLeitura) return <ValorEstatico label={label} value={exibicao} />;
 
   return (
     <div className="flex flex-col gap-1.5">
@@ -175,7 +175,7 @@ export function InputTelefone({ label, value, onChange, required, placeholder }:
 export function InputNumero({ label, value, onChange, required, placeholder }: InputBaseProps) {
   const somenteLeitura = useSomenteLeitura();
   const id = useId();
-  if (somenteLeitura) return <ValorEstatico label={label} valor={value} />;
+  if (somenteLeitura) return <ValorEstatico label={label} value={value} />;
 
   return (
     <div className="flex flex-col gap-1.5">
@@ -196,7 +196,7 @@ export function InputNumero({ label, value, onChange, required, placeholder }: I
 export function InputMoeda({ label, value, onChange, required, placeholder }: InputBaseProps) {
   const somenteLeitura = useSomenteLeitura();
   const id = useId();
-  if (somenteLeitura) return <ValorEstatico label={label} valor={formatarMoeda(Number(value || "0"))} />;
+  if (somenteLeitura) return <ValorEstatico label={label} value={formatCurrency(Number(value || "0"))} />;
 
   return (
     <div className="flex flex-col gap-1.5">
@@ -222,8 +222,8 @@ export function InputCpf({ label, value, onChange, required, placeholder }: Inpu
   const id = useId();
   const digitos = value.replace(/\D/g, "").slice(0, 11);
   // Só formata ao atingir os 11 dígitos; enquanto digita, exibe só os dígitos.
-  const exibicao = digitos.length === 11 ? formatarCpf(digitos) : digitos;
-  if (somenteLeitura) return <ValorEstatico label={label} valor={exibicao} />;
+  const exibicao = digitos.length === 11 ? formatCpf(digitos) : digitos;
+  if (somenteLeitura) return <ValorEstatico label={label} value={exibicao} />;
 
   return (
     <div className="flex flex-col gap-1.5">

@@ -1,20 +1,20 @@
 "use client";
 
-import { criarContextoComCache } from "@/app/(shell)/contexts/criarContextoComCache";
+import { createCachedContext } from "@/app/(shell)/contexts/createCachedContext";
 import { apiFetch } from "@/app/lib/apiFetch";
 
 export type Me = {
   nome: string;
   email: string;
-  permissoes: string[];
+  permissions: string[];
 };
 
-async function buscarMe(): Promise<Me | null> {
+async function fetchMe(): Promise<Me | null> {
   const res = await apiFetch("/api/auth/me");
   return res.ok ? res.json() : null;
 }
 
-const { Provider, useContextoComCache } = criarContextoComCache<Me>({ buscar: buscarMe });
+const { Provider, useContextoComCache } = createCachedContext<Me>({ buscar: fetchMe });
 
 export function MeProvider({
   me,

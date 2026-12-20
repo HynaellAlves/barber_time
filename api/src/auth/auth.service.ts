@@ -11,35 +11,35 @@ export class AuthService {
     private readonly jwtService: JwtService,
   ) {}
 
-  async login(email: string, senha: string) {
-    const credencial = await this.prisma.credencial.findUnique({
+  async login(email: string, password: string) {
+    const credential = await this.prisma.credential.findUnique({
       where: { email },
       include: { user: true },
     });
 
-    if (!credencial) {
-      throw new UnauthorizedException('Email ou senha inválidos.');
+    if (!credential) {
+      throw new UnauthorizedException('Email ou password inválidos.');
     }
 
-    const senhaValida = await argon2.verify(credencial.senha, senha);
-    if (!senhaValida) {
-      throw new UnauthorizedException('Email ou senha inválidos.');
+    const validPassword = await argon2.verify(credential.password, password);
+    if (!validPassword) {
+      throw new UnauthorizedException('Email ou password inválidos.');
     }
 
-    if (credencial.user.desactiveAt) {
+    if (credential.user.deactivatedAt) {
       throw new UnauthorizedException('Usuário desativado.');
     }
 
     const token = await this.jwtService.signAsync({
-      userId: credencial.user.id,
-      role: credencial.user.role,
+      userId: credential.user.id,
+      role: credential.user.role,
     });
 
     const expiresAt = new Date(Date.now() + jwtExpiresInSeconds() * 1000);
 
-    await this.prisma.sessao.create({
+    await this.prisma.session.create({
       data: {
-        userId: credencial.user.id,
+        userId: credential.user.id,
         token,
         expiresAt,
       },
@@ -49,16 +49,16 @@ export class AuthService {
   }
 
   async logout(token: string) {
-    await this.prisma.sessao.update({
+    await this.prisma.session.update({
       where: { token },
       data: { deletedAt: new Date() },
     });
   }
 
-  async me(userId: string, permissoes: string[]) {
+  async me(userId: string, permissions: string[]) {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
-      include: { credencial: true },
+      include: { credential: true },
     });
 
     if (!user) {
@@ -66,10 +66,10 @@ export class AuthService {
     }
 
     return {
-      nome: user.nome,
-      email: user.credencial?.email,
+      name: user.name,
+      email: user.credential?.email,
       role: user.role,
-      permissoes,
+      permissions,
     };
   }
 }

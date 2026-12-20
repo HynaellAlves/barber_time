@@ -7,8 +7,8 @@ export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
   @Post('login')
-  login(@Body() body: { email: string; senha: string }) {
-    return this.authService.login(body.email, body.senha);
+  login(@Body() body: { email: string; password: string }) {
+    return this.authService.login(body.email, body.password);
   }
 
   @Post('logout')
@@ -20,7 +20,7 @@ export class AuthController {
 
   @Get('me')
   @UseGuards(JwtAuthGuard)
-  async me(@Req() request: { user: { userId: string; permissoes: string[] } }) {
-    return this.authService.me(request.user.userId, request.user.permissoes);
+  async me(@Req() request: { user: { userId: string; permissions: string[] } }) {
+    return this.authService.me(request.user.userId, request.user.permissions);
   }
 }

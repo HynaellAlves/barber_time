@@ -21,7 +21,7 @@ describe("GET /api/auth/me (proxy)", () => {
     vi.mocked(cookies).mockResolvedValue({
       get: (nome: string) => (nome === "token" ? { value: "token-123" } : undefined),
     } as never);
-    const dadosFixture = { nome: "Ana", email: "ana@exemplo.com", permissoes: [] };
+    const dadosFixture = { nome: "Ana", email: "ana@exemplo.com", permissions: [] };
     const fetchMock = vi.fn().mockResolvedValue({
       status: 200,
       json: async () => dadosFixture,

@@ -2,9 +2,9 @@
 
 import { createContext, useContext } from "react";
 import { X, Plus, Pencil, AlertCircle, Info, type LucideIcon } from "lucide-react";
-import { SomenteLeituraContext } from "./modalSomenteLeituraContext";
+import { SomenteLeituraContext } from "./readOnlyModalContext";
 
-export type ModalVariante = "criacao" | "edicao" | "visualizacao";
+export type ModalVariante = "criacao" | "editContent" | "visualizacao";
 
 type ModalContextValue = {
   variante: ModalVariante;
@@ -15,7 +15,7 @@ const ModalContext = createContext<ModalContextValue | null>(null);
 
 const ICONE_POR_VARIANTE: Record<ModalVariante, LucideIcon | undefined> = {
   criacao: Plus,
-  edicao: Pencil,
+  editContent: Pencil,
   visualizacao: undefined,
 };
 
@@ -55,7 +55,7 @@ function Modal({
   );
 }
 
-function Cabecalho({ titulo }: { titulo: string }) {
+function Cabecalho({ title }: { title: string }) {
   const { variante, onClose } = useModalContext();
   const Icon = ICONE_POR_VARIANTE[variante];
 
@@ -63,7 +63,7 @@ function Cabecalho({ titulo }: { titulo: string }) {
     <div className="flex items-center justify-between">
       <h2 className="flex items-center gap-2 text-lg font-bold text-foreground">
         {Icon && <Icon size={20} className="text-brand" />}
-        {titulo}
+        {title}
       </h2>
       <button
         onClick={onClose}

@@ -21,8 +21,8 @@ vi.mock("@/app/(shell)/contexts/MeContext", () => ({
   },
 }));
 
-vi.mock("@/app/(shell)/contexts/BarbeariasContext", () => ({
-  BarbeariasProvider: (props: {
+vi.mock("@/app/(shell)/contexts/BarbershopsContext", () => ({
+  BarbershopsProvider: (props: {
     barbeariasDados: unknown;
     atualizadoEm: string | null;
     children: React.ReactNode;
@@ -88,9 +88,9 @@ describe("AuthGate", () => {
     await expect(AuthGate({ children: <div /> })).rejects.toThrow("NEXT_REDIRECT");
   });
 
-  it("sem permissao barbearias.ler: MeProvider recebe dados, BarbeariasProvider recebe null, so 1 fetch", async () => {
+  it("sem permission barbershops.read: MeProvider recebe dados, BarbershopsProvider recebe null, so 1 fetch", async () => {
     mockCookie("token-123");
-    const meFixture = { nome: "Ana", email: "ana@exemplo.com", permissoes: ["usuarios.ler"] };
+    const meFixture = { nome: "Ana", email: "ana@exemplo.com", permissions: ["users.read"] };
     const fetchMock = vi.fn().mockResolvedValue({
       status: 200,
       ok: true,
@@ -111,9 +111,9 @@ describe("AuthGate", () => {
     );
   });
 
-  it("com permissao barbearias.ler: ambos providers recebem dados, 2 fetches", async () => {
+  it("com permission barbershops.read: ambos providers recebem dados, 2 fetches", async () => {
     mockCookie("token-123");
-    const meFixture = { nome: "Ana", email: "ana@exemplo.com", permissoes: ["barbearias.ler"] };
+    const meFixture = { nome: "Ana", email: "ana@exemplo.com", permissions: ["barbershops.read"] };
     const barbeariasFixture = [{ id: "1", nome: "Barbearia A" }];
     const fetchMock = vi
       .fn()
@@ -127,7 +127,7 @@ describe("AuthGate", () => {
 
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(fetchMock).toHaveBeenNthCalledWith(1, "http://api.local/auth/me", expect.anything());
-    expect(fetchMock).toHaveBeenNthCalledWith(2, "http://api.local/barbearias", expect.anything());
+    expect(fetchMock).toHaveBeenNthCalledWith(2, "http://api.local/barbershops", expect.anything());
     expect(meProviderSpy).toHaveBeenCalledWith(
       expect.objectContaining({ me: meFixture, atualizadoEm: expect.any(String) }),
     );
@@ -139,9 +139,9 @@ describe("AuthGate", () => {
     );
   });
 
-  it("com permissao, mas /barbearias falha: BarbeariasProvider recebe null sem quebrar o render", async () => {
+  it("com permission, mas /barbearias falha: BarbershopsProvider recebe null sem quebrar o render", async () => {
     mockCookie("token-123");
-    const meFixture = { nome: "Ana", email: "ana@exemplo.com", permissoes: ["barbearias.ler"] };
+    const meFixture = { nome: "Ana", email: "ana@exemplo.com", permissions: ["barbershops.read"] };
     const fetchMock = vi
       .fn()
       .mockResolvedValueOnce({ status: 200, ok: true, json: async () => meFixture })

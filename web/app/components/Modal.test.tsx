@@ -7,7 +7,7 @@ describe("Modal.Cabecalho: ícone por variante", () => {
   it("criação mostra ícone de Plus", () => {
     const { container } = render(
       <Modal variante="criacao" onClose={() => {}}>
-        <Modal.Cabecalho titulo="Novo registro" />
+        <Modal.Cabecalho title="Novo registro" />
       </Modal>,
     );
     expect(screen.getByText("Novo registro")).toBeInTheDocument();
@@ -16,8 +16,8 @@ describe("Modal.Cabecalho: ícone por variante", () => {
 
   it("edição mostra ícone de Pencil", () => {
     render(
-      <Modal variante="edicao" onClose={() => {}}>
-        <Modal.Cabecalho titulo="Editar registro" />
+      <Modal variante="editContent" onClose={() => {}}>
+        <Modal.Cabecalho title="Editar registro" />
       </Modal>,
     );
     expect(screen.getByText("Editar registro")).toBeInTheDocument();
@@ -26,22 +26,22 @@ describe("Modal.Cabecalho: ícone por variante", () => {
   it("visualização não mostra ícone", () => {
     render(
       <Modal variante="visualizacao" onClose={() => {}}>
-        <Modal.Cabecalho titulo="Ver registro" />
+        <Modal.Cabecalho title="Ver registro" />
       </Modal>,
     );
-    const titulo = screen.getByText("Ver registro");
-    // o icone do titulo fica dentro do proprio h2, separado do botao de fechar
-    expect(titulo.closest("h2")?.querySelectorAll("svg").length).toBe(0);
+    const title = screen.getByText("Ver registro");
+    // o icone do title fica dentro do proprio h2, separado do botao de close
+    expect(title.closest("h2")?.querySelectorAll("svg").length).toBe(0);
   });
 });
 
-describe("Modal: fechar", () => {
+describe("Modal: close", () => {
   it("clique no overlay chama onClose", async () => {
     const onClose = vi.fn();
     const user = userEvent.setup();
     const { container } = render(
       <Modal variante="criacao" onClose={onClose}>
-        <Modal.Cabecalho titulo="Teste" />
+        <Modal.Cabecalho title="Teste" />
       </Modal>,
     );
     await user.click(container.firstChild as HTMLElement);
@@ -53,19 +53,19 @@ describe("Modal: fechar", () => {
     const user = userEvent.setup();
     render(
       <Modal variante="criacao" onClose={onClose}>
-        <Modal.Cabecalho titulo="Teste" />
+        <Modal.Cabecalho title="Teste" />
       </Modal>,
     );
     await user.click(screen.getByText("Teste"));
     expect(onClose).not.toHaveBeenCalled();
   });
 
-  it("botão de fechar no cabeçalho chama onClose", async () => {
+  it("botão de close no cabeçalho chama onClose", async () => {
     const onClose = vi.fn();
     const user = userEvent.setup();
     render(
       <Modal variante="criacao" onClose={onClose}>
-        <Modal.Cabecalho titulo="Teste" />
+        <Modal.Cabecalho title="Teste" />
       </Modal>,
     );
     await user.click(screen.getByLabelText("Fechar"));

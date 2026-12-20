@@ -4,14 +4,14 @@ import { X, type LucideIcon } from "lucide-react";
 import Button from "@/app/components/Button";
 
 export default function ConfirmModal({
-  titulo,
+  title,
   mensagem,
   carregando = false,
   icon,
   onConfirm,
   onClose,
 }: {
-  titulo: string;
+  title: string;
   mensagem: string;
   carregando?: boolean;
   icon?: LucideIcon;
@@ -27,7 +27,7 @@ export default function ConfirmModal({
         onClick={(e) => e.stopPropagation()}
         className="w-full max-w-sm rounded-2xl border border-border-subtle bg-background p-6 shadow-xl"
       >
-        <h2 className="text-lg font-bold text-foreground">{titulo}</h2>
+        <h2 className="text-lg font-bold text-foreground">{title}</h2>
         <p className="mt-2 text-sm text-muted-foreground">{mensagem}</p>
 
         <div className="mt-6 flex justify-end gap-2">

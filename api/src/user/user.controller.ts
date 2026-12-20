@@ -1,44 +1,44 @@
 import { Body, Controller, Get, Param, Patch, Post, Req, UseGuards } from '@nestjs/common';
 import { UserService } from './user.service.js';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
-import { AuditoriaService } from '../auditoria/auditoria.service.js';
-import { UserPermissaoGuard } from './user-permissao.guard.js';
+import { AuditService } from '../audit/audit.service.js';
+import { UserPermissionGuard } from './user-permission.guard.js';
 
 interface CreateUserBody {
-  nome: string;
+  name: string;
   role: string;
   email: string;
-  senha: string;
-  barbeariaId?: string;
+  password: string;
+  barbershopId?: string;
 }
 
 interface UpdateUserBody {
-  nome?: string;
+  name?: string;
   email?: string;
   role?: string;
-  barbeariaId?: string;
+  barbershopId?: string;
 }
 
-type RequestComUsuario = { user: { userId: string; permissoes: string[] } };
+type RequestWithUser = { user: { userId: string; permissions: string[] } };
 
 @Controller('users')
-@UseGuards(JwtAuthGuard, UserPermissaoGuard)
+@UseGuards(JwtAuthGuard, UserPermissionGuard)
 export class UserController {
   constructor(
     private readonly userService: UserService,
-    private readonly auditoriaService: AuditoriaService,
+    private readonly auditService: AuditService,
   ) {}
 
   @Post()
-  async create(@Body() body: CreateUserBody, @Req() req: RequestComUsuario) {
-    const resultado = await this.userService.create(body, req.user.permissoes);
-    await this.auditoriaService.registrarUsuario(
+  async create(@Body() body: CreateUserBody, @Req() req: RequestWithUser) {
+    const result = await this.userService.create(body, req.user.permissions);
+    await this.auditService.recordUser(
       req.user.userId,
-      'CRIAR',
-      resultado,
-      req.user.permissoes,
+      'CREATE',
+      result,
+      req.user.permissions,
     );
-    return resultado;
+    return result;
   }
 
   @Get()
@@ -50,39 +50,39 @@ export class UserController {
   async update(
     @Param('id') id: string,
     @Body() body: UpdateUserBody,
-    @Req() req: RequestComUsuario,
+    @Req() req: RequestWithUser,
   ) {
-    const resultado = await this.userService.update(id, body, req.user.permissoes);
-    await this.auditoriaService.registrarUsuario(
+    const result = await this.userService.update(id, body, req.user.permissions);
+    await this.auditService.recordUser(
       req.user.userId,
-      'EDITAR',
-      resultado,
-      req.user.permissoes,
+      'EDIT',
+      result,
+      req.user.permissions,
     );
-    return resultado;
+    return result;
   }
 
-  @Post(':id/desativar')
-  async desativar(@Param('id') id: string, @Req() req: RequestComUsuario) {
-    const resultado = await this.userService.desativar(id);
-    await this.auditoriaService.registrarUsuario(
+  @Post(':id/deactivate')
+  async deactivate(@Param('id') id: string, @Req() req: RequestWithUser) {
+    const result = await this.userService.deactivate(id);
+    await this.auditService.recordUser(
       req.user.userId,
-      'DESATIVAR',
-      resultado,
-      req.user.permissoes,
+      'DEACTIVATE',
+      result,
+      req.user.permissions,
     );
-    return resultado;
+    return result;
   }
 
-  @Post(':id/reativar')
-  async reativar(@Param('id') id: string, @Req() req: RequestComUsuario) {
-    const resultado = await this.userService.reativar(id);
-    await this.auditoriaService.registrarUsuario(
+  @Post(':id/reactivate')
+  async reactivate(@Param('id') id: string, @Req() req: RequestWithUser) {
+    const result = await this.userService.reactivate(id);
+    await this.auditService.recordUser(
       req.user.userId,
-      'ATIVAR',
-      resultado,
-      req.user.permissoes,
+      'REACTIVATE',
+      result,
+      req.user.permissions,
     );
-    return resultado;
+    return result;
   }
 }
