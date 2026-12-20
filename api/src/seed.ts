@@ -1,6 +1,7 @@
 import { PrismaPg } from '@prisma/adapter-pg';
 import * as argon2 from 'argon2';
 import { PrismaClient } from './generated/prisma/client.js';
+import { assignHomePermission } from './permission/assign-home-permission.js';
 
 try {
   process.loadEnvFile('.env');
@@ -21,6 +22,9 @@ const PERMISSION_CATALOG = [
   { key: 'profiles.create', description: 'Criar profiles de acesso.' },
   { key: 'profiles.edit', description: 'Atribuir/revogar permissões de um profile.' },
   { key: 'audit.read', description: 'Consultar o histórico de auditoria.' },
+  { key: 'schedule.read', description: 'Ver a agenda e os agendamentos do barbeiro.' },
+  { key: 'home.admin', description: 'Direciona o login para o painel administrativo.' },
+  { key: 'home.barber', description: 'Direciona o login para a agenda do barbeiro.' },
 ];
 
 const PROFILE_CATALOG = [
@@ -77,6 +81,8 @@ async function main() {
   const adminProfile = await prisma.profile.findUniqueOrThrow({ where: { role: 'ADMIN' } });
   const permissions = await prisma.permission.findMany();
   for (const permission of permissions) {
+    if (permission.key.startsWith('home.')) continue;
+
     await prisma.profilePermission.upsert({
       where: { profileId_permissionId: { profileId: adminProfile.id, permissionId: permission.id } },
       update: {},
@@ -85,6 +91,24 @@ async function main() {
   }
 
   console.log('Permissões do catálogo garantidas para o profile ADMIN.');
+
+  const profiles = await prisma.profile.findMany();
+
+  for (const profile of profiles) {
+    await assignHomePermission(prisma, profile.id, profile.role);
+  }
+
+  const barberProfile = profiles.find((p) => p.role === 'BARBER');
+  if (barberProfile) {
+    const schedulePermission = await prisma.permission.findUniqueOrThrow({ where: { key: 'schedule.read' } });
+    await prisma.profilePermission.upsert({
+      where: { profileId_permissionId: { profileId: barberProfile.id, permissionId: schedulePermission.id } },
+      update: {},
+      create: { profileId: barberProfile.id, permissionId: schedulePermission.id },
+    });
+  }
+
+  console.log('Permissões de home/agenda garantidas para ADMIN e BARBER.');
   await prisma.$disconnect();
 }
 

@@ -2,6 +2,7 @@ import { BadRequestException, Injectable } from '@nestjs/common';
 import * as argon2 from 'argon2';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { withPermissions } from '../prisma/with-permissions.js';
+import { assignHomePermission } from '../permission/assign-home-permission.js';
 
 interface CreateUserInput {
   name: string;
@@ -64,6 +65,11 @@ export class UserService {
             barbershopId: data.barbershopId,
           },
         });
+      }
+
+      const profile = await tx.profile.findUnique({ where: { role: data.role } });
+      if (profile) {
+        await assignHomePermission(tx, profile.id, data.role);
       }
 
       return tx.user.findUniqueOrThrow({

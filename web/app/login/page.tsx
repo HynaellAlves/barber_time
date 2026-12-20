@@ -36,7 +36,18 @@ export default function LoginPage() {
       setEmail("");
       setPassword("");
       setLoading(false);
-      router.replace("/admin");
+
+      const resMe = await fetch("/api/auth/me");
+      const me = resMe.ok ? await resMe.json().catch(() => null) : null;
+      const permissions: string[] = me?.permissions ?? [];
+
+      if (permissions.includes("home.admin")) {
+        router.replace("/admin");
+      } else if (permissions.includes("home.barber")) {
+        router.replace("/barber");
+      } else {
+        router.replace("/admin");
+      }
     } catch {
       setError("Erro ao fazer login.");
       setLoading(false);

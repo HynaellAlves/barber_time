@@ -1,4 +1,4 @@
-import { LayoutDashboard, Store, Users, ShieldCheck, KeyRound, ScrollText } from "lucide-react";
+import { LayoutDashboard, Store, Users, ShieldCheck, KeyRound, ScrollText, Calendar } from "lucide-react";
 
 export const NAV_ITEMS = [
   {
@@ -42,5 +42,12 @@ export const NAV_ITEMS = [
     description: "Histórico de ações realizadas no sistema.",
     icon: ScrollText,
     permission: "audit.read",
+  },
+  {
+    href: "/barber",
+    label: "Agenda",
+    description: "Acompanhe os horários do dia e da semana.",
+    icon: Calendar,
+    permission: "schedule.read",
   },
 ];

@@ -10,12 +10,13 @@ export class ProfileService {
       this.prisma.profile.findMany({
         include: {
           permissions: {
-            where: { deletedAt: null },
+            where: { deletedAt: null, permission: { key: { not: { startsWith: 'home.' } } } },
             select: { permission: { select: { id: true, key: true } } },
           },
         },
       }),
       this.prisma.permission.findMany({
+        where: { key: { not: { startsWith: 'home.' } } },
         select: { id: true, key: true, description: true },
       }),
     ]);
