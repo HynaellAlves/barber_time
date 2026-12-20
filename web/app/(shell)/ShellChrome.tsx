@@ -105,7 +105,13 @@ export default function ShellChrome({
         )}
       </div>
 
-      <main className="flex-1 px-4 py-8 pb-24 sm:px-8 sm:pb-8 sm:pl-24">{children}</main>
+      <main className="flex-1 px-4 py-8 pb-24 sm:px-8 sm:pb-8 sm:pl-24">
+        {/* key pela identidade: com cacheComponents o Next preserva estado de
+            componentes client (Activity) entre navegacoes, inclusive apos
+            trocar de usuario. Isso forca o React a descartar e recriar o
+            conteudo da pagina quando o usuario logado muda. */}
+        <div key={me?.email ?? "anon"}>{children}</div>
+      </main>
 
       <div className="fixed inset-x-0 bottom-6 z-50 flex justify-center gap-3 sm:left-6 sm:top-24 sm:inset-x-auto sm:bottom-auto sm:flex-col">
         {TABS.filter((tab) => !tab.permission || me?.permissions.includes(tab.permission)).map((tab) => {
