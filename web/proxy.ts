@@ -8,23 +8,15 @@ export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const token = request.cookies.get("token")?.value;
 
-  if (pathname.startsWith("/api/")) {
-    if (API_ROUTES_WITHOUT_CHECK.includes(pathname)) {
-      return NextResponse.next();
-    }
-    if (!token) {
-      return NextResponse.json({ message: "Não autenticado." }, { status: 401 });
-    }
+  if (API_ROUTES_WITHOUT_CHECK.includes(pathname)) {
     return NextResponse.next();
   }
-
   if (!token) {
-    return NextResponse.redirect(new URL("/login", request.url));
+    return NextResponse.json({ message: "Não autenticado." }, { status: 401 });
   }
-
   return NextResponse.next();
 }
 
 export const config = {
-  matcher: ["/", "/api/:path*"],
+  matcher: ["/api/:path*"],
 };

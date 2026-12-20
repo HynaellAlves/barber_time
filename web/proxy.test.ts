@@ -9,17 +9,6 @@ function criarRequest(path: string, token?: string): NextRequest {
 }
 
 describe("proxy (middleware)", () => {
-  it("'/' sem token redireciona para /login", () => {
-    const res = proxy(criarRequest("/"));
-    expect(res.status).toBe(307);
-    expect(res.headers.get("location")).toBe("http://localhost/login");
-  });
-
-  it("'/' com token passa adiante", () => {
-    const res = proxy(criarRequest("/", "token-123"));
-    expect(res.headers.get("location")).toBeNull();
-  });
-
   it("/api/auth/login sem token passa adiante (nao exige token)", () => {
     const res = proxy(criarRequest("/api/auth/login"));
     expect(res.status).not.toBe(401);
