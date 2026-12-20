@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { withPermissions } from '../prisma/with-permissions.js';
+import { withAuditContext } from './with-audit-context.js';
 
 export type AuditAction =
   | 'CREATE'
@@ -54,7 +54,7 @@ export class AuditService {
         select: { email: true },
       });
 
-      await withPermissions(this.prisma, permissions, (tx) =>
+      await withAuditContext(this.prisma, permissions, (tx) =>
         tx.auditLog.create({
           data: {
             entity,
@@ -71,7 +71,7 @@ export class AuditService {
   }
 
   findAll(filters: { entity?: string; userEmail?: string }, permissions: string[]) {
-    return withPermissions(this.prisma, permissions, (tx) =>
+    return withAuditContext(this.prisma, permissions, (tx) =>
       tx.auditLog.findMany({
         where: {
           ...(filters.entity ? { entity: filters.entity } : {}),

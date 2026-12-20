@@ -1,7 +1,7 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import * as argon2 from 'argon2';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { withPermissions } from '../prisma/with-permissions.js';
+import { withUserContext } from './with-user-context.js';
 import { assignHomePermission } from '../permission/assign-home-permission.js';
 
 interface CreateUserInput {
@@ -34,7 +34,7 @@ export class UserService {
 
     const passwordHash = await argon2.hash(data.password);
 
-    return withPermissions(this.prisma, permissions, async (tx) => {
+    return withUserContext(this.prisma, permissions, async (tx) => {
       if (data.role === 'BARBER' && data.barbershopId) {
         const barbershop = await tx.barbershop.findUnique({
           where: { id: data.barbershopId },
@@ -124,7 +124,7 @@ export class UserService {
       throw new BadRequestException('Apenas usuários BARBER podem ser vinculados a uma barbershop.');
     }
 
-    return withPermissions(this.prisma, permissions, async (tx) => {
+    return withUserContext(this.prisma, permissions, async (tx) => {
       if (data.barbershopId) {
         const barbershop = await tx.barbershop.findUnique({
           where: { id: data.barbershopId },
