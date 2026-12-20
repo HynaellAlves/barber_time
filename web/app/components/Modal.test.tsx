@@ -74,16 +74,16 @@ describe("Modal: close", () => {
 });
 
 describe("Modal.Avisos", () => {
-  it("tipo erro renderiza a mensagem", () => {
+  it("tipo error renderiza a message", () => {
     render(
       <Modal variante="criacao" onClose={() => {}}>
-        <Modal.Avisos tipo="erro">Falha ao salvar</Modal.Avisos>
+        <Modal.Avisos tipo="error">Falha ao salvar</Modal.Avisos>
       </Modal>,
     );
     expect(screen.getByText("Falha ao salvar")).toBeInTheDocument();
   });
 
-  it("tipo info renderiza a mensagem", () => {
+  it("tipo info renderiza a message", () => {
     render(
       <Modal variante="criacao" onClose={() => {}}>
         <Modal.Avisos tipo="info">Usuário desativado</Modal.Avisos>

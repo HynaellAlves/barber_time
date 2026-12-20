@@ -7,7 +7,7 @@ export default function Home() {
         Barber Time
       </h1>
       <p className="max-w-md text-zinc-600 dark:text-zinc-400">
-        Sistema de agendamento para barbearias.
+        Sistema de agendamento para barbershops.
       </p>
       <Link
         href="/admin"

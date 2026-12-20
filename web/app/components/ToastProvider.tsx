@@ -7,12 +7,12 @@ type ToastVariant = "success" | "error" | "info";
 
 type ToastItem = {
   id: number;
-  mensagem: string;
+  message: string;
   variant: ToastVariant;
 };
 
 type ToastContextValue = {
-  toast: (mensagem: string, variant?: ToastVariant) => void;
+  toast: (message: string, variant?: ToastVariant) => void;
 };
 
 const ToastContext = createContext<ToastContextValue | null>(null);
@@ -38,9 +38,9 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const toast = useCallback(
-    (mensagem: string, variant: ToastVariant = "success") => {
+    (message: string, variant: ToastVariant = "success") => {
       const id = proximoId.current++;
-      setToasts((atual) => [...atual, { id, mensagem, variant }]);
+      setToasts((atual) => [...atual, { id, message, variant }]);
       setTimeout(() => remover(id), 4000);
     },
     [remover],
@@ -62,7 +62,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               >
                 <Icone size={16} strokeWidth={2.5} />
               </span>
-              <p className="flex-1 text-sm text-white">{t.mensagem}</p>
+              <p className="flex-1 text-sm text-white">{t.message}</p>
               <button
                 onClick={() => remover(t.id)}
                 aria-label="Fechar"

@@ -53,10 +53,10 @@ export default function DetailModal({
         ) : (
           <>
             <div className="flex flex-col gap-3">
-              {fields.map((campo) => (
-                <div key={campo.label} className="flex flex-col gap-0.5">
-                  <span className="text-xs font-medium text-muted-foreground">{campo.label}</span>
-                  <div className="text-sm text-foreground">{campo.value}</div>
+              {fields.map((field) => (
+                <div key={field.label} className="flex flex-col gap-0.5">
+                  <span className="text-xs font-medium text-muted-foreground">{field.label}</span>
+                  <div className="text-sm text-foreground">{field.value}</div>
                 </div>
               ))}
             </div>

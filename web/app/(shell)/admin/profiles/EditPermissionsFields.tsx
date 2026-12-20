@@ -113,7 +113,7 @@ export default function EditPermissionsFields({
         >
           Cancelar
         </Button>
-        <Button icon={Check} onClick={salvar} carregando={salvando}>
+        <Button icon={Check} onClick={salvar} loading={salvando}>
           Salvar
         </Button>
       </div>

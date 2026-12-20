@@ -9,173 +9,173 @@ import Button from "@/app/components/Button";
 import ConfirmModal from "@/app/components/ConfirmModal";
 import { apiFetch } from "@/app/lib/apiFetch";
 
-type Barbearia = {
+type Barbershop = {
   id: string;
-  nome: string;
+  name: string;
 };
 
-type Perfil = {
+type Profile = {
   role: string;
   description: string;
 };
 
 type User = {
   id: string;
-  nome: string;
+  name: string;
   role: string;
   deactivatedAt: string | null;
-  credencial: { email: string };
-  barbeariaVinculos: { barbeariaId: string }[];
+  credential: { email: string };
+  barbershopLinks: { barbershopId: string }[];
 };
 
-export function UserActionsBotoes({
+export function UserActionButtons({
   user,
-  onEditar,
-  onFechar,
+  onEdit,
+  onClose,
 }: {
   user: User;
-  onEditar: () => void;
-  onFechar: () => void;
+  onEdit: () => void;
+  onClose: () => void;
 }) {
   const me = useMe();
   const router = useRouter();
   const { toast } = useToast();
-  const [desativando, setDesativando] = useState(false);
-  const [reativando, setReativando] = useState(false);
-  const [confirmandoDesativar, setConfirmandoDesativar] = useState(false);
+  const [deactivating, setDeactivating] = useState(false);
+  const [reactivating, setReactivating] = useState(false);
+  const [confirmingDeactivate, setConfirmingDeactivate] = useState(false);
 
-  const podeEditar = me?.permissions.includes("users.edit") ?? false;
-  const podeDesativar = me?.permissions.includes("users.deactivate") ?? false;
+  const canEdit = me?.permissions.includes("users.edit") ?? false;
+  const canDeactivate = me?.permissions.includes("users.deactivate") ?? false;
 
-  async function desativar() {
-    setDesativando(true);
+  async function deactivate() {
+    setDeactivating(true);
     const res = await apiFetch(`/api/users/${user.id}/deactivate`, { method: "POST" });
 
     if (!res.ok) {
       toast("Erro ao desativar usuário.", "error");
-      setDesativando(false);
+      setDeactivating(false);
       return;
     }
 
     toast("Usuário desativado com sucesso.", "success");
     router.refresh();
-    onFechar();
+    onClose();
   }
 
-  async function reativar() {
-    setReativando(true);
+  async function reactivate() {
+    setReactivating(true);
     const res = await apiFetch(`/api/users/${user.id}/reactivate`, { method: "POST" });
 
     if (!res.ok) {
       toast("Erro ao reativar usuário.", "error");
-      setReativando(false);
+      setReactivating(false);
       return;
     }
 
     toast("Usuário reativado com sucesso.", "success");
     router.refresh();
-    onFechar();
+    onClose();
   }
 
-  if (!podeEditar && !podeDesativar) {
+  if (!canEdit && !canDeactivate) {
     return null;
   }
 
   return (
     <>
-      {podeEditar && (
-        <Button variant="ghost" icon={Pencil} onClick={onEditar}>
+      {canEdit && (
+        <Button variant="ghost" icon={Pencil} onClick={onEdit}>
           Editar
         </Button>
       )}
-      {podeDesativar && !user.deactivatedAt && (
-        <Button variant="danger" icon={Lock} onClick={() => setConfirmandoDesativar(true)}>
+      {canDeactivate && !user.deactivatedAt && (
+        <Button variant="danger" icon={Lock} onClick={() => setConfirmingDeactivate(true)}>
           Desativar
         </Button>
       )}
-      {podeDesativar && user.deactivatedAt && (
-        <Button variant="ghost" icon={Unlock} onClick={reativar} carregando={reativando}>
+      {canDeactivate && user.deactivatedAt && (
+        <Button variant="ghost" icon={Unlock} onClick={reactivate} loading={reactivating}>
           Reativar
         </Button>
       )}
 
-      {confirmandoDesativar && (
+      {confirmingDeactivate && (
         <ConfirmModal
           title="Desativar usuário"
-          mensagem={`Desativar o acesso de ${user.nome}?`}
+          message={`Desativar o acesso de ${user.name}?`}
           icon={Lock}
-          carregando={desativando}
-          onConfirm={desativar}
-          onClose={() => setConfirmandoDesativar(false)}
+          loading={deactivating}
+          onConfirm={deactivate}
+          onClose={() => setConfirmingDeactivate(false)}
         />
       )}
     </>
   );
 }
 
-export function UsuarioFormEdicao({
+export function UserEditForm({
   user,
-  barbearias,
+  barbershops,
   profiles,
-  onSalvo,
-  onCancelar,
+  onSaved,
+  onCancel,
 }: {
   user: User;
-  barbearias: Barbearia[];
-  profiles: Perfil[];
-  onSalvo: () => void;
-  onCancelar: () => void;
+  barbershops: Barbershop[];
+  profiles: Profile[];
+  onSaved: () => void;
+  onCancel: () => void;
 }) {
   const router = useRouter();
   const { toast } = useToast();
-  const [nome, setNome] = useState(user.nome);
-  const [email, setEmail] = useState(user.credencial.email);
+  const [name, setName] = useState(user.name);
+  const [email, setEmail] = useState(user.credential.email);
   const [role, setRole] = useState(user.role);
-  const [barbeariaId, setBarbeariaId] = useState(
-    user.barbeariaVinculos[0]?.barbeariaId ?? "",
+  const [barbershopId, setBarbershopId] = useState(
+    user.barbershopLinks[0]?.barbershopId ?? "",
   );
-  const [erro, setErro] = useState("");
-  const [salvando, setSalvando] = useState(false);
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
 
-  async function salvarEdicao(e: React.FormEvent) {
+  async function saveEdit(e: React.FormEvent) {
     e.preventDefault();
-    setErro("");
-    setSalvando(true);
+    setError("");
+    setSaving(true);
 
     const res = await apiFetch(`/api/users/${user.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        nome,
+        name,
         email,
         role,
-        ...(role === "BARBER" ? { barbeariaId } : {}),
+        ...(role === "BARBER" ? { barbershopId } : {}),
       }),
     });
 
     if (!res.ok) {
       const body = await res.json().catch(() => null);
-      const mensagem = body?.message ?? "Erro ao editar usuário.";
-      setErro(mensagem);
-      toast(mensagem, "error");
-      setSalvando(false);
+      const message = body?.message ?? "Erro ao editar usuário.";
+      setError(message);
+      toast(message, "error");
+      setSaving(false);
       return;
     }
 
-    setSalvando(false);
+    setSaving(false);
     toast("Usuário atualizado com sucesso.", "success");
     router.refresh();
-    onSalvo();
+    onSaved();
   }
 
   return (
-    <form onSubmit={salvarEdicao} className="flex flex-col gap-4">
+    <form onSubmit={saveEdit} className="flex flex-col gap-4">
       <div className="flex flex-col gap-1.5">
         <label className="text-xs font-medium text-muted-foreground">Nome</label>
         <input
           className="rounded-md border border-border-subtle bg-muted-bg px-3 py-2 text-sm text-foreground outline-none focus:border-brand"
-          value={nome}
-          onChange={(e) => setNome(e.target.value)}
+          value={name}
+          onChange={(e) => setName(e.target.value)}
           required
         />
       </div>
@@ -215,33 +215,33 @@ export function UsuarioFormEdicao({
           <label className="text-xs font-medium text-muted-foreground">Barbearia</label>
           <select
             className="rounded-md border border-border-subtle bg-muted-bg px-3 py-2 text-sm text-foreground outline-none focus:border-brand"
-            value={barbeariaId}
-            onChange={(e) => setBarbeariaId(e.target.value)}
+            value={barbershopId}
+            onChange={(e) => setBarbershopId(e.target.value)}
             required
           >
             <option value="">Selecione a barbershop</option>
-            {barbearias.map((b) => (
+            {barbershops.map((b) => (
               <option key={b.id} value={b.id}>
-                {b.nome}
+                {b.name}
               </option>
             ))}
           </select>
         </div>
       )}
 
-      {erro && <p className="text-sm text-red-500">{erro}</p>}
+      {error && <p className="text-sm text-red-500">{error}</p>}
 
       <div className="mt-1 flex justify-end gap-2">
         <Button
           variant="ghost"
           icon={X}
-          onClick={onCancelar}
-          disabled={salvando}
+          onClick={onCancel}
+          disabled={saving}
           className="font-semibold"
         >
           Cancelar
         </Button>
-        <Button type="submit" icon={Check} carregando={salvando}>
+        <Button type="submit" icon={Check} loading={saving}>
           Salvar
         </Button>
       </div>

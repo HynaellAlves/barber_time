@@ -5,15 +5,15 @@ import Button from "@/app/components/Button";
 
 export default function ConfirmModal({
   title,
-  mensagem,
-  carregando = false,
+  message,
+  loading = false,
   icon,
   onConfirm,
   onClose,
 }: {
   title: string;
-  mensagem: string;
-  carregando?: boolean;
+  message: string;
+  loading?: boolean;
   icon?: LucideIcon;
   onConfirm: () => void;
   onClose: () => void;
@@ -28,14 +28,14 @@ export default function ConfirmModal({
         className="w-full max-w-sm rounded-2xl border border-border-subtle bg-background p-6 shadow-xl"
       >
         <h2 className="text-lg font-bold text-foreground">{title}</h2>
-        <p className="mt-2 text-sm text-muted-foreground">{mensagem}</p>
+        <p className="mt-2 text-sm text-muted-foreground">{message}</p>
 
         <div className="mt-6 flex justify-end gap-2">
           <Button
             variant="ghost"
             icon={X}
             onClick={onClose}
-            disabled={carregando}
+            disabled={loading}
             className="font-semibold"
           >
             Cancelar
@@ -44,7 +44,7 @@ export default function ConfirmModal({
             variant="danger"
             icon={icon}
             onClick={onConfirm}
-            carregando={carregando}
+            loading={loading}
             className="!text-white !bg-red-500 hover:!bg-red-600"
           >
             Confirmar

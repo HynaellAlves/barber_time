@@ -26,7 +26,7 @@ export async function AuthGate({ children }: { children: React.ReactNode }) {
     redirect("/login");
   }
 
-  const agora = new Date().toISOString();
+  const now = new Date().toISOString();
 
   let me: Me | null = null;
   try {
@@ -35,25 +35,25 @@ export async function AuthGate({ children }: { children: React.ReactNode }) {
     me = null;
   }
 
-  let barbeariasDados: BarbershopsData | null = null;
+  let barbershopsData: BarbershopsData | null = null;
   if (me?.permissions.includes("barbershops.read")) {
     try {
-      const resBarbearias = await fetch(`${API_URL}/barbershops`, {
+      const resBarbershops = await fetch(`${API_URL}/barbershops`, {
         headers: { Authorization: `Bearer ${token}` },
         cache: "no-store",
       });
-      if (resBarbearias.ok) {
-        const barbearias = await resBarbearias.json();
-        barbeariasDados = { totalBarbearias: barbearias.length, barbearias };
+      if (resBarbershops.ok) {
+        const barbershops = await resBarbershops.json();
+        barbershopsData = { totalBarbershops: barbershops.length, barbershops };
       }
     } catch {
-      barbeariasDados = null;
+      barbershopsData = null;
     }
   }
 
   return (
-    <MeProvider me={me} atualizadoEm={me ? agora : null}>
-      <BarbershopsProvider barbeariasDados={barbeariasDados} atualizadoEm={barbeariasDados ? agora : null}>
+    <MeProvider me={me} updatedAt={me ? now : null}>
+      <BarbershopsProvider barbershopsData={barbershopsData} updatedAt={barbershopsData ? now : null}>
         <ShellChrome>{children}</ShellChrome>
       </BarbershopsProvider>
     </MeProvider>

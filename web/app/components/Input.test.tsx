@@ -37,7 +37,7 @@ function ComEstado({
 }
 
 describe("Input: padrão editável fora de um Modal", () => {
-  it("InputTexto renderiza um campo editável", () => {
+  it("InputTexto renderiza um field editável", () => {
     render(<InputTexto label="Nome" value="Ana" onChange={() => {}} />);
     expect(screen.getByLabelText("Nome")).toHaveValue("Ana");
   });
@@ -99,14 +99,14 @@ describe("InputSenha: alternar mostrar/ocultar", () => {
     const user = userEvent.setup();
     render(<InputSenha label="Senha" value="segredo123" onChange={() => {}} />);
 
-    const campo = screen.getByLabelText("Senha") as HTMLInputElement;
-    expect(campo.type).toBe("password");
+    const field = screen.getByLabelText("Senha") as HTMLInputElement;
+    expect(field.type).toBe("password");
 
     await user.click(screen.getByLabelText("Mostrar senha"));
-    expect(campo.type).toBe("text");
+    expect(field.type).toBe("text");
 
     await user.click(screen.getByLabelText("Ocultar senha"));
-    expect(campo.type).toBe("password");
+    expect(field.type).toBe("password");
   });
 });
 
@@ -116,12 +116,12 @@ describe("Inputs com máscara", () => {
     const user = userEvent.setup();
     render(<ComEstado Comp={InputTelefone} label="Telefone" onChangeFinal={onChangeFinal} />);
 
-    const campo = screen.getByLabelText("Telefone") as HTMLInputElement;
-    await user.type(campo, "1198765");
-    expect(campo.value).toBe("1198765");
+    const field = screen.getByLabelText("Telefone") as HTMLInputElement;
+    await user.type(field, "1198765");
+    expect(field.value).toBe("1198765");
 
-    await user.type(campo, "4321");
-    expect(campo.value).toBe("(11) 98765-4321");
+    await user.type(field, "4321");
+    expect(field.value).toBe("(11) 98765-4321");
     expect(onChangeFinal).toHaveBeenLastCalledWith("11987654321");
   });
 
@@ -139,12 +139,12 @@ describe("Inputs com máscara", () => {
     const user = userEvent.setup();
     render(<ComEstado Comp={InputCpf} label="CPF" onChangeFinal={onChangeFinal} />);
 
-    const campo = screen.getByLabelText("CPF") as HTMLInputElement;
-    await user.type(campo, "123456789");
-    expect(campo.value).toBe("123456789");
+    const field = screen.getByLabelText("CPF") as HTMLInputElement;
+    await user.type(field, "123456789");
+    expect(field.value).toBe("123456789");
 
-    await user.type(campo, "00");
-    expect(campo.value).toBe("123.456.789-00");
+    await user.type(field, "00");
+    expect(field.value).toBe("123.456.789-00");
     expect(onChangeFinal).toHaveBeenLastCalledWith("12345678900");
   });
 
@@ -167,10 +167,10 @@ describe("Inputs com máscara", () => {
     expect(onChangeFinal).toHaveBeenLastCalledWith("12");
   });
 
-  it("InputMoeda exibe o value digitado sem formatar, com o R$ fixo fora do campo", () => {
+  it("InputMoeda exibe o value digitado sem formatar, com o R$ fixo fora do field", () => {
     render(<InputMoeda label="Preço" value="12,5" onChange={() => {}} />);
-    const campo = screen.getByLabelText("Preço") as HTMLInputElement;
-    expect(campo.value).toBe("12,5");
+    const field = screen.getByLabelText("Preço") as HTMLInputElement;
+    expect(field.value).toBe("12,5");
     expect(screen.getByText("R$")).toBeInTheDocument();
   });
 

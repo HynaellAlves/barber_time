@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import PageHeader from "@/app/components/PageHeader";
 import LoadingOverlay from "@/app/components/LoadingOverlay";
-import AuditTable, { type RegistroAuditoria } from "./AuditTable";
+import AuditTable, { type AuditRecord } from "./AuditTable";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -22,9 +22,9 @@ async function PainelAuditoria() {
     redirect("/login");
   }
 
-  const registros: RegistroAuditoria[] = res.ok ? await res.json() : [];
+  const records: AuditRecord[] = res.ok ? await res.json() : [];
 
-  return <AuditTable registros={registros} />;
+  return <AuditTable records={records} />;
 }
 
 export default function AuditoriaPage() {

@@ -18,7 +18,7 @@ export default function ShellChrome({
   const pathname = usePathname();
   const router = useRouter();
   const [menuAberto, setMenuAberto] = useState(false);
-  const [tema, setTema] = useState<"light" | "dark">("light");
+  const [theme, setTheme] = useState<"light" | "dark">("light");
   const [saindo, setSaindo] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -30,10 +30,10 @@ export default function ShellChrome({
   }
 
   function alternarTema() {
-    const novoTema = tema === "light" ? "dark" : "light";
-    setTema(novoTema);
-    document.documentElement.classList.toggle("dark", novoTema === "dark");
-    sessionStorage.setItem("tema", novoTema);
+    const newTheme = theme === "light" ? "dark" : "light";
+    setTheme(newTheme);
+    document.documentElement.classList.toggle("dark", newTheme === "dark");
+    sessionStorage.setItem("theme", newTheme);
   }
 
   useEffect(() => {
@@ -41,7 +41,7 @@ export default function ShellChrome({
       // Sincroniza com a classe dark aplicada no <html> antes da hidratacao; nao ha outra
       // forma SSR-safe de ler isso.
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      setTema("dark");
+      setTheme("dark");
     }
   }, []);
 
@@ -69,9 +69,9 @@ export default function ShellChrome({
       <button
         onClick={alternarTema}
         className="fixed right-20 top-6 z-50 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-muted-bg text-muted-foreground shadow-xl hover:text-foreground"
-        aria-label="Alternar tema"
+        aria-label="Alternar theme"
       >
-        {tema === "light" ? <Moon size={16} /> : <Sun size={16} />}
+        {theme === "light" ? <Moon size={16} /> : <Sun size={16} />}
       </button>
 
       <div ref={menuRef} className="fixed right-6 top-6 z-50">
@@ -87,7 +87,7 @@ export default function ShellChrome({
           <div className="absolute right-0 top-11 w-56 rounded-md border border-border-subtle bg-background p-1 shadow-xl">
             {me && (
               <div className="px-3 py-2">
-                <p className="text-sm font-semibold text-foreground">{me.nome}</p>
+                <p className="text-sm font-semibold text-foreground">{me.name}</p>
                 <p className="text-xs text-muted-foreground">{me.email}</p>
               </div>
             )}
@@ -96,7 +96,7 @@ export default function ShellChrome({
               variant="danger"
               icon={LogOut}
               onClick={handleLogout}
-              carregando={saindo}
+              loading={saindo}
               className="w-full justify-start !text-red-500"
             >
               Sair da conta

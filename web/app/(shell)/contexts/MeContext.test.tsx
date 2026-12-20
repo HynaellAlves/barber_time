@@ -3,14 +3,14 @@ import { render, screen, waitFor } from "@testing-library/react";
 import { MeProvider, useMe, type Me } from "./MeContext";
 
 const meInicial: Me = {
-  nome: "Ana Souza",
+  name: "Ana Souza",
   email: "ana@exemplo.com",
   permissions: ["barbershops.read"],
 };
 
 function Leitor() {
   const me = useMe();
-  return <span>{me ? me.nome : "sem user"}</span>;
+  return <span>{me ? me.name : "sem user"}</span>;
 }
 
 afterEach(() => {
@@ -23,7 +23,7 @@ describe("useMe / MeProvider", () => {
     vi.stubGlobal("fetch", fetchMock);
 
     render(
-      <MeProvider me={meInicial} atualizadoEm={new Date().toISOString()}>
+      <MeProvider me={meInicial} updatedAt={new Date().toISOString()}>
         <Leitor />
       </MeProvider>,
     );
@@ -34,15 +34,15 @@ describe("useMe / MeProvider", () => {
   });
 
   it("busca em /api/auth/me quando o cache esta ausente e atualiza o value", async () => {
-    const novoMe: Me = { nome: "Bruno Lima", email: "bruno@exemplo.com", permissions: [] };
+    const newMe: Me = { name: "Bruno Lima", email: "bruno@exemplo.com", permissions: [] };
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,
-      json: async () => novoMe,
+      json: async () => newMe,
     });
     vi.stubGlobal("fetch", fetchMock);
 
     render(
-      <MeProvider me={meInicial} atualizadoEm={null}>
+      <MeProvider me={meInicial} updatedAt={null}>
         <Leitor />
       </MeProvider>,
     );
@@ -56,7 +56,7 @@ describe("useMe / MeProvider", () => {
     vi.stubGlobal("fetch", fetchMock);
 
     render(
-      <MeProvider me={meInicial} atualizadoEm={null}>
+      <MeProvider me={meInicial} updatedAt={null}>
         <Leitor />
       </MeProvider>,
     );

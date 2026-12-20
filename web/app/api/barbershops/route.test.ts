@@ -19,12 +19,12 @@ afterEach(() => {
 describe("GET /api/barbershops (proxy)", () => {
   it("repassa o Authorization e o resultado da API quando ha cookie token", async () => {
     vi.mocked(cookies).mockResolvedValue({
-      get: (nome: string) => (nome === "token" ? { value: "token-123" } : undefined),
+      get: (name: string) => (name === "token" ? { value: "token-123" } : undefined),
     } as never);
-    const barbeariasFixture = [{ id: "1", nome: "Barbearia Central" }];
+    const barbershopsFixture = [{ id: "1", name: "Barbearia Central" }];
     const fetchMock = vi.fn().mockResolvedValue({
       status: 200,
-      json: async () => barbeariasFixture,
+      json: async () => barbershopsFixture,
     });
     vi.stubGlobal("fetch", fetchMock);
 
@@ -39,6 +39,6 @@ describe("GET /api/barbershops (proxy)", () => {
       }),
     );
     expect(res.status).toBe(200);
-    expect(body).toEqual(barbeariasFixture);
+    expect(body).toEqual(barbershopsFixture);
   });
 });

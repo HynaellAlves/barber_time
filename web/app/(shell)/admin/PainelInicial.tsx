@@ -10,8 +10,8 @@ import StatCard from "@/app/components/StatCard";
 
 export default function PainelInicial() {
   const me = useMe();
-  const { barbeariasDados } = useBarbershops();
-  const itens = NAV_ITEMS.filter(
+  const { barbershopsData } = useBarbershops();
+  const items = NAV_ITEMS.filter(
     (item) => item.href !== "/admin" && (!item.permission || me?.permissions.includes(item.permission)),
   );
 
@@ -19,15 +19,15 @@ export default function PainelInicial() {
     <div className="mx-auto flex max-w-6xl flex-col gap-6">
       <PageHeader
         eyebrow="PAINEL ADMINISTRATIVO"
-        title={`Bem-vindo${me ? `, ${me.nome.split(" ")[0]}` : ""}`}
+        title={`Bem-vindo${me ? `, ${me.name.split(" ")[0]}` : ""}`}
         description="Escolha uma tela para começar."
       />
 
       <div className="grid grid-cols-1 gap-4 min-[950px]:grid-cols-3">
-        {barbeariasDados && (
+        {barbershopsData && (
           <StatCard
             icon={Store}
-            value={barbeariasDados.totalBarbearias}
+            value={barbershopsData.totalBarbershops}
             label="TOTAL DE BARBEARIAS"
             description="Unidades cadastradas na plataforma."
           />
@@ -35,7 +35,7 @@ export default function PainelInicial() {
       </div>
 
       <div className="grid grid-cols-[repeat(auto-fit,13rem)] justify-start gap-3 py-8">
-        {itens.map((item) => {
+        {items.map((item) => {
           const Icon = item.icon;
           return (
             <Link

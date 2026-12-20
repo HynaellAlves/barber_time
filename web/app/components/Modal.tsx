@@ -86,10 +86,10 @@ function Rodape({ children }: { children: React.ReactNode }) {
   );
 }
 
-type TipoAviso = "erro" | "info";
+type TipoAviso = "error" | "info";
 
 const AVISO_ESTILO: Record<TipoAviso, { container: string; icon: LucideIcon }> = {
-  erro: { container: "bg-red-500/15 text-red-500", icon: AlertCircle },
+  error: { container: "bg-red-500/15 text-red-500", icon: AlertCircle },
   info: { container: "bg-amber-500/15 text-amber-600", icon: Info },
 };
 

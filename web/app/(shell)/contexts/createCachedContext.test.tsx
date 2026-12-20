@@ -2,22 +2,22 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import { createCachedContext } from "./createCachedContext";
 
-type Dado = { value: string };
+type Item = { value: string };
 
-function criarFixture(buscar: () => Promise<Dado | null>) {
-  const { Provider, useContextoComCache } = createCachedContext<Dado>({ buscar });
+function createFixture(fetch: () => Promise<Item | null>) {
+  const { Provider, useCachedContext } = createCachedContext<Item>({ fetch });
 
-  function Leitor() {
-    const { dados, invalidar } = useContextoComCache();
+  function Reader() {
+    const { data, invalidate } = useCachedContext();
     return (
       <div>
-        <span>{dados ? dados.value : "sem dados"}</span>
-        <button onClick={invalidar}>invalidar</button>
+        <span>{data ? data.value : "sem dados"}</span>
+        <button onClick={invalidate}>invalidar</button>
       </div>
     );
   }
 
-  return { Provider, Leitor };
+  return { Provider, Reader };
 }
 
 afterEach(() => {
@@ -26,13 +26,13 @@ afterEach(() => {
 });
 
 describe("createCachedContext: invalidacao cross-tab", () => {
-  it("invalidar() grava em localStorage e dispara refetch", async () => {
+  it("invalidate() grava em localStorage e dispara refetch", async () => {
     const fetchMock = vi.fn().mockResolvedValue({ value: "novo" });
-    const { Provider, Leitor } = criarFixture(fetchMock);
+    const { Provider, Reader } = createFixture(fetchMock);
 
     render(
-      <Provider dados={{ value: "inicial" }} atualizadoEm={new Date().toISOString()}>
-        <Leitor />
+      <Provider data={{ value: "inicial" }} updatedAt={new Date().toISOString()}>
+        <Reader />
       </Provider>,
     );
 
@@ -42,16 +42,16 @@ describe("createCachedContext: invalidacao cross-tab", () => {
 
     await waitFor(() => expect(screen.getByText("novo")).toBeInTheDocument());
     expect(fetchMock).toHaveBeenCalled();
-    expect(localStorage.getItem("contextoComCache:invalidado")).not.toBeNull();
+    expect(localStorage.getItem("createCachedContext:invalidated")).not.toBeNull();
   });
 
   it("evento storage de outra aba tambem forca refetch", async () => {
     const fetchMock = vi.fn().mockResolvedValue({ value: "atualizado" });
-    const { Provider, Leitor } = criarFixture(fetchMock);
+    const { Provider, Reader } = createFixture(fetchMock);
 
     render(
-      <Provider dados={{ value: "inicial" }} atualizadoEm={new Date().toISOString()}>
-        <Leitor />
+      <Provider data={{ value: "inicial" }} updatedAt={new Date().toISOString()}>
+        <Reader />
       </Provider>,
     );
 
@@ -60,7 +60,7 @@ describe("createCachedContext: invalidacao cross-tab", () => {
 
     act(() => {
       window.dispatchEvent(
-        new StorageEvent("storage", { key: "contextoComCache:invalidado", newValue: "true" }),
+        new StorageEvent("storage", { key: "createCachedContext:invalidated", newValue: "true" }),
       );
     });
 
@@ -70,11 +70,11 @@ describe("createCachedContext: invalidacao cross-tab", () => {
 
   it("evento storage de outra key nao interfere", async () => {
     const fetchMock = vi.fn().mockResolvedValue({ value: "nao deveria aparecer" });
-    const { Provider, Leitor } = criarFixture(fetchMock);
+    const { Provider, Reader } = createFixture(fetchMock);
 
     render(
-      <Provider dados={{ value: "inicial" }} atualizadoEm={new Date().toISOString()}>
-        <Leitor />
+      <Provider data={{ value: "inicial" }} updatedAt={new Date().toISOString()}>
+        <Reader />
       </Provider>,
     );
 

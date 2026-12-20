@@ -4,7 +4,7 @@ import { createCachedContext } from "@/app/(shell)/contexts/createCachedContext"
 import { apiFetch } from "@/app/lib/apiFetch";
 
 export type Me = {
-  nome: string;
+  name: string;
   email: string;
   permissions: string[];
 };
@@ -14,25 +14,25 @@ async function fetchMe(): Promise<Me | null> {
   return res.ok ? res.json() : null;
 }
 
-const { Provider, useContextoComCache } = createCachedContext<Me>({ buscar: fetchMe });
+const { Provider, useCachedContext } = createCachedContext<Me>({ fetch: fetchMe });
 
 export function MeProvider({
   me,
-  atualizadoEm,
+  updatedAt,
   children,
 }: {
   me: Me | null;
-  atualizadoEm: string | null;
+  updatedAt: string | null;
   children: React.ReactNode;
 }) {
   return (
-    <Provider dados={me} atualizadoEm={atualizadoEm}>
+    <Provider data={me} updatedAt={updatedAt}>
       {children}
     </Provider>
   );
 }
 
 export function useMe() {
-  const { dados } = useContextoComCache();
-  return dados;
+  const { data } = useCachedContext();
+  return data;
 }

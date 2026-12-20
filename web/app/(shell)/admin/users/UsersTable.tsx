@@ -4,41 +4,41 @@ import { useState } from "react";
 import Table from "@/app/components/Table";
 import TableRow from "@/app/components/TableRow";
 import DetailModal from "@/app/components/DetailModal";
-import { UserActionsBotoes, UsuarioFormEdicao } from "./UserActions";
+import { UserActionButtons, UserEditForm } from "./UserActions";
 
-type Barbearia = {
+type Barbershop = {
   id: string;
-  nome: string;
+  name: string;
 };
 
-type Perfil = {
+type Profile = {
   role: string;
   description: string;
 };
 
 type User = {
   id: string;
-  nome: string;
+  name: string;
   role: string;
   deactivatedAt: string | null;
-  credencial: { email: string };
-  barbeariaVinculos: { barbeariaId: string }[];
+  credential: { email: string };
+  barbershopLinks: { barbershopId: string }[];
 };
 
 export default function UsersTable({
   users,
-  barbearias,
+  barbershops,
   profiles,
 }: {
   users: User[];
-  barbearias: Barbearia[];
-  profiles: Perfil[];
+  barbershops: Barbershop[];
+  profiles: Profile[];
 }) {
   const [selected, setSelected] = useState<User | null>(null);
 
-  function nomeBarbearia(u: User) {
-    return u.barbeariaVinculos.length > 0
-      ? barbearias.find((b) => b.id === u.barbeariaVinculos[0].barbeariaId)?.nome
+  function barbershopName(u: User) {
+    return u.barbershopLinks.length > 0
+      ? barbershops.find((b) => b.id === u.barbershopLinks[0].barbershopId)?.name
       : "—";
   }
 
@@ -47,8 +47,8 @@ export default function UsersTable({
       <Table headers={["Nome", "E-mail", "Cargo"]}>
         {users.map((u) => (
           <TableRow key={u.id} onClick={() => setSelected(u)}>
-            <td className="px-5 py-4 font-medium text-foreground">{u.nome}</td>
-            <td className="px-5 py-4 text-muted-foreground">{u.credencial.email}</td>
+            <td className="px-5 py-4 font-medium text-foreground">{u.name}</td>
+            <td className="px-5 py-4 text-muted-foreground">{u.credential.email}</td>
             <td className="px-5 py-4">
               <div className="flex items-center gap-2">
                 <span
@@ -80,29 +80,29 @@ export default function UsersTable({
 
       {selected && (
         <DetailModal
-          title={selected.nome}
+          title={selected.name}
           onClose={() => setSelected(null)}
           fields={[
-            { label: "Nome", value: selected.nome },
-            { label: "E-mail", value: selected.credencial.email },
+            { label: "Nome", value: selected.name },
+            { label: "E-mail", value: selected.credential.email },
             { label: "Cargo", value: selected.role },
-            { label: "Barbearia", value: nomeBarbearia(selected) },
+            { label: "Barbearia", value: barbershopName(selected) },
             { label: "Status", value: selected.deactivatedAt ? "Desativado" : "Ativo" },
           ]}
           actions={(enterEdit) => (
-            <UserActionsBotoes
+            <UserActionButtons
               user={selected}
-              onEditar={enterEdit}
-              onFechar={() => setSelected(null)}
+              onEdit={enterEdit}
+              onClose={() => setSelected(null)}
             />
           )}
           editContent={(exitEdit) => (
-            <UsuarioFormEdicao
+            <UserEditForm
               user={selected}
-              barbearias={barbearias}
+              barbershops={barbershops}
               profiles={profiles}
-              onSalvo={exitEdit}
-              onCancelar={exitEdit}
+              onSaved={exitEdit}
+              onCancel={exitEdit}
             />
           )}
         />

@@ -9,141 +9,141 @@ import Button from "@/app/components/Button";
 import ConfirmModal from "@/app/components/ConfirmModal";
 import { apiFetch } from "@/app/lib/apiFetch";
 
-type Barbearia = {
+type Barbershop = {
   id: string;
-  nome: string;
+  name: string;
 };
 
-export function BarbershopActionsBotoes({
+export function BarbershopActionButtons({
   barbershop,
-  onEditar,
-  onFechar,
+  onEdit,
+  onClose,
 }: {
-  barbershop: Barbearia;
-  onEditar: () => void;
-  onFechar: () => void;
+  barbershop: Barbershop;
+  onEdit: () => void;
+  onClose: () => void;
 }) {
   const me = useMe();
-  const { invalidar } = useBarbershops();
+  const { invalidate } = useBarbershops();
   const { toast } = useToast();
-  const [excluindo, setExcluindo] = useState(false);
-  const [confirmandoExcluir, setConfirmandoExcluir] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
 
-  const podeEditar = me?.permissions.includes("barbershops.edit") ?? false;
-  const podeExcluir = me?.permissions.includes("barbershops.delete") ?? false;
+  const canEdit = me?.permissions.includes("barbershops.edit") ?? false;
+  const canDelete = me?.permissions.includes("barbershops.delete") ?? false;
 
-  async function excluir() {
-    setExcluindo(true);
+  async function remove() {
+    setDeleting(true);
     const res = await apiFetch(`/api/barbershops/${barbershop.id}`, { method: "DELETE" });
 
     if (!res.ok) {
       toast("Erro ao excluir barbershop.", "error");
-      setExcluindo(false);
+      setDeleting(false);
       return;
     }
 
     toast("Barbearia excluída com sucesso.", "success");
-    invalidar();
-    onFechar();
+    invalidate();
+    onClose();
   }
 
-  if (!podeEditar && !podeExcluir) {
+  if (!canEdit && !canDelete) {
     return null;
   }
 
   return (
     <>
-      {podeEditar && (
-        <Button variant="ghost" icon={Pencil} onClick={onEditar}>
+      {canEdit && (
+        <Button variant="ghost" icon={Pencil} onClick={onEdit}>
           Editar
         </Button>
       )}
-      {podeExcluir && (
-        <Button variant="danger" icon={Trash2} onClick={() => setConfirmandoExcluir(true)}>
+      {canDelete && (
+        <Button variant="danger" icon={Trash2} onClick={() => setConfirmingDelete(true)}>
           Excluir
         </Button>
       )}
 
-      {confirmandoExcluir && (
+      {confirmingDelete && (
         <ConfirmModal
           title="Excluir barbershop"
-          mensagem={`Excluir definitivamente ${barbershop.nome}? Essa ação não pode ser desfeita.`}
+          message={`Excluir definitivamente ${barbershop.name}? Essa ação não pode ser desfeita.`}
           icon={Trash2}
-          carregando={excluindo}
-          onConfirm={excluir}
-          onClose={() => setConfirmandoExcluir(false)}
+          loading={deleting}
+          onConfirm={remove}
+          onClose={() => setConfirmingDelete(false)}
         />
       )}
     </>
   );
 }
 
-export function BarbeariaFormEdicao({
+export function BarbershopEditForm({
   barbershop,
-  onSalvo,
-  onCancelar,
+  onSaved,
+  onCancel,
 }: {
-  barbershop: Barbearia;
-  onSalvo: () => void;
-  onCancelar: () => void;
+  barbershop: Barbershop;
+  onSaved: () => void;
+  onCancel: () => void;
 }) {
-  const { invalidar } = useBarbershops();
+  const { invalidate } = useBarbershops();
   const { toast } = useToast();
-  const [nome, setNome] = useState(barbershop.nome);
-  const [erro, setErro] = useState("");
-  const [salvando, setSalvando] = useState(false);
+  const [name, setName] = useState(barbershop.name);
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
 
-  async function salvarEdicao(e: React.FormEvent) {
+  async function saveEdit(e: React.FormEvent) {
     e.preventDefault();
-    setErro("");
-    setSalvando(true);
+    setError("");
+    setSaving(true);
 
     const res = await apiFetch(`/api/barbershops/${barbershop.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ nome }),
+      body: JSON.stringify({ name }),
     });
 
     if (!res.ok) {
       const body = await res.json().catch(() => null);
-      const mensagem = body?.message ?? "Erro ao editar barbershop.";
-      setErro(mensagem);
-      toast(mensagem, "error");
-      setSalvando(false);
+      const message = body?.message ?? "Erro ao editar barbershop.";
+      setError(message);
+      toast(message, "error");
+      setSaving(false);
       return;
     }
 
-    setSalvando(false);
+    setSaving(false);
     toast("Barbearia atualizada com sucesso.", "success");
-    invalidar();
-    onSalvo();
+    invalidate();
+    onSaved();
   }
 
   return (
-    <form onSubmit={salvarEdicao} className="flex flex-col gap-4">
+    <form onSubmit={saveEdit} className="flex flex-col gap-4">
       <div className="flex flex-col gap-1.5">
         <label className="text-xs font-medium text-muted-foreground">Nome</label>
         <input
           className="rounded-md border border-border-subtle bg-muted-bg px-3 py-2 text-sm text-foreground outline-none focus:border-brand"
-          value={nome}
-          onChange={(e) => setNome(e.target.value)}
+          value={name}
+          onChange={(e) => setName(e.target.value)}
           required
         />
       </div>
 
-      {erro && <p className="text-sm text-red-500">{erro}</p>}
+      {error && <p className="text-sm text-red-500">{error}</p>}
 
       <div className="mt-1 flex justify-end gap-2">
         <Button
           variant="ghost"
           icon={X}
-          onClick={onCancelar}
-          disabled={salvando}
+          onClick={onCancel}
+          disabled={saving}
           className="font-semibold"
         >
           Cancelar
         </Button>
-        <Button type="submit" icon={Check} carregando={salvando}>
+        <Button type="submit" icon={Check} loading={saving}>
           Salvar
         </Button>
       </div>

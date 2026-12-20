@@ -6,7 +6,7 @@ import BarbershopsTable from "./BarbershopsTable";
 import PageHeader from "@/app/components/PageHeader";
 
 export default function BarbeariasPage() {
-  const { barbeariasDados } = useBarbershops();
+  const { barbershopsData } = useBarbershops();
 
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-8">
@@ -20,7 +20,7 @@ export default function BarbeariasPage() {
         <NewBarbershopModal />
       </div>
 
-      <BarbershopsTable barbearias={barbeariasDados?.barbearias ?? []} />
+      <BarbershopsTable barbershops={barbershopsData?.barbershops ?? []} />
     </div>
   );
 }

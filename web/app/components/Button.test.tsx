@@ -19,14 +19,14 @@ describe("Button", () => {
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 
-  it("mostra o icone quando nao esta carregando", () => {
+  it("mostra o icone quando nao esta loading", () => {
     const { container } = render(<Button icon={Check}>Salvar</Button>);
     expect(container.querySelector("svg")).toBeInTheDocument();
   });
 
-  it("troca para o spinner e desabilita o botao quando carregando", () => {
+  it("troca para o spinner e desabilita o botao quando loading", () => {
     render(
-      <Button icon={Check} carregando>
+      <Button icon={Check} loading>
         Salvar
       </Button>,
     );

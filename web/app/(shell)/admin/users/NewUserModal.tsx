@@ -7,79 +7,79 @@ import { useToast } from "@/app/components/ToastProvider";
 import Button from "@/app/components/Button";
 import { apiFetch } from "@/app/lib/apiFetch";
 
-type Barbearia = {
+type Barbershop = {
   id: string;
-  nome: string;
+  name: string;
 };
 
-type Perfil = {
+type Profile = {
   role: string;
   description: string;
 };
 
 export default function NewUserModal({
-  barbearias,
+  barbershops,
   profiles,
 }: {
-  barbearias: Barbearia[];
-  profiles: Perfil[];
+  barbershops: Barbershop[];
+  profiles: Profile[];
 }) {
   const router = useRouter();
   const { toast } = useToast();
-  const [mostrarForm, setMostrarForm] = useState(false);
+  const [showForm, setShowForm] = useState(false);
 
-  const [userNome, setUserNome] = useState("");
+  const [userName, setUserName] = useState("");
   const [userRole, setUserRole] = useState("");
   const [userEmail, setUserEmail] = useState("");
-  const [userSenha, setUserSenha] = useState("");
-  const [userBarbeariaId, setUserBarbeariaId] = useState("");
-  const [userErro, setUserErro] = useState("");
-  const [criando, setCriando] = useState(false);
+  const [userPassword, setUserPassword] = useState("");
+  const [userBarbershopId, setUserBarbershopId] = useState("");
+  const [userError, setUserError] = useState("");
+  const [creating, setCreating] = useState(false);
 
-  async function criarUser(e: React.FormEvent) {
+  async function createUser(e: React.FormEvent) {
     e.preventDefault();
-    setUserErro("");
-    setCriando(true);
+    setUserError("");
+    setCreating(true);
 
     const res = await apiFetch("/api/users", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        nome: userNome,
+        name: userName,
         role: userRole,
         email: userEmail,
-        senha: userSenha,
-        ...(userRole === "BARBER" ? { barbeariaId: userBarbeariaId } : {}),
+        password: userPassword,
+        ...(userRole === "BARBER" ? { barbershopId: userBarbershopId } : {}),
       }),
     });
 
     if (!res.ok) {
       const body = await res.json().catch(() => null);
-      const mensagem = body?.message ?? "Erro ao criar usuário.";
-      setUserErro(mensagem);
-      toast(mensagem, "error");
-      setCriando(false);
+      const message = body?.message ?? "Erro ao criar usuário.";
+      setUserError(message);
+      toast(message, "error");
+      setCreating(false);
       return;
     }
 
-    setUserNome("");
+    setUserName("");
     setUserRole("");
     setUserEmail("");
-    setUserSenha("");
-    setUserBarbeariaId("");
-    setCriando(false);
-    setMostrarForm(false);
+    setUserPassword("");
+    setUserBarbershopId("");
+    setCreating(false);
+    setShowForm(false);
     toast("Usuário criado com sucesso.", "success");
     router.refresh();
   }
 
   return (
     <>
-      <Button icon={Plus} onClick={() => setMostrarForm(true)} className="w-full sm:w-auto">
+      <Button icon={Plus} onClick={() => setShowForm(true)} className="w-full sm:w-auto">
         Novo usuário
       </Button>
 
-      {mostrarForm && (
+      {showForm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4">
           <div className="w-full max-w-sm rounded-2xl border border-border-subtle bg-background p-6 shadow-xl">
             <div className="mb-4 flex items-center justify-between">
@@ -88,7 +88,7 @@ export default function NewUserModal({
                 Novo usuário
               </h2>
               <button
-                onClick={() => setMostrarForm(false)}
+                onClick={() => setShowForm(false)}
                 className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-muted-bg hover:text-red-500"
                 aria-label="Fechar"
               >
@@ -96,14 +96,14 @@ export default function NewUserModal({
               </button>
             </div>
 
-            <form onSubmit={criarUser} className="flex flex-col gap-4">
+            <form onSubmit={createUser} className="flex flex-col gap-4">
               <div className="flex flex-col gap-1.5">
                 <label className="text-xs font-medium text-muted-foreground">Nome</label>
                 <input
                   className="rounded-md border border-border-subtle bg-muted-bg px-3 py-2 text-sm text-foreground placeholder-muted-foreground outline-none focus:border-brand"
                   placeholder="Nome completo"
-                  value={userNome}
-                  onChange={(e) => setUserNome(e.target.value)}
+                  value={userName}
+                  onChange={(e) => setUserName(e.target.value)}
                   required
                 />
               </div>
@@ -132,7 +132,7 @@ export default function NewUserModal({
                 <input
                   className="rounded-md border border-border-subtle bg-muted-bg px-3 py-2 text-sm text-foreground placeholder-muted-foreground outline-none focus:border-brand"
                   type="email"
-                  placeholder="nome@exemplo.com"
+                  placeholder="name@exemplo.com"
                   value={userEmail}
                   onChange={(e) => setUserEmail(e.target.value)}
                   required
@@ -145,8 +145,8 @@ export default function NewUserModal({
                   className="rounded-md border border-border-subtle bg-muted-bg px-3 py-2 text-sm text-foreground placeholder-muted-foreground outline-none focus:border-brand"
                   type="password"
                   placeholder="Crie uma senha"
-                  value={userSenha}
-                  onChange={(e) => setUserSenha(e.target.value)}
+                  value={userPassword}
+                  onChange={(e) => setUserPassword(e.target.value)}
                   required
                 />
               </div>
@@ -156,23 +156,23 @@ export default function NewUserModal({
                   <label className="text-xs font-medium text-muted-foreground">Barbearia</label>
                   <select
                     className="rounded-md border border-border-subtle bg-muted-bg px-3 py-2 text-sm text-foreground outline-none focus:border-brand"
-                    value={userBarbeariaId}
-                    onChange={(e) => setUserBarbeariaId(e.target.value)}
+                    value={userBarbershopId}
+                    onChange={(e) => setUserBarbershopId(e.target.value)}
                     required
                   >
                     <option value="">Selecione a barbershop</option>
-                    {barbearias.map((b) => (
+                    {barbershops.map((b) => (
                       <option key={b.id} value={b.id}>
-                        {b.nome}
+                        {b.name}
                       </option>
                     ))}
                   </select>
                 </div>
               )}
 
-              {userErro && <p className="text-sm text-red-500">{userErro}</p>}
+              {userError && <p className="text-sm text-red-500">{userError}</p>}
 
-              <Button type="submit" icon={Check} carregando={criando} className="mt-1 w-full py-2.5">
+              <Button type="submit" icon={Check} loading={creating} className="mt-1 w-full py-2.5">
                 Criar usuário
               </Button>
             </form>

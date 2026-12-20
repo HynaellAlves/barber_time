@@ -11,32 +11,32 @@ export default function NewProfileModal() {
   const router = useRouter();
   const { toast } = useToast();
   const [mostrarForm, setMostrarForm] = useState(false);
-  const [nome, setNome] = useState("");
+  const [name, setName] = useState("");
   const [description, setDescricao] = useState("");
-  const [erro, setErro] = useState("");
+  const [error, setError] = useState("");
   const [criando, setCriando] = useState(false);
 
   async function criarPerfil(e: React.FormEvent) {
     e.preventDefault();
-    setErro("");
+    setError("");
     setCriando(true);
 
     const res = await apiFetch("/api/profiles", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ nome, description }),
+      body: JSON.stringify({ name, description }),
     });
 
     if (!res.ok) {
       const body = await res.json().catch(() => null);
-      const mensagem = body?.message ?? "Erro ao criar profile.";
-      setErro(mensagem);
-      toast(mensagem, "error");
+      const message = body?.message ?? "Erro ao criar profile.";
+      setError(message);
+      toast(message, "error");
       setCriando(false);
       return;
     }
 
-    setNome("");
+    setName("");
     setDescricao("");
     setCriando(false);
     setMostrarForm(false);
@@ -73,8 +73,8 @@ export default function NewProfileModal() {
                 <input
                   className="rounded-md border border-border-subtle bg-muted-bg px-3 py-2 text-sm text-foreground placeholder-muted-foreground outline-none focus:border-brand"
                   placeholder="Ex: Gerente, Recepcionista"
-                  value={nome}
-                  onChange={(e) => setNome(e.target.value)}
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
                   required
                 />
               </div>
@@ -90,9 +90,9 @@ export default function NewProfileModal() {
                 />
               </div>
 
-              {erro && <p className="text-sm text-red-500">{erro}</p>}
+              {error && <p className="text-sm text-red-500">{error}</p>}
 
-              <Button type="submit" icon={Check} carregando={criando} className="mt-1 w-full py-2.5">
+              <Button type="submit" icon={Check} loading={criando} className="mt-1 w-full py-2.5">
                 Criar profile
               </Button>
             </form>

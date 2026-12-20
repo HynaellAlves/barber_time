@@ -3,11 +3,11 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { isExpired } from "@/app/lib/cache";
 
-type ContextoComCacheValue<T> = {
-  dados: T | null;
-  atualizadoEm: string | null;
-  setDados: (novo: T) => void;
-  invalidar: () => void;
+type CachedContextValue<T> = {
+  data: T | null;
+  updatedAt: string | null;
+  setData: (next: T) => void;
+  invalidate: () => void;
 };
 
 // Chave unica e compartilhada por todos os contexts com cache: qualquer
@@ -15,102 +15,102 @@ type ContextoComCacheValue<T> = {
 // distincao de qual contexto mudou (simplicidade sobre granularidade). O
 // value gravado e um timestamp (nao um booleano): a fonte de verdade e so
 // o disparo do evento `storage`, mas um timestamp garante que cada chamada
-// de invalidar() sempre muda o value, mesmo em invalidacoes consecutivas
+// de invalidate() sempre muda o value, mesmo em invalidacoes consecutivas
 // (o evento so dispara quando o value muda de fato).
-const CHAVE_INVALIDACAO_CROSS_TAB = "contextoComCache:invalidado";
+const CROSS_TAB_INVALIDATION_KEY = "createCachedContext:invalidated";
 
 /**
  * Cria um par Provider/hook com cache por TTL (ver `isExpired`), sync de
- * props no render (sem useEffect) e `invalidar()` para forçar refetch
+ * props no render (sem useEffect) e `invalidate()` para forçar refetch
  * imediato — mecanismo compartilhado por todos os contexts com cache.
- * `invalidar()` também propaga via localStorage + evento `storage`, para
+ * `invalidate()` também propaga via localStorage + evento `storage`, para
  * outras abas do mesmo navegador invalidarem seus próprios caches.
  */
-export function createCachedContext<T>(opcoes: { buscar: () => Promise<T | null> }) {
-  const Contexto = createContext<ContextoComCacheValue<T> | null>(null);
+export function createCachedContext<T>(options: { fetch: () => Promise<T | null> }) {
+  const Context = createContext<CachedContextValue<T> | null>(null);
 
-  const SEM_CONTEXTO: ContextoComCacheValue<T> = {
-    dados: null,
-    atualizadoEm: null,
-    setDados: () => {},
-    invalidar: () => {},
+  const NO_CONTEXT: CachedContextValue<T> = {
+    data: null,
+    updatedAt: null,
+    setData: () => {},
+    invalidate: () => {},
   };
 
   function Provider({
-    dados: dadosInicial,
-    atualizadoEm: atualizadoEmInicial,
+    data: initialData,
+    updatedAt: initialUpdatedAt,
     children,
   }: {
-    dados: T | null;
-    atualizadoEm: string | null;
+    data: T | null;
+    updatedAt: string | null;
     children: React.ReactNode;
   }) {
-    const [dados, setDadosState] = useState(dadosInicial);
-    const [atualizadoEm, setAtualizadoEm] = useState(atualizadoEmInicial);
-    const [propsAnteriores, setPropsAnteriores] = useState({
-      dados: dadosInicial,
-      atualizadoEm: atualizadoEmInicial,
+    const [data, setDataState] = useState(initialData);
+    const [updatedAt, setUpdatedAt] = useState(initialUpdatedAt);
+    const [previousProps, setPreviousProps] = useState({
+      data: initialData,
+      updatedAt: initialUpdatedAt,
     });
 
-    if (propsAnteriores.dados !== dadosInicial || propsAnteriores.atualizadoEm !== atualizadoEmInicial) {
-      setPropsAnteriores({ dados: dadosInicial, atualizadoEm: atualizadoEmInicial });
-      setDadosState(dadosInicial);
-      setAtualizadoEm(atualizadoEmInicial);
+    if (previousProps.data !== initialData || previousProps.updatedAt !== initialUpdatedAt) {
+      setPreviousProps({ data: initialData, updatedAt: initialUpdatedAt });
+      setDataState(initialData);
+      setUpdatedAt(initialUpdatedAt);
     }
 
-    function setDados(novo: T) {
-      setDadosState(novo);
-      setAtualizadoEm(new Date().toISOString());
+    function setData(next: T) {
+      setDataState(next);
+      setUpdatedAt(new Date().toISOString());
     }
 
-    function invalidar() {
-      setAtualizadoEm(null);
+    function invalidate() {
+      setUpdatedAt(null);
       try {
-        localStorage.setItem(CHAVE_INVALIDACAO_CROSS_TAB, new Date().toISOString());
+        localStorage.setItem(CROSS_TAB_INVALIDATION_KEY, new Date().toISOString());
       } catch {
         // localStorage indisponivel (ex.: modo privado); invalidacao local ja ocorreu.
       }
     }
 
     useEffect(() => {
-      function aoMudarStorage(e: StorageEvent) {
-        if (e.key === CHAVE_INVALIDACAO_CROSS_TAB) {
-          setAtualizadoEm(null);
+      function onStorageChange(e: StorageEvent) {
+        if (e.key === CROSS_TAB_INVALIDATION_KEY) {
+          setUpdatedAt(null);
         }
       }
-      window.addEventListener("storage", aoMudarStorage);
-      return () => window.removeEventListener("storage", aoMudarStorage);
+      window.addEventListener("storage", onStorageChange);
+      return () => window.removeEventListener("storage", onStorageChange);
     }, []);
 
     return (
-      <Contexto.Provider value={{ dados, atualizadoEm, setDados, invalidar }}>
+      <Context.Provider value={{ data, updatedAt, setData, invalidate }}>
         {children}
-      </Contexto.Provider>
+      </Context.Provider>
     );
   }
 
-  function useContextoComCache(ativo: boolean = true) {
-    const { dados, atualizadoEm, setDados, invalidar } = useContext(Contexto) ?? SEM_CONTEXTO;
+  function useCachedContext(active: boolean = true) {
+    const { data, updatedAt, setData, invalidate } = useContext(Context) ?? NO_CONTEXT;
 
     useEffect(() => {
-      if (!ativo || !isExpired(atualizadoEm)) return;
+      if (!active || !isExpired(updatedAt)) return;
 
-      opcoes
-        .buscar()
-        .then((resultado) => {
-          if (resultado) setDados(resultado);
+      options
+        .fetch()
+        .then((result) => {
+          if (result) setData(result);
         })
         .catch(() => {});
       // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [atualizadoEm, ativo]);
+    }, [updatedAt, active]);
 
     return {
-      dados: ativo ? dados : null,
-      atualizadoEm: ativo ? atualizadoEm : null,
-      setDados,
-      invalidar,
+      data: active ? data : null,
+      updatedAt: active ? updatedAt : null,
+      setData,
+      invalidate,
     };
   }
 
-  return { Provider, useContextoComCache };
+  return { Provider, useCachedContext };
 }

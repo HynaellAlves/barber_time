@@ -14,13 +14,13 @@ const VARIANTE_CLASSNAME: Record<ButtonVariant, string> = {
 };
 
 type ButtonProps = {
-  carregando?: boolean;
+  loading?: boolean;
   variant?: ButtonVariant;
   icon?: LucideIcon;
 } & React.ButtonHTMLAttributes<HTMLButtonElement>;
 
 export default function Button({
-  carregando = false,
+  loading = false,
   variant = "primary",
   icon: Icon,
   className = "",
@@ -30,11 +30,11 @@ export default function Button({
 }: ButtonProps) {
   return (
     <button
-      disabled={disabled || carregando}
+      disabled={disabled || loading}
       className={`cursor-pointer whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-70 ${VARIANTE_CLASSNAME[variant]} ${className}`}
       {...props}
     >
-      {carregando ? (
+      {loading ? (
         <Loader2 size={18} className="animate-spin" />
       ) : (
         <>

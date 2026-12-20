@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Barber Time",
-  description: "Sistema de agendamento para barbearias.",
+  description: "Sistema de agendamento para barbershops.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -28,7 +28,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=sessionStorage.getItem("tema");if(!t){t="light";sessionStorage.setItem("tema",t);}if(t==="dark"){document.documentElement.classList.add("dark");}}catch(e){}})();`,
+            __html: `(function(){try{var t=sessionStorage.getItem("theme");if(!t){t="light";sessionStorage.setItem("theme",t);}if(t==="dark"){document.documentElement.classList.add("dark");}}catch(e){}})();`,
           }}
         />
       </head>

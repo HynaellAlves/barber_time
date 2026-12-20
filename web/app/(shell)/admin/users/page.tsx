@@ -10,33 +10,33 @@ import UsersTable from "./UsersTable";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
-type Barbearia = {
+type Barbershop = {
   id: string;
-  nome: string;
+  name: string;
 };
 
 type User = {
   id: string;
-  nome: string;
+  name: string;
   role: string;
   deactivatedAt: string | null;
-  credencial: { email: string };
-  barbeariaVinculos: { barbeariaId: string }[];
+  credential: { email: string };
+  barbershopLinks: { barbershopId: string }[];
 };
 
-type Perfil = {
+type Profile = {
   role: string;
   description: string;
   deactivatedAt: string | null;
 };
 
-async function BotaoNovoUsuario() {
+async function NewUserButton() {
   const token = (await cookies()).get("token")?.value;
   if (!token) {
     redirect("/login");
   }
 
-  const [resBarbearias, resPerfis] = await Promise.all([
+  const [resBarbershops, resProfiles] = await Promise.all([
     fetch(`${API_URL}/barbershops`, {
       headers: { Authorization: `Bearer ${token}` },
       cache: "no-store",
@@ -47,26 +47,26 @@ async function BotaoNovoUsuario() {
     }),
   ]);
 
-  if (resBarbearias.status === 401 || resPerfis.status === 401) {
+  if (resBarbershops.status === 401 || resProfiles.status === 401) {
     redirect("/login");
   }
 
-  const barbearias: Barbearia[] = resBarbearias.ok ? await resBarbearias.json() : [];
-  const dataPerfis: { profiles: Perfil[] } = resPerfis.ok
-    ? await resPerfis.json()
+  const barbershops: Barbershop[] = resBarbershops.ok ? await resBarbershops.json() : [];
+  const profilesData: { profiles: Profile[] } = resProfiles.ok
+    ? await resProfiles.json()
     : { profiles: [] };
-  const profiles = dataPerfis.profiles.filter((p) => !p.deactivatedAt);
+  const profiles = profilesData.profiles.filter((p) => !p.deactivatedAt);
 
-  return <NewUserModal barbearias={barbearias} profiles={profiles} />;
+  return <NewUserModal barbershops={barbershops} profiles={profiles} />;
 }
 
-async function PainelUsuarios() {
+async function UsersPanel() {
   const token = (await cookies()).get("token")?.value;
   if (!token) {
     redirect("/login");
   }
 
-  const [resBarbearias, resUsers, resPerfis] = await Promise.all([
+  const [resBarbershops, resUsers, resProfiles] = await Promise.all([
     fetch(`${API_URL}/barbershops`, {
       headers: { Authorization: `Bearer ${token}` },
       cache: "no-store",
@@ -81,18 +81,18 @@ async function PainelUsuarios() {
     }),
   ]);
 
-  if (resBarbearias.status === 401 || resUsers.status === 401 || resPerfis.status === 401) {
+  if (resBarbershops.status === 401 || resUsers.status === 401 || resProfiles.status === 401) {
     redirect("/login");
   }
 
-  const barbearias: Barbearia[] = resBarbearias.ok ? await resBarbearias.json() : [];
+  const barbershops: Barbershop[] = resBarbershops.ok ? await resBarbershops.json() : [];
   const users: User[] = resUsers.ok ? await resUsers.json() : [];
-  const dataPerfis: { profiles: Perfil[] } = resPerfis.ok
-    ? await resPerfis.json()
+  const profilesData: { profiles: Profile[] } = resProfiles.ok
+    ? await resProfiles.json()
     : { profiles: [] };
-  const profiles = dataPerfis.profiles.filter((p) => !p.deactivatedAt);
+  const profiles = profilesData.profiles.filter((p) => !p.deactivatedAt);
 
-  const totalUsuarios = users.length;
+  const totalUsers = users.length;
   const totalAdmins = users.filter((u) => u.role === "ADMIN").length;
 
   return (
@@ -100,7 +100,7 @@ async function PainelUsuarios() {
       <div className="grid grid-cols-1 gap-4 min-[950px]:grid-cols-3">
         <StatCard
           icon={Users}
-          value={totalUsuarios}
+          value={totalUsers}
           label="TOTAL DE USUÁRIOS"
           description="Com acesso à plataforma."
         />
@@ -112,18 +112,18 @@ async function PainelUsuarios() {
         />
         <StatCard
           icon={Check}
-          value={totalUsuarios}
+          value={totalUsers}
           label="ACESSOS ATIVOS"
           description="Sessões válidas no momento."
         />
       </div>
 
-      <UsersTable users={users} barbearias={barbearias} profiles={profiles} />
+      <UsersTable users={users} barbershops={barbershops} profiles={profiles} />
     </>
   );
 }
 
-export default function UsuariosPage() {
+export default function UsersPage() {
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-8">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
@@ -134,12 +134,12 @@ export default function UsuariosPage() {
         />
 
         <Suspense fallback={null}>
-          <BotaoNovoUsuario />
+          <NewUserButton />
         </Suspense>
       </div>
 
       <Suspense fallback={<LoadingOverlay />}>
-        <PainelUsuarios />
+        <UsersPanel />
       </Suspense>
     </div>
   );

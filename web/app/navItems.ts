@@ -11,7 +11,7 @@ export const NAV_ITEMS = [
   {
     href: "/admin/barbershops",
     label: "Barbearias",
-    description: "Cadastre e gerencie as barbearias do sistema.",
+    description: "Cadastre e gerencie as barbershops do sistema.",
     icon: Store,
     permission: "barbershops.read",
   },

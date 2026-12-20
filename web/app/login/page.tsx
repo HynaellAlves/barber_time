@@ -9,37 +9,37 @@ import Button from "@/app/components/Button";
 export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
-  const [senha, setSenha] = useState("");
-  const [mostrarSenha, setMostrarSenha] = useState(false);
-  const [erro, setErro] = useState("");
-  const [carregando, setCarregando] = useState(false);
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setErro("");
-    setCarregando(true);
+    setError("");
+    setLoading(true);
 
     try {
       const res = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, senha }),
+        body: JSON.stringify({ email, password }),
       });
 
       if (!res.ok) {
         const body = await res.json().catch(() => null);
-        setErro(body?.message ?? "Erro ao fazer login.");
-        setCarregando(false);
+        setError(body?.message ?? "Erro ao fazer login.");
+        setLoading(false);
         return;
       }
 
       setEmail("");
-      setSenha("");
-      setCarregando(false);
+      setPassword("");
+      setLoading(false);
       router.replace("/admin");
     } catch {
-      setErro("Erro ao fazer login.");
-      setCarregando(false);
+      setError("Erro ao fazer login.");
+      setLoading(false);
     }
   }
 
@@ -85,37 +85,37 @@ export default function LoginPage() {
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="senha" className="text-sm font-medium text-white/90">
+            <label htmlFor="password" className="text-sm font-medium text-white/90">
               Senha
             </label>
             <div className="relative">
               <input
-                id="senha"
+                id="password"
                 className="w-full rounded-md border border-white/30 bg-white/10 px-3 py-2 pr-10 text-white placeholder-white/50 outline-none focus:border-brand focus:ring-1 focus:ring-brand"
-                type={mostrarSenha ? "text" : "password"}
+                type={showPassword ? "text" : "password"}
                 placeholder="Sua senha"
-                value={senha}
-                onChange={(e) => setSenha(e.target.value)}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
                 autoComplete="off"
                 required
               />
               <button
                 type="button"
-                onClick={() => setMostrarSenha((v) => !v)}
+                onClick={() => setShowPassword((v) => !v)}
                 className="absolute inset-y-0 right-0 flex items-center px-3 text-white/60 hover:text-white cursor-pointer"
-                aria-label={mostrarSenha ? "Ocultar senha" : "Mostrar senha"}
+                aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
               >
-                {mostrarSenha ? <EyeOff size={18} /> : <Eye size={18} />}
+                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
             </div>
           </div>
 
-          {erro && <p className="text-sm text-red-300">{erro}</p>}
+          {error && <p className="text-sm text-red-300">{error}</p>}
 
           <Button
             type="submit"
             icon={LogIn}
-            carregando={carregando}
+            loading={loading}
             className="mt-2 w-full rounded-md !bg-brand-strong py-2.5 text-sm font-medium !text-white hover:!bg-brand-stronger"
           >
             Entrar

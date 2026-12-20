@@ -9,7 +9,7 @@ function DisparadorDeToast() {
 }
 
 describe("ToastProvider / useToast", () => {
-  it("exibe a mensagem do toast apos chamar toast()", async () => {
+  it("exibe a message do toast apos chamar toast()", async () => {
     render(
       <ToastProvider>
         <DisparadorDeToast />
@@ -34,7 +34,7 @@ describe("ToastProvider / useToast", () => {
     expect(screen.queryByText("Operação concluída.")).not.toBeInTheDocument();
   });
 
-  it("lanca erro quando useToast e usado fora do provider", () => {
+  it("lanca error quando useToast e usado fora do provider", () => {
     function SemProvider() {
       useToast();
       return null;

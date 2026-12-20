@@ -4,38 +4,38 @@ import { useMe } from "@/app/(shell)/contexts/MeContext";
 import { createCachedContext } from "@/app/(shell)/contexts/createCachedContext";
 import { apiFetch } from "@/app/lib/apiFetch";
 
-export type Barbearia = {
+export type Barbershop = {
   id: string;
-  nome: string;
+  name: string;
 };
 
 export type BarbershopsData = {
-  totalBarbearias: number;
-  barbearias: Barbearia[];
+  totalBarbershops: number;
+  barbershops: Barbershop[];
 };
 
 async function fetchBarbershops(): Promise<BarbershopsData | null> {
   const res = await apiFetch("/api/barbershops");
   if (!res.ok) return null;
-  const barbearias = await res.json();
-  return { totalBarbearias: barbearias.length, barbearias };
+  const barbershops = await res.json();
+  return { totalBarbershops: barbershops.length, barbershops };
 }
 
-const { Provider, useContextoComCache } = createCachedContext<BarbershopsData>({
-  buscar: fetchBarbershops,
+const { Provider, useCachedContext } = createCachedContext<BarbershopsData>({
+  fetch: fetchBarbershops,
 });
 
 export function BarbershopsProvider({
-  barbeariasDados,
-  atualizadoEm,
+  barbershopsData,
+  updatedAt,
   children,
 }: {
-  barbeariasDados: BarbershopsData | null;
-  atualizadoEm: string | null;
+  barbershopsData: BarbershopsData | null;
+  updatedAt: string | null;
   children: React.ReactNode;
 }) {
   return (
-    <Provider dados={barbeariasDados} atualizadoEm={atualizadoEm}>
+    <Provider data={barbershopsData} updatedAt={updatedAt}>
       {children}
     </Provider>
   );
@@ -43,13 +43,13 @@ export function BarbershopsProvider({
 
 export function useBarbershops() {
   const me = useMe();
-  const temPermissao = me?.permissions.includes("barbershops.read") ?? false;
-  const { dados, atualizadoEm, setDados, invalidar } = useContextoComCache(temPermissao);
+  const hasPermission = me?.permissions.includes("barbershops.read") ?? false;
+  const { data, updatedAt, setData, invalidate } = useCachedContext(hasPermission);
 
   return {
-    barbeariasDados: dados,
-    atualizadoEm,
-    setBarbershopsData: setDados,
-    invalidar,
+    barbershopsData: data,
+    updatedAt,
+    setBarbershopsData: setData,
+    invalidate,
   };
 }
