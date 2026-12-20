@@ -13,7 +13,7 @@ datasource db {
 }
 
 model User {
-  id            String    @id @default(cuid())
+  id            String    @id @default(uuid(7))
   name          String
   role          String
   createdAt     DateTime  @default(now())
@@ -27,7 +27,7 @@ model User {
 }
 
 model Credential {
-  id        String   @id @default(cuid())
+  id        String   @id @default(uuid(7))
   email     String   @unique
   password  String
   userId    String   @unique
@@ -38,7 +38,7 @@ model Credential {
 }
 
 model Barbershop {
-  id        String   @id @default(cuid())
+  id        String   @id @default(uuid(7))
   name      String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -48,7 +48,7 @@ model Barbershop {
 }
 
 model BarbershopUser {
-  id           String   @id @default(cuid())
+  id           String   @id @default(uuid(7))
   barbershopId String
   userId       String
   createdAt    DateTime @default(now())
@@ -61,7 +61,7 @@ model BarbershopUser {
 }
 
 model Permission {
-  id          String   @id @default(cuid())
+  id          String   @id @default(uuid(7))
   key         String   @unique
   description String
   createdAt   DateTime @default(now())
@@ -70,7 +70,7 @@ model Permission {
 }
 
 model Profile {
-  id            String    @id @default(cuid())
+  id            String    @id @default(uuid(7))
   role          String    @unique
   description   String
   createdAt     DateTime  @default(now())
@@ -80,7 +80,7 @@ model Profile {
 }
 
 model ProfilePermission {
-  id           String    @id @default(cuid())
+  id           String    @id @default(uuid(7))
   profileId    String
   permissionId String
   createdAt    DateTime  @default(now())
@@ -93,7 +93,7 @@ model ProfilePermission {
 }
 
 model Session {
-  id        String    @id @default(cuid())
+  id        String    @id @default(uuid(7))
   userId    String
   token     String    @unique
   expiresAt DateTime
@@ -104,7 +104,7 @@ model Session {
 }
 
 model AuditLog {
-  id        String   @id @default(cuid())
+  id        String   @id @default(uuid(7))
   entity    String
   entityId  String
   action    String
@@ -118,7 +118,7 @@ model AuditLog {
 }
 
 model Appointment {
-  id           String   @id @default(cuid())
+  id           String   @id @default(uuid(7))
   barbershopId String
   barberId     String
   startAt      DateTime
