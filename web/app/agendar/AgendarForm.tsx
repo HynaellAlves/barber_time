@@ -48,14 +48,14 @@ export default function AgendarForm() {
   const durationMinutes = selectedServices.reduce((soma, s) => soma + s.durationMinutes, 0);
   const total = selectedServices.reduce((soma, s) => soma + Number(s.price), 0);
 
-  async function escolherBarbershop(id: string) {
-    setBarbershopId(id);
+  async function confirmarBarbershop() {
+    if (!barbershopId) return;
     setErro("");
     setLoading(true);
     try {
       const [resBarbers, resServices] = await Promise.all([
-        fetch(`/api/public-booking/barbershops/${id}/barbers`),
-        fetch(`/api/public-booking/barbershops/${id}/services`),
+        fetch(`/api/public-booking/barbershops/${barbershopId}/barbers`),
+        fetch(`/api/public-booking/barbershops/${barbershopId}/services`),
       ]);
       setBarbers((await resBarbers.json()) ?? []);
       setServices((await resServices.json()) ?? []);
@@ -67,8 +67,8 @@ export default function AgendarForm() {
     }
   }
 
-  function escolherBarber(id: string) {
-    setBarberId(id);
+  function confirmarBarber() {
+    if (!barberId) return;
     setEtapa(3);
   }
 
@@ -180,15 +180,33 @@ export default function AgendarForm() {
           <span className="text-xs font-medium text-muted-foreground">
             Escolha a barbearia
           </span>
+
+          {loading && barbershops.length === 0 && (
+            <p className="text-sm text-muted-foreground">Carregando barbearias…</p>
+          )}
+
           {barbershops.map((b) => (
             <button
               key={b.id}
-              onClick={() => escolherBarbershop(b.id)}
-              className="rounded-md border border-border-subtle px-3 py-2 text-left text-sm text-foreground hover:border-brand"
+              onClick={() => setBarbershopId(b.id)}
+              className={`rounded-md border px-3 py-2 text-left text-sm ${
+                barbershopId === b.id
+                  ? "border-brand-strong bg-brand-strong/10 text-brand-strong"
+                  : "border-border-subtle text-foreground hover:border-brand"
+              }`}
             >
               {b.name}
             </button>
           ))}
+
+          <Button
+            disabled={!barbershopId}
+            loading={loading && barbershops.length > 0}
+            onClick={confirmarBarbershop}
+            className="mt-2 w-full rounded-md !bg-brand-strong py-2.5 text-sm font-medium !text-white hover:!bg-brand-stronger"
+          >
+            Continuar <ArrowRight size={14} />
+          </Button>
         </div>
       )}
 
@@ -198,13 +216,25 @@ export default function AgendarForm() {
           {barbers.map((b) => (
             <button
               key={b.id}
-              onClick={() => escolherBarber(b.id)}
-              className="rounded-md border border-border-subtle px-3 py-2 text-left text-sm text-foreground hover:border-brand"
+              onClick={() => setBarberId(b.id)}
+              className={`rounded-md border px-3 py-2 text-left text-sm ${
+                barberId === b.id
+                  ? "border-brand-strong bg-brand-strong/10 text-brand-strong"
+                  : "border-border-subtle text-foreground hover:border-brand"
+              }`}
             >
               {b.name}
             </button>
           ))}
-          <Button variant="ghost" onClick={() => setEtapa(1)} className="mt-2">
+
+          <Button
+            disabled={!barberId}
+            onClick={confirmarBarber}
+            className="mt-2 w-full rounded-md !bg-brand-strong py-2.5 text-sm font-medium !text-white hover:!bg-brand-stronger"
+          >
+            Continuar <ArrowRight size={14} />
+          </Button>
+          <Button variant="ghost" onClick={() => setEtapa(1)}>
             <ArrowLeft size={14} /> Voltar
           </Button>
         </div>

@@ -51,7 +51,10 @@ async function fluxoCompletoAteConfirmacao() {
   render(<AgendarForm />);
 
   await userEvent.click(await screen.findByRole("button", { name: "Barbearia Teste" }));
+  await userEvent.click(screen.getByRole("button", { name: /Continuar/ }));
+
   await userEvent.click(await screen.findByRole("button", { name: "João" }));
+  await userEvent.click(screen.getByRole("button", { name: /Continuar/ }));
 
   await screen.findByText("Corte (30min)");
   await userEvent.click(screen.getByRole("checkbox"));
@@ -74,6 +77,34 @@ describe("AgendarForm", () => {
   it("carrega barbearias ao montar", async () => {
     render(<AgendarForm />);
     expect(await screen.findByRole("button", { name: "Barbearia Teste" })).toBeInTheDocument();
+  });
+
+  it("mostra estado de carregamento enquanto busca as barbearias", async () => {
+    let resolver: (value: Response) => void = () => {};
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        () =>
+          new Promise<Response>((resolve) => {
+            resolver = resolve;
+          }),
+      ),
+    );
+
+    render(<AgendarForm />);
+    expect(screen.getByText("Carregando barbearias…")).toBeInTheDocument();
+
+    resolver({ ok: true, json: async () => BARBERSHOPS } as Response);
+    expect(await screen.findByRole("button", { name: "Barbearia Teste" })).toBeInTheDocument();
+  });
+
+  it("botao Continuar fica desabilitado ate escolher uma barbearia", async () => {
+    render(<AgendarForm />);
+    await screen.findByRole("button", { name: "Barbearia Teste" });
+
+    expect(screen.getByRole("button", { name: /Continuar/ })).toBeDisabled();
+    await userEvent.click(screen.getByRole("button", { name: "Barbearia Teste" }));
+    expect(screen.getByRole("button", { name: /Continuar/ })).toBeEnabled();
   });
 
   it("percorre o fluxo completo e confirma o agendamento", async () => {
