@@ -3,6 +3,10 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import ConsultaForm from "./ConsultaForm";
 
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ bfcacheId: "teste" }),
+}));
+
 beforeEach(() => {
   vi.stubGlobal("fetch", vi.fn());
 });

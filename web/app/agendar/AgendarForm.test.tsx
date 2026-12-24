@@ -3,6 +3,10 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import AgendarForm from "./AgendarForm";
 
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ bfcacheId: "teste" }),
+}));
+
 const BARBERSHOPS = [{ id: "barb-1", name: "Barbearia Teste" }];
 const BARBERS = [{ id: "barber-1", name: "João" }];
 const SERVICES = [

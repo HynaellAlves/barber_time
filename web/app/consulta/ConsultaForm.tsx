@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Scissors, Search, ArrowLeft, Clock } from "lucide-react";
 import Button from "@/app/components/Button";
 import { InputTexto } from "@/app/components/Input";
@@ -37,6 +38,22 @@ function formatarIntervalo(startAt: string, endAt: string): string {
 }
 
 export default function ConsultaForm() {
+  // O Next.js (cacheComponents) mantém o componente vivo ao navegar pra
+  // outra rota e voltar (React Activity), em vez de desmontar. O
+  // bfcacheId muda a cada navegação por push/replace (ex.: clique num
+  // <Link>), mas se mantém em voltar/avançar do navegador — usá-lo como
+  // key remonta o formulário do zero só no primeiro caso, sem perder o
+  // "voltar" do navegador.
+  const { bfcacheId } = useRouter();
+
+  return (
+    <Fragment key={bfcacheId}>
+      <ConsultaFormInner />
+    </Fragment>
+  );
+}
+
+function ConsultaFormInner() {
   const [codigo, setCodigo] = useState("");
   const [resultado, setResultado] = useState<Resultado | null>(null);
   const [erro, setErro] = useState("");

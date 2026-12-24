@@ -1,16 +1,18 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Scissors, ArrowLeft, ArrowRight, Check, Clock } from "lucide-react";
 import Button from "@/app/components/Button";
 import { InputTexto } from "@/app/components/Input";
+import TimeSlotGrid, { type TimeSlot } from "@/app/components/TimeSlotGrid";
 import { formatCurrency } from "@/app/lib/formatters/number";
 
 type Barbershop = { id: string; name: string };
 type Barber = { id: string; name: string };
 type Service = { id: string; name: string; durationMinutes: number; price: string };
-type Slot = { startAt: string; endAt: string };
+type Slot = TimeSlot;
 
 const WEEKDAYS = ["DOM", "SEG", "TER", "QUA", "QUI", "SEX", "SAB"] as const;
 
@@ -32,6 +34,22 @@ function formatarData(data: string): string {
 }
 
 export default function AgendarForm() {
+  // O Next.js (cacheComponents) mantém o componente vivo ao navegar pra
+  // outra rota e voltar (React Activity), em vez de desmontar. O
+  // bfcacheId muda a cada navegação por push/replace (ex.: clique num
+  // <Link>), mas se mantém em voltar/avançar do navegador — usá-lo como
+  // key remonta o formulário do zero só no primeiro caso, sem perder o
+  // "voltar" do navegador.
+  const { bfcacheId } = useRouter();
+
+  return (
+    <Fragment key={bfcacheId}>
+      <AgendarFormInner />
+    </Fragment>
+  );
+}
+
+function AgendarFormInner() {
   const [etapa, setEtapa] = useState(1);
   const [erro, setErro] = useState("");
   const [loading, setLoading] = useState(false);
@@ -204,19 +222,21 @@ export default function AgendarForm() {
             Escolha a barbearia
           </span>
 
-          {barbershops.map((b) => (
-            <button
-              key={b.id}
-              onClick={() => setBarbershopId(b.id)}
-              className={`rounded-md border px-3 py-2 text-left text-sm ${
-                barbershopId === b.id
-                  ? "border-brand-strong bg-brand-strong/10 text-brand-strong"
-                  : "border-border-subtle text-foreground hover:border-brand"
-              }`}
-            >
-              {b.name}
-            </button>
-          ))}
+          <div className="flex max-h-64 flex-col gap-2 overflow-y-auto pr-1">
+            {barbershops.map((b) => (
+              <button
+                key={b.id}
+                onClick={() => setBarbershopId(b.id)}
+                className={`rounded-md border bg-muted-bg px-3 py-2 text-left text-sm ${
+                  barbershopId === b.id
+                    ? "border-brand-strong bg-brand-strong/10 text-brand-strong"
+                    : "border-border-subtle text-foreground hover:border-brand"
+                }`}
+              >
+                {b.name}
+              </button>
+            ))}
+          </div>
 
           <Button
             disabled={!barbershopId || loading}
@@ -232,19 +252,21 @@ export default function AgendarForm() {
         <div className="mt-8 flex flex-col gap-2">
           <span className="text-xs font-medium text-muted-foreground">Escolha o barbeiro</span>
 
-          {barbers.map((b) => (
-            <button
-              key={b.id}
-              onClick={() => setBarberId(b.id)}
-              className={`rounded-md border px-3 py-2 text-left text-sm ${
-                barberId === b.id
-                  ? "border-brand-strong bg-brand-strong/10 text-brand-strong"
-                  : "border-border-subtle text-foreground hover:border-brand"
-              }`}
-            >
-              {b.name}
-            </button>
-          ))}
+          <div className="flex max-h-64 flex-col gap-2 overflow-y-auto pr-1">
+            {barbers.map((b) => (
+              <button
+                key={b.id}
+                onClick={() => setBarberId(b.id)}
+                className={`rounded-md border bg-muted-bg px-3 py-2 text-left text-sm ${
+                  barberId === b.id
+                    ? "border-brand-strong bg-brand-strong/10 text-brand-strong"
+                    : "border-border-subtle text-foreground hover:border-brand"
+                }`}
+              >
+                {b.name}
+              </button>
+            ))}
+          </div>
 
           <Button
             disabled={!barberId || loading}
@@ -263,22 +285,24 @@ export default function AgendarForm() {
         <div className="mt-8 flex flex-col gap-3">
           <span className="text-xs font-medium text-muted-foreground">Escolha os serviços</span>
 
-          {services.map((s) => (
-            <label
-              key={s.id}
-              className="flex items-center justify-between gap-2 rounded-md border border-border-subtle px-3 py-2 text-sm text-foreground"
-            >
-              <span className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  checked={serviceIds.includes(s.id)}
-                  onChange={() => alternarService(s.id)}
-                />
-                {s.name} ({s.durationMinutes}min)
-              </span>
-              <span>{formatCurrency(Number(s.price))}</span>
-            </label>
-          ))}
+          <div className="flex max-h-64 flex-col gap-2 overflow-y-auto pr-1">
+            {services.map((s) => (
+              <label
+                key={s.id}
+                className="flex items-center justify-between gap-2 rounded-md border border-border-subtle bg-muted-bg px-3 py-2 text-sm text-foreground"
+              >
+                <span className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={serviceIds.includes(s.id)}
+                    onChange={() => alternarService(s.id)}
+                  />
+                  {s.name} ({s.durationMinutes}min)
+                </span>
+                <span>{formatCurrency(Number(s.price))}</span>
+              </label>
+            ))}
+          </div>
 
           {serviceIds.length > 0 && (
             <p className="flex justify-between border-t border-border-subtle pt-2 text-sm font-semibold text-foreground">
@@ -324,21 +348,7 @@ export default function AgendarForm() {
           </Button>
 
           {slots.length > 0 && (
-            <div className="grid grid-cols-3 gap-2">
-              {slots.map((s) => (
-                <button
-                  key={s.startAt}
-                  onClick={() => setSlot(s)}
-                  className={`rounded-md border px-2 py-2 text-sm ${
-                    slot?.startAt === s.startAt
-                      ? "border-brand-strong bg-brand-strong/10 text-brand-strong"
-                      : "border-border-subtle text-foreground hover:border-brand"
-                  }`}
-                >
-                  {formatarHora(s.startAt)}
-                </button>
-              ))}
-            </div>
+            <TimeSlotGrid slots={slots} selected={slot} onSelect={setSlot} />
           )}
 
           {date && !loading && slots.length === 0 && (
@@ -441,12 +451,14 @@ export default function AgendarForm() {
         </div>
       )}
 
-      <Link
-        href="/"
-        className="mt-6 flex items-center justify-center gap-1 text-xs text-muted-foreground hover:text-foreground"
-      >
-        <ArrowLeft size={14} /> Voltar ao início
-      </Link>
+      {(etapa === 1 || etapa === 6) && (
+        <Link
+          href="/"
+          className="mt-6 flex items-center justify-center gap-1 text-xs text-muted-foreground hover:text-foreground"
+        >
+          <ArrowLeft size={14} /> Voltar ao início
+        </Link>
+      )}
     </div>
   );
 }
