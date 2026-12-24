@@ -33,8 +33,8 @@ const WEEKDAY_LABELS: Record<string, string> = {
   SAB: "Sábado",
 };
 
-function toHHMM(iso: string): string {
-  return new Date(iso).toISOString().slice(11, 16);
+function toHHMM(time: string): string {
+  return time.slice(0, 5);
 }
 
 export default function WorkScheduleView({ barbers }: { barbers: Barber[] }) {

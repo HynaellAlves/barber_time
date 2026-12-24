@@ -20,8 +20,8 @@ vi.mock("@/app/lib/apiFetch", () => ({
 const SCHEDULE = {
   userId: "barbeiro-1",
   weekday: "SEG",
-  startTime: "1970-01-01T09:00:00.000Z",
-  endTime: "1970-01-01T18:00:00.000Z",
+  startTime: "09:00:00",
+  endTime: "18:00:00",
   closed: false,
   slotIntervalMinutes: 30,
 };
