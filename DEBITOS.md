@@ -51,3 +51,29 @@ componente compartilhado. Com três páginas repetindo a mesma estrutura, já
 vale a pena extrair um `PublicPageBackground` reutilizável (fonte, array de
 ícones e wrapper) em spec própria, para que a quarta página pública não
 repita o mesmo padrão de novo.
+
+## Criação de agendamento (`POST /appointments`) não é auditada — nem autenticada, nem pública
+
+`AppointmentController`/`AppointmentService` nunca chamam `AuditService`, em
+nenhum fluxo (nem pelo admin/staff autenticado, nem pela rota pública usada
+por `/agendar`). É uma lacuna preexistente, não específica da spec da tela
+pública de agendamento.
+
+Dar cobertura ao caso público (cliente anônimo, sem login) não dá pra fazer
+reaproveitando `AuditService.save` como está, porque ele foi desenhado em
+cima de um usuário autenticado:
+- Busca `Credential.findUnique({ userId })` pra achar o e-mail a gravar em
+  `userEmail` — não existe `userId`/credencial pra um cliente anônimo.
+- A policy de RLS de `INSERT` em `AuditLog` (`audit_log_insert`) exige
+  `app_has_permission(perm)` verdadeiro pra alguma permissão mapeada em
+  `app_permissions_for_audit(entity, action)` — um cliente anônimo não tem
+  nenhuma permissão, então o insert seria sempre bloqueado pela RLS.
+
+Pra viabilizar, precisaria de: uma migration adicionando um branch na
+policy de `INSERT` que libere quando
+`current_setting('app.public_booking', true) = 'true'` (mesmo padrão já
+usado pra leitura pública de `Appointment`); decidir o que gravar em
+`userEmail` no lugar do e-mail de credencial (ex.: o `clientEmail` do
+próprio agendamento); e mapear `Appointment:CREATE` em
+`app_permissions_for_audit` pra essa nova regra. Fica para spec própria,
+cobrindo os dois fluxos (autenticado e público) de uma vez.
