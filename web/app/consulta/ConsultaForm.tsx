@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Scissors, Search, ArrowLeft } from "lucide-react";
+import { Scissors, Search, ArrowLeft, Clock } from "lucide-react";
 import Button from "@/app/components/Button";
 import { InputTexto } from "@/app/components/Input";
 import { formatCurrency } from "@/app/lib/formatters/number";
@@ -107,34 +107,47 @@ export default function ConsultaForm() {
       )}
 
       {resultado && (
-        <div className="mt-8 flex flex-col gap-3 text-sm text-foreground">
-          <p>
-            <span className="text-muted-foreground">Barbearia:</span>{" "}
-            {resultado.barbershop.name}
-          </p>
-          <p>
-            <span className="text-muted-foreground">Barbeiro:</span> {resultado.barber.name}
-          </p>
-          <p>
-            <span className="text-muted-foreground">Horário:</span>{" "}
-            {formatarIntervalo(resultado.startAt, resultado.endAt)}
-          </p>
+        <div className="mt-8 flex flex-col gap-5">
+          <div className="overflow-hidden rounded-2xl border border-border-subtle bg-muted-bg shadow-sm">
+            <div className="flex items-center gap-3 bg-brand-light/30 px-5 py-4 dark:bg-brand-stronger/20">
+              <span className="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-foreground text-brand">
+                <Clock size={20} />
+              </span>
+              <p className="text-base font-semibold text-foreground">
+                {formatarIntervalo(resultado.startAt, resultado.endAt)}
+              </p>
+            </div>
 
-          <ul className="flex flex-col gap-1 border-t border-border-subtle pt-3">
-            {resultado.services.map((s, i) => (
-              <li key={i} className="flex justify-between">
-                <span>{s.service.name}</span>
-                <span>{formatCurrency(Number(s.price))}</span>
-              </li>
-            ))}
-          </ul>
+            <div className="flex flex-col gap-3 p-5 text-sm text-foreground">
+              <div className="flex justify-between gap-4">
+                <span className="text-muted-foreground">Barbearia</span>
+                <strong>{resultado.barbershop.name}</strong>
+              </div>
+              <div className="flex justify-between gap-4">
+                <span className="text-muted-foreground">Barbeiro</span>
+                <strong>{resultado.barber.name}</strong>
+              </div>
 
-          <p className="flex justify-between border-t border-border-subtle pt-2 font-semibold">
-            <span>Total</span>
-            <span>{formatCurrency(total)}</span>
-          </p>
+              <ul className="flex flex-col gap-1 border-t border-border-subtle pt-3">
+                {resultado.services.map((s, i) => (
+                  <li key={i} className="flex justify-between">
+                    <span>{s.service.name}</span>
+                    <span>{formatCurrency(Number(s.price))}</span>
+                  </li>
+                ))}
+              </ul>
 
-          <Button variant="ghost" onClick={() => setResultado(null)} className="mt-2">
+              <div className="flex items-baseline justify-between border-t border-border-subtle pt-3">
+                <strong>Total</strong>
+                <strong className="text-lg">{formatCurrency(total)}</strong>
+              </div>
+            </div>
+          </div>
+
+          <Button
+            onClick={() => setResultado(null)}
+            className="w-full rounded-full py-3 text-sm font-semibold shadow-md"
+          >
             Nova consulta
           </Button>
         </div>
