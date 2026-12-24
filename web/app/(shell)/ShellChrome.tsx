@@ -3,11 +3,39 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Scissors, User, LogOut, Sun, Moon } from "lucide-react";
+import { Scissors, User, LogOut, Sun, Moon, MoreHorizontal } from "lucide-react";
 import { useMe } from "@/app/(shell)/contexts/MeContext";
 import Button from "@/app/components/Button";
-import { NAV_ITEMS as TABS } from "@/app/navItems";
+import { NAV_ITEMS as TABS, type NavItem } from "@/app/navItems";
 import { apiFetch } from "@/app/lib/apiFetch";
+
+const ITENS_VISIVEIS_MOBILE = 4;
+
+function NavButton({
+  tab,
+  active,
+  className = "",
+}: {
+  tab: NavItem;
+  active: boolean;
+  className?: string;
+}) {
+  const Icon = tab.icon;
+  return (
+    <Link
+      href={tab.href}
+      title={tab.label}
+      aria-label={tab.label}
+      className={`flex h-12 w-12 cursor-pointer items-center justify-center rounded-full shadow-xl ring-1 transition-colors ${
+        active
+          ? "bg-brand text-surface ring-brand"
+          : "bg-background text-muted-foreground ring-border-subtle hover:bg-brand hover:text-surface hover:ring-brand"
+      } ${className}`}
+    >
+      <Icon size={20} />
+    </Link>
+  );
+}
 
 export default function ShellChrome({
   children,
@@ -18,9 +46,11 @@ export default function ShellChrome({
   const pathname = usePathname();
   const router = useRouter();
   const [menuAberto, setMenuAberto] = useState(false);
+  const [maisAberto, setMaisAberto] = useState(false);
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const [saindo, setSaindo] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const maisRef = useRef<HTMLDivElement>(null);
 
   async function handleLogout() {
     setSaindo(true);
@@ -49,6 +79,9 @@ export default function ShellChrome({
     function handleClickFora(e: MouseEvent) {
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
         setMenuAberto(false);
+      }
+      if (maisRef.current && !maisRef.current.contains(e.target as Node)) {
+        setMaisAberto(false);
       }
     }
     document.addEventListener("mousedown", handleClickFora);
@@ -113,31 +146,68 @@ export default function ShellChrome({
         <div key={me?.email ?? "anon"}>{children}</div>
       </main>
 
-      <div className="fixed inset-x-0 bottom-6 z-50 flex justify-center gap-3 sm:left-6 sm:top-24 sm:inset-x-auto sm:bottom-auto sm:flex-col">
-        {TABS.filter((tab) => {
+      {(() => {
+        const tabsPermitidos = TABS.filter((tab) => {
           if (!tab.permission) return true;
           const required = Array.isArray(tab.permission) ? tab.permission : [tab.permission];
           return required.some((permission) => me?.permissions.includes(permission));
-        }).map((tab) => {
-          const active = pathname === tab.href;
-          const Icon = tab.icon;
-          return (
-            <Link
-              key={tab.href}
-              href={tab.href}
-              title={tab.label}
-              aria-label={tab.label}
-              className={`flex h-12 w-12 cursor-pointer items-center justify-center rounded-full shadow-xl ring-1 transition-colors ${
-                active
-                  ? "bg-brand text-surface ring-brand"
-                  : "bg-background text-muted-foreground ring-border-subtle hover:bg-brand hover:text-surface hover:ring-brand"
-              }`}
-            >
-              <Icon size={20} />
-            </Link>
-          );
-        })}
-      </div>
+        });
+        const tabsVisiveis = tabsPermitidos.slice(0, ITENS_VISIVEIS_MOBILE);
+        const tabsOverflow = tabsPermitidos.slice(ITENS_VISIVEIS_MOBILE);
+
+        return (
+          <div className="fixed inset-x-0 bottom-6 z-50 flex justify-center gap-3 sm:left-6 sm:top-24 sm:inset-x-auto sm:bottom-auto sm:flex-col">
+            {tabsVisiveis.map((tab) => (
+              <NavButton key={tab.href} tab={tab} active={pathname === tab.href} />
+            ))}
+
+            {tabsOverflow.length > 0 && (
+              <div ref={maisRef} className="relative sm:hidden">
+                <button
+                  onClick={() => setMaisAberto((v) => !v)}
+                  aria-label="Mais opções"
+                  className="flex h-12 w-12 cursor-pointer items-center justify-center rounded-full bg-background text-muted-foreground shadow-xl ring-1 ring-border-subtle hover:bg-brand hover:text-surface hover:ring-brand"
+                >
+                  <MoreHorizontal size={20} />
+                </button>
+
+                {maisAberto && (
+                  <div className="absolute bottom-14 left-1/2 w-56 -translate-x-1/2 rounded-md border border-border-subtle bg-background p-1 shadow-xl">
+                    {tabsOverflow.map((tab) => {
+                      const Icon = tab.icon;
+                      const active = pathname === tab.href;
+                      return (
+                        <Link
+                          key={tab.href}
+                          href={tab.href}
+                          onClick={() => setMaisAberto(false)}
+                          className={`flex items-center gap-2 rounded-md px-3 py-2 text-sm ${
+                            active
+                              ? "bg-brand text-surface"
+                              : "text-muted-foreground hover:bg-muted-bg hover:text-foreground"
+                          }`}
+                        >
+                          <Icon size={16} />
+                          {tab.label}
+                        </Link>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {tabsOverflow.map((tab) => (
+              <NavButton
+                key={tab.href}
+                tab={tab}
+                active={pathname === tab.href}
+                className="hidden sm:flex"
+              />
+            ))}
+          </div>
+        );
+      })()}
     </div>
   );
 }

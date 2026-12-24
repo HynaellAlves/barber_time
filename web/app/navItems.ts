@@ -1,12 +1,14 @@
 import { LayoutDashboard, Store, Users, ShieldCheck, KeyRound, ScrollText, Calendar, Scissors, Clock } from "lucide-react";
 
-export const NAV_ITEMS: {
+export type NavItem = {
   href: string;
   label: string;
   description: string;
   icon: typeof LayoutDashboard;
   permission: string | string[] | null;
-}[] = [
+};
+
+export const NAV_ITEMS: NavItem[] = [
   {
     href: "/admin",
     label: "Visão geral",
