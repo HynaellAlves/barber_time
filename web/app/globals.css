@@ -61,6 +61,11 @@ body {
 .schedule-calendar .rbc-event {
   background-color: var(--color-brand-strong);
   border-color: var(--color-brand-stronger);
+  cursor: pointer;
+}
+
+.schedule-calendar .rbc-day-bg {
+  cursor: pointer;
 }
 
 .schedule-calendar .rbc-month-view,

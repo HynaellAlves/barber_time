@@ -68,4 +68,55 @@ describe("ScheduleView", () => {
 
     expect(await screen.findByText("00:30 – 01:00")).toBeInTheDocument();
   }, 10000);
+
+  it("alterna para a view de tabela e mostra a lista cronologica", async () => {
+    apiFetchMock.mockResolvedValue({
+      ok: true,
+      json: async () => [
+        {
+          id: "a1",
+          startAt: hojeISO("07:00"),
+          endAt: hojeISO("07:30"),
+          clientName: "Hynaell Alves",
+          clientPhone: "11999999999",
+        },
+      ],
+    });
+
+    const { default: ScheduleView } = await import("./ScheduleView");
+    render(<ScheduleView />);
+
+    await screen.findByText("Hynaell Alves");
+
+    fireEvent.click(screen.getByText("Tabela"));
+
+    expect(await screen.findByText("11999999999")).toBeInTheDocument();
+    expect(screen.getByText("07:00 – 07:30")).toBeInTheDocument();
+  }, 10000);
+
+  it("volta para o calendario ao clicar em Calendario depois de Tabela", async () => {
+    apiFetchMock.mockResolvedValue({
+      ok: true,
+      json: async () => [
+        {
+          id: "a1",
+          startAt: hojeISO("07:00"),
+          endAt: hojeISO("07:30"),
+          clientName: "Hynaell Alves",
+          clientPhone: "11999999999",
+        },
+      ],
+    });
+
+    const { default: ScheduleView } = await import("./ScheduleView");
+    const { container } = render(<ScheduleView />);
+
+    await screen.findByText("Hynaell Alves");
+
+    fireEvent.click(screen.getByText("Tabela"));
+    expect(container.querySelector(".schedule-calendar")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByText("Calendário"));
+    expect(container.querySelector(".schedule-calendar")).toBeInTheDocument();
+  }, 10000);
 });
