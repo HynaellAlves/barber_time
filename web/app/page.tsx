@@ -26,13 +26,13 @@ export default function Home() {
             <div className="flex items-center gap-5">
               <Link
                 href="/agendar"
-                className="border-b-2 border-transparent font-semibold hover:border-zinc-900"
+                className="hidden border-b-2 border-transparent font-semibold hover:border-zinc-900 sm:inline-block"
               >
                 Agendar
               </Link>
               <Link
                 href="/consulta"
-                className="border-b-2 border-transparent font-semibold hover:border-zinc-900"
+                className="hidden border-b-2 border-transparent font-semibold hover:border-zinc-900 sm:inline-block"
               >
                 Consultar agendamento
               </Link>
