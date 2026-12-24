@@ -38,3 +38,14 @@ mesmo padrão do banco se omitido). A decisão foi aceitar o campo de forma
 simples agora, sem revisar se merece validação ou tratamento adicional
 (ex.: faixa mínima/máxima de minutos, UX de criação) — a pedido explícito
 do responsável pelo produto, fica registrado aqui para revisão futura.
+
+## Web — fundo decorativo (`BACKGROUND_ICONS`) duplicado em três páginas públicas
+
+`/login`, `/consulta` e, agora, `/agendar` repetem o mesmo array de 35+ ícones
+posicionados e a mesma estrutura de fundo com gradiente diagonal
+(`[background:linear-gradient(135deg,var(--background)_50%,var(--color-surface)_50%)]`),
+copiados e colados a cada nova página pública em vez de extraídos para um
+componente compartilhado. Com três páginas repetindo a mesma estrutura, já
+vale a pena extrair um `PublicPageBackground` reutilizável (fonte, array de
+ícones e wrapper) em spec própria, para que a quarta página pública não
+repita o mesmo padrão de novo.

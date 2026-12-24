@@ -1,0 +1,121 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import AgendarForm from "./AgendarForm";
+
+const BARBERSHOPS = [{ id: "barb-1", name: "Barbearia Teste" }];
+const BARBERS = [{ id: "barber-1", name: "João" }];
+const SERVICES = [
+  { id: "servico-1", name: "Corte", durationMinutes: 30, price: "30.00" },
+];
+const SLOTS = [
+  { startAt: "2099-06-15T10:00:00.000Z", endAt: "2099-06-15T10:30:00.000Z" },
+];
+
+function mockFetchPadrao() {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+
+      if (init?.method === "POST") {
+        return Promise.resolve({
+          ok: true,
+          json: async () => ({ lookupCode: "AB12CD" }),
+        } as Response);
+      }
+      if (url.includes("/availability")) {
+        return Promise.resolve({ ok: true, json: async () => SLOTS } as Response);
+      }
+      if (url.endsWith("/services")) {
+        return Promise.resolve({ ok: true, json: async () => SERVICES } as Response);
+      }
+      if (url.endsWith("/barbers")) {
+        return Promise.resolve({ ok: true, json: async () => BARBERS } as Response);
+      }
+      return Promise.resolve({ ok: true, json: async () => BARBERSHOPS } as Response);
+    }),
+  );
+}
+
+beforeEach(() => {
+  mockFetchPadrao();
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+async function fluxoCompletoAteConfirmacao() {
+  render(<AgendarForm />);
+
+  await userEvent.click(await screen.findByRole("button", { name: "Barbearia Teste" }));
+  await userEvent.click(await screen.findByRole("button", { name: "João" }));
+
+  await screen.findByText("Corte (30min)");
+  await userEvent.click(screen.getByRole("checkbox"));
+  await userEvent.click(screen.getByRole("button", { name: /Continuar/ }));
+
+  const inputData = screen.getByDisplayValue("");
+  await userEvent.type(inputData, "2099-06-15");
+  await userEvent.click(screen.getByRole("button", { name: "Ver horários disponíveis" }));
+
+  const botaoHorario = await screen.findByRole("button", { name: /^\d{2}:\d{2}$/ });
+  await userEvent.click(botaoHorario);
+  await userEvent.click(screen.getByRole("button", { name: /Continuar/ }));
+
+  await userEvent.type(screen.getByLabelText("Nome"), "Cliente Teste");
+  await userEvent.type(screen.getByLabelText("Telefone"), "11999999999");
+  await userEvent.type(screen.getByLabelText("E-mail"), "cliente@teste.com");
+}
+
+describe("AgendarForm", () => {
+  it("carrega barbearias ao montar", async () => {
+    render(<AgendarForm />);
+    expect(await screen.findByRole("button", { name: "Barbearia Teste" })).toBeInTheDocument();
+  });
+
+  it("percorre o fluxo completo e confirma o agendamento", async () => {
+    await fluxoCompletoAteConfirmacao();
+    await userEvent.click(screen.getByRole("button", { name: /Confirmar agendamento/ }));
+
+    expect(await screen.findByText("Agendamento confirmado!")).toBeInTheDocument();
+    expect(screen.getByText("AB12CD")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Ir para consulta de agendamento/ })).toHaveAttribute(
+      "href",
+      "/consulta",
+    );
+  });
+
+  it("mostra mensagem de erro do backend quando a confirmacao falha", async () => {
+    await fluxoCompletoAteConfirmacao();
+
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+        if (init?.method === "POST") {
+          return Promise.resolve({
+            ok: false,
+            json: async () => ({ message: "Horário indisponível." }),
+          } as Response);
+        }
+        return Promise.resolve({ ok: true, json: async () => SLOTS } as Response);
+      }),
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: /Confirmar agendamento/ }));
+
+    expect(await screen.findByText("Horário indisponível.")).toBeInTheDocument();
+  });
+
+  it("tem link para voltar para a pagina inicial", async () => {
+    render(<AgendarForm />);
+    await screen.findByRole("button", { name: "Barbearia Teste" });
+
+    expect(screen.getByRole("link", { name: /Voltar para a página inicial/ })).toHaveAttribute(
+      "href",
+      "/",
+    );
+  });
+});

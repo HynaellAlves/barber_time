@@ -10,6 +10,7 @@ import { AuditModule } from './audit/audit.module.js';
 import { AppointmentModule } from './appointment/appointment.module.js';
 import { ServiceModule } from './service/service.module.js';
 import { WorkScheduleModule } from './work-schedule/work-schedule.module.js';
+import { PublicBookingModule } from './public-booking/public-booking.module.js';
 
 @Module({
   imports: [
@@ -22,6 +23,7 @@ import { WorkScheduleModule } from './work-schedule/work-schedule.module.js';
     AppointmentModule,
     ServiceModule,
     WorkScheduleModule,
+    PublicBookingModule,
   ],
   controllers: [AppController],
   providers: [AppService],

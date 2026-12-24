@@ -116,6 +116,12 @@ export class AppointmentService {
           endAt: true,
           barbershop: { select: { name: true } },
           barber: { select: { name: true } },
+          services: {
+            select: {
+              price: true,
+              service: { select: { name: true } },
+            },
+          },
         },
       }),
     );

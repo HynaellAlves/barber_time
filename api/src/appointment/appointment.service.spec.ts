@@ -158,6 +158,17 @@ describe('AppointmentService.findByLookupCode', () => {
     expect(chamada.select).not.toHaveProperty('clientPhone');
     expect(chamada.select).not.toHaveProperty('clientEmail');
   });
+
+  it('seleciona os servicos do agendamento com preco e nome', async () => {
+    const { servico, mocks } = criarServico();
+
+    await servico.findByLookupCode('ABCDEF');
+
+    const chamada = mocks.appointmentFindFirst.mock.calls[0][0];
+    expect(chamada.select.services).toEqual({
+      select: { price: true, service: { select: { name: true } } },
+    });
+  });
 });
 
 describe('AppointmentService.findAll', () => {

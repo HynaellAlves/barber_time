@@ -23,12 +23,20 @@ export default function Home() {
             <a href="#" className="text-xl font-extrabold tracking-tight">
               Barber Time
             </a>
-            <Link
-              href="/login"
-              className="border-b-2 border-zinc-900 font-semibold"
-            >
-              Entrar
-            </Link>
+            <div className="flex items-center gap-5">
+              <Link href="/agendar" className="font-semibold">
+                Agendar
+              </Link>
+              <Link href="/consulta" className="font-semibold">
+                Consultar agendamento
+              </Link>
+              <Link
+                href="/login"
+                className="border-b-2 border-zinc-900 font-semibold"
+              >
+                Entrar
+              </Link>
+            </div>
           </nav>
 
           <div className="grid grid-cols-1 items-center gap-10 py-9 md:grid-cols-[1.1fr_0.9fr] md:gap-10 md:py-16">
@@ -41,12 +49,26 @@ export default function Home() {
                 escolhe o horário, paga por Pix e você acompanha tudo em um
                 painel.
               </p>
-              <a
-                href="#como-funciona"
-                className="mt-7 inline-block rounded-full bg-zinc-900 px-6 py-3.5 font-bold text-brand hover:bg-black"
-              >
-                Ver como funciona
-              </a>
+              <div className="mt-7 flex flex-wrap items-center gap-4">
+                <Link
+                  href="/agendar"
+                  className="inline-block rounded-full bg-zinc-900 px-6 py-3.5 font-bold text-brand hover:bg-black"
+                >
+                  Fazer agendamento
+                </Link>
+                <Link
+                  href="/consulta"
+                  className="inline-block rounded-full border-2 border-zinc-900 px-6 py-3.5 font-bold text-zinc-900 hover:bg-zinc-900/10"
+                >
+                  Consultar agendamento
+                </Link>
+                <a
+                  href="#como-funciona"
+                  className="font-semibold text-zinc-900 underline"
+                >
+                  Ver como funciona
+                </a>
+              </div>
             </div>
 
             <div
