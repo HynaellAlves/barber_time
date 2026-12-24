@@ -69,4 +69,21 @@ describe('WorkScheduleService', () => {
       data: { closed: true },
     });
   });
+
+  it('update aceita mudar o slotIntervalMinutes', async () => {
+    const { servico, mocks } = criarServico();
+
+    await servico.update(
+      'barbeiro-1',
+      'SEG',
+      { slotIntervalMinutes: 15 },
+      ['schedules.editown'],
+      'barbeiro-1',
+    );
+
+    expect(mocks.workScheduleUpdate).toHaveBeenCalledWith({
+      where: { userId_weekday: { userId: 'barbeiro-1', weekday: 'SEG' } },
+      data: { slotIntervalMinutes: 15 },
+    });
+  });
 });

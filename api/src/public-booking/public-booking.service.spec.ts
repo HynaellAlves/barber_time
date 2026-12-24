@@ -13,12 +13,10 @@ function criarServico() {
       { id: 'servico-1', name: 'Corte', durationMinutes: 30, price: 30 },
     ]),
     workScheduleFindUnique: vi.fn().mockResolvedValue({
+      barbershopId: 'barb-1',
       startTime: new Date('1970-01-01T09:00:00.000Z'),
       endTime: new Date('1970-01-01T12:00:00.000Z'),
       closed: false,
-    }),
-    barbershopUserFindUnique: vi.fn().mockResolvedValue({
-      id: 'link-1',
       slotIntervalMinutes: 30,
     }),
     appointmentFindMany: vi.fn().mockResolvedValue([]),
@@ -34,7 +32,6 @@ function criarServico() {
     barbershop: { findMany: mocks.barbershopFindMany },
     barbershopUser: {
       findMany: mocks.barbershopUserFindMany,
-      findUnique: mocks.barbershopUserFindUnique,
     },
     service: { findMany: mocks.serviceFindMany },
     workSchedule: { findUnique: mocks.workScheduleFindUnique },
@@ -141,7 +138,13 @@ describe('PublicBookingService', () => {
 
   it('findAvailability rejeita quando o barbeiro não está vinculado à barbearia', async () => {
     const { servico, mocks } = criarServico();
-    mocks.barbershopUserFindUnique.mockResolvedValue(null);
+    mocks.workScheduleFindUnique.mockResolvedValue({
+      barbershopId: 'outra-barbearia',
+      startTime: new Date('1970-01-01T09:00:00.000Z'),
+      endTime: new Date('1970-01-01T12:00:00.000Z'),
+      closed: false,
+      slotIntervalMinutes: 30,
+    });
     await expect(
       servico.findAvailability('barb-1', 'barber-1', FUTURO, 'SEG', 30),
     ).rejects.toThrow(BadRequestException);
@@ -166,9 +169,11 @@ describe('PublicBookingService', () => {
     const { servico, mocks } = criarServico();
     const hoje = new Date().toISOString().slice(0, 10);
     mocks.workScheduleFindUnique.mockResolvedValue({
+      barbershopId: 'barb-1',
       startTime: new Date('1970-01-01T00:00:00.000Z'),
       endTime: new Date('1970-01-01T23:30:00.000Z'),
       closed: false,
+      slotIntervalMinutes: 30,
     });
     const resultado = await servico.findAvailability('barb-1', 'barber-1', hoje, 'SEG', 30);
     const agora = new Date();

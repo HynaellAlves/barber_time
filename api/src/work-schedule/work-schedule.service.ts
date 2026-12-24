@@ -8,6 +8,7 @@ interface UpdateWorkScheduleInput {
   startTime?: string;
   endTime?: string;
   closed?: boolean;
+  slotIntervalMinutes?: number;
 }
 
 function parseTime(hhmm: string): Date {
@@ -42,6 +43,9 @@ export class WorkScheduleService {
             ...(data.startTime ? { startTime: parseTime(data.startTime) } : {}),
             ...(data.endTime ? { endTime: parseTime(data.endTime) } : {}),
             ...(data.closed !== undefined ? { closed: data.closed } : {}),
+            ...(data.slotIntervalMinutes !== undefined
+              ? { slotIntervalMinutes: data.slotIntervalMinutes }
+              : {}),
           },
         }),
       );

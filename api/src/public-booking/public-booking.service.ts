@@ -65,15 +65,11 @@ export class PublicBookingService {
       return [];
     }
 
-    const barbershopUser = await this.prisma.barbershopUser.findUnique({
-      where: { barbershopId_userId: { barbershopId, userId: barberId } },
-    });
-
-    if (!barbershopUser) {
+    if (workSchedule.barbershopId !== barbershopId) {
       throw new BadRequestException('Barbeiro não vinculado a essa barbearia.');
     }
 
-    const { slotIntervalMinutes } = barbershopUser;
+    const { slotIntervalMinutes } = workSchedule;
     const startMinutes = timeToMinutes(workSchedule.startTime);
     const endMinutes = timeToMinutes(workSchedule.endTime);
 

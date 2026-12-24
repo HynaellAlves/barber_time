@@ -18,6 +18,7 @@ type WorkSchedule = {
   startTime: string;
   endTime: string;
   closed: boolean;
+  slotIntervalMinutes: number;
 };
 
 const WEEKDAYS = ["DOM", "SEG", "TER", "QUA", "QUI", "SEX", "SAB"] as const;
@@ -148,6 +149,7 @@ function WorkScheduleRow({
   const [closed, setClosed] = useState(schedule.closed);
   const [startTime, setStartTime] = useState(toHHMM(schedule.startTime));
   const [endTime, setEndTime] = useState(toHHMM(schedule.endTime));
+  const [slotIntervalMinutes, setSlotIntervalMinutes] = useState(schedule.slotIntervalMinutes);
   const [saving, setSaving] = useState(false);
 
   async function save() {
@@ -155,7 +157,7 @@ function WorkScheduleRow({
     const res = await apiFetch(`/api/work-schedules/${targetUserId}/${weekday}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ closed, startTime, endTime }),
+      body: JSON.stringify({ closed, startTime, endTime, slotIntervalMinutes }),
     });
 
     setSaving(false);
@@ -198,6 +200,18 @@ function WorkScheduleRow({
           onChange={(e) => setEndTime(e.target.value)}
           className="rounded-md border border-border-subtle bg-muted-bg px-2 py-1.5 text-sm text-foreground outline-none focus:border-brand disabled:opacity-50"
         />
+        <label className="flex items-center gap-1.5 text-sm text-muted-foreground">
+          Intervalo (min)
+          <input
+            type="number"
+            min={5}
+            step={5}
+            value={slotIntervalMinutes}
+            disabled={closed}
+            onChange={(e) => setSlotIntervalMinutes(Number(e.target.value))}
+            className="w-16 rounded-md border border-border-subtle bg-muted-bg px-2 py-1.5 text-sm text-foreground outline-none focus:border-brand disabled:opacity-50"
+          />
+        </label>
         <Button icon={Check} loading={saving} onClick={save} variant="ghost">
           Salvar
         </Button>

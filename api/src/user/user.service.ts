@@ -12,7 +12,6 @@ interface CreateUserInput {
   email: string;
   password: string;
   barbershopId?: string;
-  slotIntervalMinutes?: number;
 }
 
 interface UpdateUserInput {
@@ -20,7 +19,6 @@ interface UpdateUserInput {
   email?: string;
   role?: string;
   barbershopId?: string;
-  slotIntervalMinutes?: number;
 }
 
 @Injectable()
@@ -34,10 +32,6 @@ export class UserService {
 
     if (data.role === 'ADMIN' && data.barbershopId) {
       throw new BadRequestException('Usuários ADMIN não podem ser vinculados a uma barbershop.');
-    }
-
-    if (data.slotIntervalMinutes !== undefined && data.role !== 'BARBER') {
-      throw new BadRequestException('Apenas usuários BARBER podem ter slotIntervalMinutes.');
     }
 
     const passwordHash = await argon2.hash(data.password);
@@ -62,9 +56,6 @@ export class UserService {
             data: {
               userId: user.id,
               barbershopId: data.barbershopId,
-              ...(data.slotIntervalMinutes !== undefined
-                ? { slotIntervalMinutes: data.slotIntervalMinutes }
-                : {}),
             },
           });
           await seedWorkSchedules(tx, user.id, data.barbershopId);
@@ -133,16 +124,6 @@ export class UserService {
       throw new BadRequestException('Apenas usuários BARBER podem ser vinculados a uma barbershop.');
     }
 
-    if (data.slotIntervalMinutes !== undefined && roleFinal !== 'BARBER') {
-      throw new BadRequestException('Apenas usuários BARBER podem ter slotIntervalMinutes.');
-    }
-
-    if (data.slotIntervalMinutes !== undefined && !data.barbershopId && user.barbershopLinks.length > 1) {
-      throw new BadRequestException(
-        'Informe barbershopId para atualizar o intervalo quando o usuário tiver mais de um vínculo.',
-      );
-    }
-
     try {
       return await withUserContext(this.prisma, permissions, async (tx) => {
         if (data.name || data.email || data.role) {
@@ -165,24 +146,13 @@ export class UserService {
         if (data.barbershopId) {
           await tx.barbershopUser.upsert({
             where: { barbershopId_userId: { barbershopId: data.barbershopId, userId: id } },
-            update:
-              data.slotIntervalMinutes !== undefined
-                ? { slotIntervalMinutes: data.slotIntervalMinutes }
-                : {},
+            update: {},
             create: {
               barbershopId: data.barbershopId,
               userId: id,
-              ...(data.slotIntervalMinutes !== undefined
-                ? { slotIntervalMinutes: data.slotIntervalMinutes }
-                : {}),
             },
           });
           await seedWorkSchedules(tx, id, data.barbershopId);
-        } else if (data.slotIntervalMinutes !== undefined && user.barbershopLinks.length === 1) {
-          await tx.barbershopUser.update({
-            where: { id: user.barbershopLinks[0].id },
-            data: { slotIntervalMinutes: data.slotIntervalMinutes },
-          });
         }
 
         return tx.user.findUniqueOrThrow({

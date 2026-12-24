@@ -22,6 +22,7 @@ interface UpdateWorkScheduleBody {
   startTime?: string;
   endTime?: string;
   closed?: boolean;
+  slotIntervalMinutes?: number;
 }
 
 function parseWeekday(value: string): Weekday {

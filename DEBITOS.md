@@ -30,15 +30,6 @@ Não é um bug: é a arquitetura atual (dados dependem da sessão/token de quem 
 
 Decisão de qual caminho seguir fica pra uma spec própria.
 
-## `POST /users` aceita `slotIntervalMinutes` sem revisão aprofundada
-
-Por simetria com o `PATCH /users/:id`, `POST /users` passou a aceitar
-`slotIntervalMinutes` opcionalmente (mesma validação de `role === 'BARBER'`,
-mesmo padrão do banco se omitido). A decisão foi aceitar o campo de forma
-simples agora, sem revisar se merece validação ou tratamento adicional
-(ex.: faixa mínima/máxima de minutos, UX de criação) — a pedido explícito
-do responsável pelo produto, fica registrado aqui para revisão futura.
-
 ## Não dá pra escolher quais barbeiros realizam cada serviço
 
 Hoje `Service` pertence só à barbearia (`barbershopId`), sem nenhum vínculo
