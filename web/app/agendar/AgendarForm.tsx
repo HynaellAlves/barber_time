@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Scissors, ArrowLeft, ArrowRight, Check } from "lucide-react";
+import { Scissors, ArrowLeft, ArrowRight, Check, Clock } from "lucide-react";
 import Button from "@/app/components/Button";
 import { InputTexto } from "@/app/components/Input";
 import { formatCurrency } from "@/app/lib/formatters/number";
@@ -20,6 +20,15 @@ function formatarHora(iso: string): string {
     minute: "2-digit",
     timeZone: "UTC",
   }).format(new Date(iso));
+}
+
+function formatarData(data: string): string {
+  return new Intl.DateTimeFormat("pt-BR", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(`${data}T00:00:00.000Z`));
 }
 
 export default function AgendarForm() {
@@ -49,6 +58,8 @@ export default function AgendarForm() {
   const selectedServices = services.filter((s) => serviceIds.includes(s.id));
   const durationMinutes = selectedServices.reduce((soma, s) => soma + s.durationMinutes, 0);
   const total = selectedServices.reduce((soma, s) => soma + Number(s.price), 0);
+  const selectedBarbershop = barbershops.find((b) => b.id === barbershopId);
+  const selectedBarber = barbers.find((b) => b.id === barberId);
 
   async function confirmarBarbershop() {
     if (!barbershopId) return;
@@ -370,18 +381,60 @@ export default function AgendarForm() {
         </form>
       )}
 
-      {etapa === 6 && (
-        <div className="mt-8 flex flex-col gap-3 text-sm text-foreground">
-          <p className="font-semibold text-brand-strong">Agendamento confirmado!</p>
-          <p>
-            Seu código de localização é: <span className="font-mono font-bold">{lookupCode}</span>
+      {etapa === 6 && slot && (
+        <div className="mt-8 flex flex-col gap-5">
+          <p className="text-center text-sm font-semibold text-brand-strong">
+            Agendamento confirmado!
           </p>
-          <p className="text-muted-foreground">
+
+          <div className="overflow-hidden rounded-2xl border border-border-subtle bg-muted-bg shadow-sm">
+            <div className="flex items-center gap-3 bg-brand-light/30 px-5 py-4 dark:bg-brand-stronger/20">
+              <span className="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-foreground text-brand">
+                <Clock size={20} />
+              </span>
+              <p className="text-base font-semibold text-foreground">
+                {formatarData(date)}, {formatarHora(slot.startAt)} às {formatarHora(slot.endAt)}
+              </p>
+            </div>
+
+            <div className="flex flex-col gap-3 p-5 text-sm text-foreground">
+              <div className="flex justify-between gap-4">
+                <span className="text-muted-foreground">Barbearia</span>
+                <strong>{selectedBarbershop?.name}</strong>
+              </div>
+              <div className="flex justify-between gap-4">
+                <span className="text-muted-foreground">Barbeiro</span>
+                <strong>{selectedBarber?.name}</strong>
+              </div>
+
+              <ul className="flex flex-col gap-1 border-t border-border-subtle pt-3">
+                {selectedServices.map((s) => (
+                  <li key={s.id} className="flex justify-between">
+                    <span>{s.name}</span>
+                    <span>{formatCurrency(Number(s.price))}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="flex items-baseline justify-between border-t border-border-subtle pt-3">
+                <strong>Total</strong>
+                <strong className="text-lg">{formatCurrency(total)}</strong>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between gap-4 border-t border-border-subtle bg-brand-light/20 px-5 py-4 dark:bg-brand-stronger/10">
+              <span className="text-sm text-muted-foreground">Código de localização</span>
+              <span className="font-mono text-lg font-bold text-foreground">{lookupCode}</span>
+            </div>
+          </div>
+
+          <p className="text-center text-xs text-muted-foreground">
             Guarde esse código para consultar seu agendamento depois.
           </p>
+
           <Link
             href="/consulta"
-            className="mt-2 rounded-md border border-brand-strong px-3 py-2 text-center text-sm font-medium text-brand-strong hover:bg-brand-strong/10"
+            className="rounded-md border border-brand-strong px-3 py-2 text-center text-sm font-medium text-brand-strong hover:bg-brand-strong/10"
           >
             Ir para consulta de agendamento
           </Link>
@@ -390,9 +443,9 @@ export default function AgendarForm() {
 
       <Link
         href="/"
-        className="mt-6 flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
+        className="mt-6 flex items-center justify-center gap-1 text-xs text-muted-foreground hover:text-foreground"
       >
-        <ArrowLeft size={14} /> Voltar para a página inicial
+        <ArrowLeft size={14} /> Voltar ao início
       </Link>
     </div>
   );

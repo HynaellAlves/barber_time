@@ -155,9 +155,9 @@ export default function ConsultaForm() {
 
       <Link
         href="/"
-        className="mt-6 flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
+        className="mt-6 flex items-center justify-center gap-1 text-xs text-muted-foreground hover:text-foreground"
       >
-        <ArrowLeft size={14} /> Voltar para a página inicial
+        <ArrowLeft size={14} /> Voltar ao início
       </Link>
     </div>
   );

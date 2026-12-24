@@ -98,7 +98,7 @@ describe("ConsultaForm", () => {
   it("tem link para voltar para a pagina inicial", () => {
     render(<ConsultaForm />);
 
-    expect(screen.getByRole("link", { name: /Voltar para a página inicial/ })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Voltar ao início" })).toHaveAttribute(
       "href",
       "/",
     );

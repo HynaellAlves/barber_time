@@ -228,7 +228,7 @@ describe("AgendarForm", () => {
     render(<AgendarForm />);
     await screen.findByRole("button", { name: "Barbearia Teste" });
 
-    expect(screen.getByRole("link", { name: /Voltar para a página inicial/ })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Voltar ao início" })).toHaveAttribute(
       "href",
       "/",
     );
