@@ -23,10 +23,15 @@ function formatarIntervalo(startAt: string, endAt: string): string {
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
+    timeZone: "UTC",
   }).format(inicio);
 
   const formatarHora = (d: Date) =>
-    new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit" }).format(d);
+    new Intl.DateTimeFormat("pt-BR", {
+      hour: "2-digit",
+      minute: "2-digit",
+      timeZone: "UTC",
+    }).format(d);
 
   return `${data}, ${formatarHora(inicio)} às ${formatarHora(fim)}`;
 }

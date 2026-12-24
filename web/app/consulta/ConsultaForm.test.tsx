@@ -45,6 +45,18 @@ describe("ConsultaForm", () => {
     expect(screen.getByText("R$ 80,00")).toBeInTheDocument();
   });
 
+  it("mostra o horario em UTC, sem conversao para o fuso do navegador", async () => {
+    vi.mocked(fetch).mockResolvedValueOnce({
+      ok: true,
+      json: async () => RESULTADO_FIXTURE,
+    } as Response);
+
+    render(<ConsultaForm />);
+    await consultar("AB12CD");
+
+    expect(await screen.findByText(/30\/12\/2026, 10:00 às 10:30/)).toBeInTheDocument();
+  });
+
   it("codigo inexistente (corpo null): mostra erro, nao mostra resultado", async () => {
     vi.mocked(fetch).mockResolvedValueOnce({
       ok: true,

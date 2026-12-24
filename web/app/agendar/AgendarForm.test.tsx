@@ -174,6 +174,23 @@ describe("AgendarForm", () => {
     expect(screen.queryByRole("status", { name: "Carregando" })).not.toBeInTheDocument();
   });
 
+  it("mostra o horario do slot em UTC, sem conversao para o fuso do navegador", async () => {
+    render(<AgendarForm />);
+    await userEvent.click(await screen.findByRole("button", { name: "Barbearia Teste" }));
+    await userEvent.click(screen.getByRole("button", { name: /Continuar/ }));
+    await userEvent.click(await screen.findByRole("button", { name: "João" }));
+    await userEvent.click(screen.getByRole("button", { name: /Continuar/ }));
+    await screen.findByText("Corte (30min)");
+    await userEvent.click(screen.getByRole("checkbox"));
+    await userEvent.click(screen.getByRole("button", { name: /Continuar/ }));
+
+    const inputData = screen.getByDisplayValue("");
+    await userEvent.type(inputData, "2099-06-15");
+    await userEvent.click(screen.getByRole("button", { name: "Ver horários disponíveis" }));
+
+    expect(await screen.findByRole("button", { name: "10:00" })).toBeInTheDocument();
+  });
+
   it("percorre o fluxo completo e confirma o agendamento", async () => {
     await fluxoCompletoAteConfirmacao();
     await userEvent.click(screen.getByRole("button", { name: /Confirmar agendamento/ }));
