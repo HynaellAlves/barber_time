@@ -14,16 +14,20 @@ type Appointment = {
   clientPhone: string;
 };
 
-function isSameDay(a: Date, b: Date): boolean {
+function isSameDay(column: Date, appointmentStart: Date): boolean {
   return (
-    a.getFullYear() === b.getFullYear() &&
-    a.getMonth() === b.getMonth() &&
-    a.getDate() === b.getDate()
+    column.getFullYear() === appointmentStart.getUTCFullYear() &&
+    column.getMonth() === appointmentStart.getUTCMonth() &&
+    column.getDate() === appointmentStart.getUTCDate()
   );
 }
 
 function formatTime(iso: string): string {
-  return new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  return new Date(iso).toLocaleTimeString("pt-BR", {
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "UTC",
+  });
 }
 
 function startOfWeek(date: Date): Date {
