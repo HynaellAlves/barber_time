@@ -39,6 +39,17 @@ simples agora, sem revisar se merece validação ou tratamento adicional
 (ex.: faixa mínima/máxima de minutos, UX de criação) — a pedido explícito
 do responsável pelo produto, fica registrado aqui para revisão futura.
 
+## Não dá pra escolher quais barbeiros realizam cada serviço
+
+Hoje `Service` pertence só à barbearia (`barbershopId`), sem nenhum vínculo
+com barbeiros específicos. Na prática, a tela `/agendar` assume que
+qualquer barbeiro da barbearia pode realizar qualquer serviço dela — não
+existe como, por exemplo, cadastrar que só um barbeiro específico faz
+"corte", e outro não. Precisaria de uma tabela de relação nova (tipo
+`ServiceBarber`, N:N entre `Service` e `User`) e de uma tela de
+configuração pra isso, hoje inexistente. Fica registrado para avaliar em
+spec própria.
+
 ## Web — fundo decorativo (`BACKGROUND_ICONS`) duplicado em três páginas públicas
 
 `/login`, `/consulta` e, agora, `/agendar` repetem o mesmo array de 35+ ícones
