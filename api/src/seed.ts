@@ -26,6 +26,16 @@ const PERMISSION_CATALOG = [
   { key: 'home.admin', description: 'Direciona o login para o painel administrativo.' },
   { key: 'home.barber', description: 'Direciona o login para a agenda do barbeiro.' },
   { key: 'appointments.read', description: 'Ver os agendamentos de todas as barbearias.' },
+  { key: 'services.readall', description: 'Ver os serviços de todas as barbearias.' },
+  { key: 'services.readown', description: 'Ver os serviços das próprias barbearias.' },
+  { key: 'services.createall', description: 'Criar serviços em qualquer barbearia.' },
+  { key: 'services.createown', description: 'Criar serviços nas próprias barbearias.' },
+  { key: 'services.editall', description: 'Editar/desativar/reativar serviços de qualquer barbearia.' },
+  { key: 'services.editown', description: 'Editar/desativar/reativar serviços das próprias barbearias.' },
+  { key: 'schedules.readall', description: 'Ver o horário de trabalho de qualquer barbeiro.' },
+  { key: 'schedules.readown', description: 'Ver o próprio horário de trabalho.' },
+  { key: 'schedules.editall', description: 'Editar o horário de trabalho de qualquer barbeiro.' },
+  { key: 'schedules.editown', description: 'Editar o próprio horário de trabalho.' },
 ];
 
 const PROFILE_CATALOG = [
@@ -107,6 +117,22 @@ async function main() {
       update: {},
       create: { profileId: barberProfile.id, permissionId: schedulePermission.id },
     });
+
+    const barberOwnKeys = [
+      'services.readown',
+      'services.createown',
+      'services.editown',
+      'schedules.readown',
+      'schedules.editown',
+    ];
+    for (const key of barberOwnKeys) {
+      const permission = await prisma.permission.findUniqueOrThrow({ where: { key } });
+      await prisma.profilePermission.upsert({
+        where: { profileId_permissionId: { profileId: barberProfile.id, permissionId: permission.id } },
+        update: {},
+        create: { profileId: barberProfile.id, permissionId: permission.id },
+      });
+    }
   }
 
   console.log('Permissões de home/agenda garantidas para ADMIN e BARBER.');

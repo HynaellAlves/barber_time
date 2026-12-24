@@ -11,9 +11,12 @@ import StatCard from "@/app/components/StatCard";
 export default function PainelInicial() {
   const me = useMe();
   const { barbershopsData } = useBarbershops();
-  const items = NAV_ITEMS.filter(
-    (item) => item.href !== "/admin" && (!item.permission || me?.permissions.includes(item.permission)),
-  );
+  const items = NAV_ITEMS.filter((item) => {
+    if (item.href === "/admin") return false;
+    if (!item.permission) return true;
+    const required = Array.isArray(item.permission) ? item.permission : [item.permission];
+    return required.some((permission) => me?.permissions.includes(permission));
+  });
 
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-6">

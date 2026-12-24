@@ -1,28 +1,36 @@
 import { BadRequestException } from '@nestjs/common';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { UserService } from './user.service.js';
+import { Prisma } from '../generated/prisma/client.js';
 import type { PrismaService } from '../prisma/prisma.service.js';
 
 vi.mock('argon2', () => ({ hash: vi.fn().mockResolvedValue('hash-fake') }));
+
+function criarErroFk() {
+  return new Prisma.PrismaClientKnownRequestError('Foreign key constraint failed', {
+    code: 'P2003',
+    clientVersion: 'test',
+  });
+}
 
 function criarServico() {
   const mocks = {
     userFindUnique: vi.fn(),
     userUpdate: vi.fn().mockResolvedValue({}),
     userFindUniqueOrThrow: vi.fn().mockResolvedValue({ id: 'user-1', role: 'ADMIN' }),
-    barbeariaFindUnique: vi.fn().mockResolvedValue({ id: 'barb-1' }),
     barbershopUserUpsert: vi.fn().mockResolvedValue({}),
     barbershopUserDeleteMany: vi.fn().mockResolvedValue({ count: 1 }),
+    workScheduleCreateMany: vi.fn().mockResolvedValue({ count: 7 }),
     executeRawUnsafe: vi.fn().mockResolvedValue(undefined),
   };
 
   const tx = {
     user: { update: mocks.userUpdate, findUniqueOrThrow: mocks.userFindUniqueOrThrow },
-    barbershop: { findUnique: mocks.barbeariaFindUnique },
     barbershopUser: {
       upsert: mocks.barbershopUserUpsert,
       deleteMany: mocks.barbershopUserDeleteMany,
     },
+    workSchedule: { createMany: mocks.workScheduleCreateMany },
     $executeRawUnsafe: mocks.executeRawUnsafe,
   };
 
@@ -72,6 +80,9 @@ describe('UserService.update — troca de cargo', () => {
       create: { barbershopId: 'barb-1', userId: 'user-1' },
     });
     expect(mocks.barbershopUserDeleteMany).not.toHaveBeenCalled();
+    expect(mocks.workScheduleCreateMany).toHaveBeenCalledWith(
+      expect.objectContaining({ skipDuplicates: true }),
+    );
   });
 
   it('BARBER -> BARBER so troca a barbershop, sem remover o link antes', async () => {
@@ -108,6 +119,16 @@ describe('UserService.update — troca de cargo', () => {
 
     await expect(
       servico.update('user-1', { role: 'ADMIN', barbershopId: 'barb-1' }, ['users.edit']),
+    ).rejects.toThrow(BadRequestException);
+  });
+
+  it('rejeita barbershopId inexistente (violação de FK)', async () => {
+    const { servico, mocks } = criarServico();
+    mocks.userFindUnique.mockResolvedValue({ id: 'user-1', role: 'ADMIN', barbershopLinks: [] });
+    mocks.barbershopUserUpsert.mockRejectedValueOnce(criarErroFk());
+
+    await expect(
+      servico.update('user-1', { role: 'BARBER', barbershopId: 'inexistente' }, ['users.edit']),
     ).rejects.toThrow(BadRequestException);
   });
 });

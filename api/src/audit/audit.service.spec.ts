@@ -4,7 +4,7 @@ import type { PrismaService } from '../prisma/prisma.service.js';
 
 function criarServico() {
   const mocks = {
-    auditoriaLogCreate: vi.fn().mockResolvedValue({}),
+    auditoriaLogCreateMany: vi.fn().mockResolvedValue({ count: 1 }),
     auditoriaLogFindMany: vi.fn().mockResolvedValue([]),
     credentialFindUnique: vi.fn().mockResolvedValue({ email: 'ana@exemplo.com' }),
     executeRawUnsafe: vi.fn().mockResolvedValue(undefined),
@@ -12,7 +12,7 @@ function criarServico() {
 
   const tx = {
     auditLog: {
-      create: mocks.auditoriaLogCreate,
+      createMany: mocks.auditoriaLogCreateMany,
       findMany: mocks.auditoriaLogFindMany,
     },
     $executeRawUnsafe: mocks.executeRawUnsafe,
@@ -39,14 +39,16 @@ describe('AuditService', () => {
       select: { email: true },
     });
     expect(mocks.executeRawUnsafe).toHaveBeenCalledWith("SET LOCAL app.permissions = 'barbershops.create'");
-    expect(mocks.auditoriaLogCreate).toHaveBeenCalledWith({
-      data: {
-        entity: 'Barbershop',
-        action: 'CREATE',
-        userEmail: 'ana@exemplo.com',
-        entityId: 'barb-1',
-        payload: { id: 'barb-1', name: 'Central' },
-      },
+    expect(mocks.auditoriaLogCreateMany).toHaveBeenCalledWith({
+      data: [
+        {
+          entity: 'Barbershop',
+          action: 'CREATE',
+          userEmail: 'ana@exemplo.com',
+          entityId: 'barb-1',
+          payload: { id: 'barb-1', name: 'Central' },
+        },
+      ],
     });
   });
 
@@ -55,8 +57,8 @@ describe('AuditService', () => {
 
     await servico.recordProfile('user-1', 'CREATE', { id: 'profile-1' }, ['profiles.create']);
 
-    expect(mocks.auditoriaLogCreate).toHaveBeenCalledWith(
-      expect.objectContaining({ data: expect.objectContaining({ entity: 'Profile' }) }),
+    expect(mocks.auditoriaLogCreateMany).toHaveBeenCalledWith(
+      expect.objectContaining({ data: [expect.objectContaining({ entity: 'Profile' })] }),
     );
   });
 
@@ -70,12 +72,14 @@ describe('AuditService', () => {
       ['profiles.edit'],
     );
 
-    expect(mocks.auditoriaLogCreate).toHaveBeenCalledWith(
+    expect(mocks.auditoriaLogCreateMany).toHaveBeenCalledWith(
       expect.objectContaining({
-        data: expect.objectContaining({
-          entity: 'ProfilePermission',
-          action: 'ASSIGN_PERMISSION',
-        }),
+        data: [
+          expect.objectContaining({
+            entity: 'ProfilePermission',
+            action: 'ASSIGN_PERMISSION',
+          }),
+        ],
       }),
     );
   });
@@ -85,9 +89,9 @@ describe('AuditService', () => {
 
     await servico.recordUser('user-1', 'DEACTIVATE', { id: 'user-2' }, ['users.deactivate']);
 
-    expect(mocks.auditoriaLogCreate).toHaveBeenCalledWith(
+    expect(mocks.auditoriaLogCreateMany).toHaveBeenCalledWith(
       expect.objectContaining({
-        data: expect.objectContaining({ entity: 'User', action: 'DEACTIVATE' }),
+        data: [expect.objectContaining({ entity: 'User', action: 'DEACTIVATE' })],
       }),
     );
   });
@@ -98,8 +102,8 @@ describe('AuditService', () => {
 
     await servico.recordBarbershop('user-1', 'CREATE', { id: 'barb-1' }, ['barbershops.create']);
 
-    expect(mocks.auditoriaLogCreate).toHaveBeenCalledWith(
-      expect.objectContaining({ data: expect.objectContaining({ userEmail: 'unknown' }) }),
+    expect(mocks.auditoriaLogCreateMany).toHaveBeenCalledWith(
+      expect.objectContaining({ data: [expect.objectContaining({ userEmail: 'unknown' })] }),
     );
   });
 
@@ -116,7 +120,7 @@ describe('AuditService', () => {
 
   it('nao lanca quando a gravacao falha, apenas loga e resolve', async () => {
     const { servico, mocks } = criarServico();
-    mocks.auditoriaLogCreate.mockRejectedValue(new Error('conexao perdida'));
+    mocks.auditoriaLogCreateMany.mockRejectedValue(new Error('conexao perdida'));
 
     await expect(
       servico.recordBarbershop('user-1', 'CREATE', { id: 'barb-1' }, ['barbershops.create']),
@@ -130,7 +134,7 @@ describe('AuditService', () => {
     await expect(
       servico.recordBarbershop('user-1', 'CREATE', { id: 'barb-1' }, ['barbershops.create']),
     ).resolves.toBeUndefined();
-    expect(mocks.auditoriaLogCreate).not.toHaveBeenCalled();
+    expect(mocks.auditoriaLogCreateMany).not.toHaveBeenCalled();
   });
 
   it('findAll aplica os filters de entity e userEmail no where', async () => {

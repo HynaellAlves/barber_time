@@ -1,8 +1,10 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import * as argon2 from 'argon2';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { isForeignKeyViolation } from '../prisma/foreign-key-violation.js';
 import { withUserContext } from './with-user-context.js';
 import { assignHomePermission } from '../permission/assign-home-permission.js';
+import { seedWorkSchedules } from '../work-schedule/seed-work-schedules.js';
 
 interface CreateUserInput {
   name: string;
@@ -34,56 +36,54 @@ export class UserService {
 
     const passwordHash = await argon2.hash(data.password);
 
-    return withUserContext(this.prisma, permissions, async (tx) => {
-      if (data.role === 'BARBER' && data.barbershopId) {
-        const barbershop = await tx.barbershop.findUnique({
-          where: { id: data.barbershopId },
-        });
-
-        if (!barbershop) {
-          throw new BadRequestException('Barbershop informada não existe.');
-        }
-      }
-
-      const user = await tx.user.create({
-        data: {
-          name: data.name,
-          role: data.role,
-          credential: {
-            create: {
-              email: data.email,
-              password: passwordHash,
+    try {
+      return await withUserContext(this.prisma, permissions, async (tx) => {
+        const user = await tx.user.create({
+          data: {
+            name: data.name,
+            role: data.role,
+            credential: {
+              create: {
+                email: data.email,
+                password: passwordHash,
+              },
             },
           },
-        },
-      });
+        });
 
-      if (data.role === 'BARBER' && data.barbershopId) {
-        await tx.barbershopUser.create({
-          data: {
-            userId: user.id,
-            barbershopId: data.barbershopId,
+        if (data.role === 'BARBER' && data.barbershopId) {
+          await tx.barbershopUser.create({
+            data: {
+              userId: user.id,
+              barbershopId: data.barbershopId,
+            },
+          });
+          await seedWorkSchedules(tx, user.id, data.barbershopId);
+        }
+
+        const profile = await tx.profile.findUnique({ where: { role: data.role } });
+        if (profile) {
+          await assignHomePermission(tx, profile.id, data.role);
+        }
+
+        return tx.user.findUniqueOrThrow({
+          where: { id: user.id },
+          select: {
+            id: true,
+            name: true,
+            role: true,
+            createdAt: true,
+            credential: { select: { email: true } },
+            barbershopLinks: { select: { barbershopId: true } },
           },
         });
-      }
-
-      const profile = await tx.profile.findUnique({ where: { role: data.role } });
-      if (profile) {
-        await assignHomePermission(tx, profile.id, data.role);
-      }
-
-      return tx.user.findUniqueOrThrow({
-        where: { id: user.id },
-        select: {
-          id: true,
-          name: true,
-          role: true,
-          createdAt: true,
-          credential: { select: { email: true } },
-          barbershopLinks: { select: { barbershopId: true } },
-        },
       });
-    });
+    } catch (err) {
+      if (isForeignKeyViolation(err)) {
+        throw new BadRequestException('Barbershop informada não existe.');
+      }
+      throw err;
+    }
   }
 
   findAll() {
@@ -124,55 +124,53 @@ export class UserService {
       throw new BadRequestException('Apenas usuários BARBER podem ser vinculados a uma barbershop.');
     }
 
-    return withUserContext(this.prisma, permissions, async (tx) => {
-      if (data.barbershopId) {
-        const barbershop = await tx.barbershop.findUnique({
-          where: { id: data.barbershopId },
-        });
-
-        if (!barbershop) {
-          throw new BadRequestException('Barbershop informada não existe.');
+    try {
+      return await withUserContext(this.prisma, permissions, async (tx) => {
+        if (data.name || data.email || data.role) {
+          await tx.user.update({
+            where: { id },
+            data: {
+              ...(data.name ? { name: data.name } : {}),
+              ...(data.role ? { role: data.role } : {}),
+              ...(data.email
+                ? { credential: { update: { email: data.email } } }
+                : {}),
+            },
+          });
         }
-      }
 
-      if (data.name || data.email || data.role) {
-        await tx.user.update({
+        if (data.role && roleFinal !== 'BARBER') {
+          await tx.barbershopUser.deleteMany({ where: { userId: id } });
+        }
+
+        if (data.barbershopId) {
+          await tx.barbershopUser.upsert({
+            where: { barbershopId_userId: { barbershopId: data.barbershopId, userId: id } },
+            update: {},
+            create: { barbershopId: data.barbershopId, userId: id },
+          });
+          await seedWorkSchedules(tx, id, data.barbershopId);
+        }
+
+        return tx.user.findUniqueOrThrow({
           where: { id },
-          data: {
-            ...(data.name ? { name: data.name } : {}),
-            ...(data.role ? { role: data.role } : {}),
-            ...(data.email
-              ? { credential: { update: { email: data.email } } }
-              : {}),
+          select: {
+            id: true,
+            name: true,
+            role: true,
+            createdAt: true,
+            deactivatedAt: true,
+            credential: { select: { email: true } },
+            barbershopLinks: { select: { barbershopId: true } },
           },
         });
-      }
-
-      if (data.role && roleFinal !== 'BARBER') {
-        await tx.barbershopUser.deleteMany({ where: { userId: id } });
-      }
-
-      if (data.barbershopId) {
-        await tx.barbershopUser.upsert({
-          where: { barbershopId_userId: { barbershopId: data.barbershopId, userId: id } },
-          update: {},
-          create: { barbershopId: data.barbershopId, userId: id },
-        });
-      }
-
-      return tx.user.findUniqueOrThrow({
-        where: { id },
-        select: {
-          id: true,
-          name: true,
-          role: true,
-          createdAt: true,
-          deactivatedAt: true,
-          credential: { select: { email: true } },
-          barbershopLinks: { select: { barbershopId: true } },
-        },
       });
-    });
+    } catch (err) {
+      if (isForeignKeyViolation(err)) {
+        throw new BadRequestException('Barbershop informada não existe.');
+      }
+      throw err;
+    }
   }
 
   async deactivate(id: string) {

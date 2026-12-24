@@ -1,0 +1,15 @@
+import type { Prisma } from '../generated/prisma/client.js';
+import type { PrismaService } from '../prisma/prisma.service.js';
+import { setSessionVar, withPermissions } from '../prisma/with-permissions.js';
+
+export function withWorkScheduleContext<T>(
+  prisma: PrismaService,
+  permissions: string[],
+  userId: string,
+  fn: (tx: Prisma.TransactionClient) => Promise<T>,
+): Promise<T> {
+  return withPermissions(prisma, permissions, async (tx) => {
+    await setSessionVar(tx, 'app.user_id', userId);
+    return fn(tx);
+  });
+}

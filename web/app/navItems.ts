@@ -1,6 +1,12 @@
-import { LayoutDashboard, Store, Users, ShieldCheck, KeyRound, ScrollText, Calendar } from "lucide-react";
+import { LayoutDashboard, Store, Users, ShieldCheck, KeyRound, ScrollText, Calendar, Scissors, Clock } from "lucide-react";
 
-export const NAV_ITEMS = [
+export const NAV_ITEMS: {
+  href: string;
+  label: string;
+  description: string;
+  icon: typeof LayoutDashboard;
+  permission: string | string[] | null;
+}[] = [
   {
     href: "/admin",
     label: "Visão geral",
@@ -49,5 +55,19 @@ export const NAV_ITEMS = [
     description: "Acompanhe os horários do dia e da semana.",
     icon: Calendar,
     permission: "schedule.read",
+  },
+  {
+    href: "/services",
+    label: "Serviços",
+    description: "Cadastre e gerencie os serviços oferecidos.",
+    icon: Scissors,
+    permission: ["services.readall", "services.readown"],
+  },
+  {
+    href: "/work-schedule",
+    label: "Horário de trabalho",
+    description: "Cadastre o expediente semanal dos barbeiros.",
+    icon: Clock,
+    permission: ["schedules.readall", "schedules.readown"],
   },
 ];

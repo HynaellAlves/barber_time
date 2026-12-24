@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Barber Time — o site da sua barbearia, com agenda e pagamento</title>
+<meta name="claude:search" content="Landing page do Barber Time, plataforma que hospeda sites de barbearias com agendamento online, pagamento por Pix e painel de administração. Visual em amarelo e preto, com mockup de agendamento. Parecida com plataformas de site e agenda para barbearias e salões.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{--y:#FFD21F;--y-deep:#F2B900;--ink:#17140A;--paper:#FFFBEA;--card:#fff;--muted:#5C5638;--line:#E7DDB0;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#1A1707;--card:#262109;--muted:#CFC596;--line:#3B3512}}
+:root[data-theme="dark"]{--paper:#1A1707;--card:#262109;--muted:#CFC596;--line:#3B3512}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1.55;font-size:17px}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) body{color:#FFF6CF}}
+:root[data-theme="dark"] body{color:#FFF6CF}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+.hero{background:var(--y);color:#17140A}
+nav{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
+.logo{font-weight:800;font-size:22px;text-decoration:none;letter-spacing:-.02em}
+nav a.login{font-weight:600;text-decoration:none;border-bottom:2px solid #17140A}
+.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;padding:36px 0 72px}
+h1{font-size:clamp(40px,7vw,76px);line-height:.98;letter-spacing:-.035em;font-weight:800;margin:0 0 20px}
+.lead{font-size:19px;max-width:30em;margin:0 0 28px}
+.btn{display:inline-block;background:#17140A;color:#FFD21F;font-weight:700;padding:15px 26px;border-radius:999px;text-decoration:none}
+.btn:hover{background:#000}
+.btn.alt{background:transparent;color:#17140A;border:2px solid #17140A;margin-left:10px}
+.phone{background:#FFFBEA;color:#17140A;border:3px solid #17140A;border-radius:28px;padding:20px;box-shadow:10px 10px 0 #17140A;max-width:340px;margin-left:auto}
+.phone h3{margin:0 0 2px;font-size:20px}
+.phone small{color:#5C5638}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}
+.slot{border:2px solid #17140A;border-radius:10px;padding:8px 0;text-align:center;font-weight:600;font-size:15px}
+.slot.on{background:#FFD21F}
+.slot.off{opacity:.35;text-decoration:line-through}
+.pay{background:#17140A;color:#FFD21F;border-radius:12px;padding:12px 14px;font-weight:600;display:flex;justify-content:space-between}
+.pole{height:18px;background:repeating-linear-gradient(135deg,#17140A 0 14px,#FFD21F 14px 28px)}
+section{padding:72px 0}
+h2{font-size:clamp(30px,4.5vw,46px);line-height:1.05;letter-spacing:-.03em;margin:0 0 14px;font-weight:800}
+.sub{color:var(--muted);max-width:36em;margin:0 0 40px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;counter-reset:s}
+.step{border-top:6px solid var(--y-deep);padding-top:16px;counter-increment:s}
+.step::before{content:counter(s);display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--y);color:#17140A;font-weight:800;margin-bottom:10px}
+.step h3,.feat h3{margin:0 0 6px;font-size:21px}
+.step p,.feat p{margin:0;color:var(--muted)}
+.features{background:var(--card);border-block:1px solid var(--line)}
+.fgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:0 48px}
+.feat{padding:22px 0;border-bottom:1px solid var(--line)}
+.cta{background:var(--y);color:#17140A;text-align:center}
+.cta h2{margin-inline:auto;max-width:14em}
+.cta p{max-width:30em;margin:0 auto 26px}
+footer{padding:28px 0;color:var(--muted);font-size:15px}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+@media(max-width:760px){.hero-grid,.steps,.fgrid{grid-template-columns:1fr}.phone{margin:0 auto 10px}.btn.alt{margin:10px 0 0}section{padding:52px 0}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <nav>
+      <a class="logo" href="#">Barber Time</a>
+      <a class="login" href="https://barber-time-ashen.vercel.app">Entrar</a>
+    </nav>
+    <div class="hero-grid">
+      <div>
+        <h1>Sua barbearia online, com agenda cheia.</h1>
+        <p class="lead">O Barber Time cria e hospeda o site da sua barbearia. O cliente escolhe o horário, paga por Pix e você acompanha tudo em um painel.</p>
+        <a class="btn" href="#como-funciona">Ver como funciona</a>
+      </div>
+      <div class="phone" aria-label="Exemplo de tela de agendamento">
+        <h3>Barbearia Freitas</h3>
+        <small>Escolha o horário do corte</small>
+        <div class="slots">
+          <div class="slot off">09:00</div><div class="slot">10:00</div><div class="slot on">11:00</div>
+          <div class="slot">14:00</div><div class="slot off">15:00</div><div class="slot">16:00</div>
+        </div>
+        <div class="pay"><span>Pagar com Pix</span><span>QR code</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="pole" aria-hidden="true"></div>
+</header>
+
+<main>
+<section id="como-funciona">
+  <div class="wrap">
+    <h2>Do cliente ao caixa em três passos</h2>
+    <p class="sub">Cada barbearia ganha o próprio site, com sua identidade e seus serviços.</p>
+    <div class="steps">
+      <div class="step"><h3>O cliente escolhe</h3><p>Serviço, barbeiro e horário livre. Horário reservado some da lista, sem marcação em dobro.</p></div>
+      <div class="step"><h3>O cliente paga</h3><p>Pix com QR code e copia e cola, ou pagamento na barbearia, como você preferir.</p></div>
+      <div class="step"><h3>Você acompanha</h3><p>Agendamentos e pagamentos aparecem no painel, com login protegido.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="features">
+  <div class="wrap">
+    <h2>Tudo que sua barbearia precisa para vender mais</h2>
+    <p class="sub">Você cuida dos cortes. A plataforma cuida do resto.</p>
+    <div class="fgrid">
+      <div class="feat"><h3>Site próprio e hospedado</h3><p>Seu endereço, suas cores e suas fotos. Sem comprar servidor nem contratar programador.</p></div>
+      <div class="feat"><h3>Agendamento online</h3><p>Os clientes marcam a qualquer hora, inclusive de madrugada, pelo celular.</p></div>
+      <div class="feat"><h3>Pagamento por Pix</h3><p>Integração com Mercado Pago, com confirmação automática do pagamento.</p></div>
+      <div class="feat"><h3>Painel de administração</h3><p>Veja agenda, clientes e serviços em um só lugar, com acesso por senha.</p></div>
+      <div class="feat"><h3>Várias barbearias, uma plataforma</h3><p>Cada barbearia da cidade tem seu site e seus dados separados.</p></div>
+      <div class="feat"><h3>Funciona no celular</h3><p>Páginas rápidas e fáceis de usar em qualquer tela.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="cta" id="contato">
+  <div class="wrap">
+    <h2>Coloque sua barbearia no Barber Time</h2>
+    <p>Fale com a gente e receba o site da sua barbearia pronto para agendar.</p>
+    <a class="btn" href="https://barber-time-ashen.vercel.app">Acessar o Barber Time</a>
+  </div>
+</section>
+</main>
+
+<div class="pole" aria-hidden="true"></div>
+<footer>
+  <div class="wrap">
+    <span>Barber Time</span>
+  </div>
+</footer>
+</body>
+</html>

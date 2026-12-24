@@ -7,12 +7,14 @@ const comPermissao: Me = {
   name: "Ana Souza",
   email: "ana@exemplo.com",
   permissions: ["barbershops.read"],
+  barbershopLinks: [],
 };
 
 const semPermissao: Me = {
   name: "Carlos Dias",
   email: "carlos@exemplo.com",
   permissions: [],
+  barbershopLinks: [],
 };
 
 const dadosIniciais: BarbershopsData = {

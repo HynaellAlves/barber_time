@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Agendamento | Barbearia Freitas</title>
+<meta name="claude:search" content="Protótipo da tela de agendamento do Barber Time. A pessoa escolhe barbearia, serviço, dia, horário e forma de pagamento. Visual em preto e amarelo.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#000;--card:#171512;--line:#38332a;--tx:#f3efe6;--mut:#aaa292;--gold:#ffc400;color-scheme:dark;box-sizing:border-box;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 "Bricolage Grotesque",system-ui,sans-serif}
+main{max-width:460px;margin:auto;padding:24px 18px}
+h1,h2{font-weight:800;letter-spacing:-.02em;margin:0}
+h1{font-size:2rem;color:var(--gold);border-bottom:3px double var(--gold);padding-bottom:10px}
+h2{font-size:1.15rem;margin:26px 0 10px}
+.g{display:grid;gap:8px;grid-template-columns:repeat(3,1fr)}
+.l{grid-template-columns:1fr}
+button,input{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:11px;width:100%}
+button{cursor:pointer}
+button[aria-pressed=true],#ok{background:var(--gold);border-color:var(--gold);color:#000;font-weight:600}
+button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+input{margin-bottom:8px}
+#msg{margin-top:12px;color:var(--mut)}
+#ok{margin-top:18px}
+small{color:var(--mut)}
+</style>
+</head>
+<body>
+<main>
+<h1>Barber Time</h1>
+<small>Protótipo: barbearias, serviços e horários são exemplos.</small>
+<h2>Barbearia</h2><div class="g l" id="b"></div>
+<h2>Serviço</h2><div class="g l" id="s"></div>
+<h2>Dia</h2><div class="g" id="d"></div>
+<h2>Horário</h2><div class="g" id="h"></div>
+<h2>Seus dados</h2>
+<input id="n" placeholder="Nome" aria-label="Nome" autocomplete="name">
+<input id="t" placeholder="WhatsApp com DDD" aria-label="WhatsApp com DDD" type="tel">
+<h2>Pagamento</h2><div class="g l" id="p"></div>
+<button id="ok">Simular agendamento</button>
+<div id="msg" role="status"></div>
+</main>
+<script>
+const sel={},taken=new Set();
+function group(id,items){
+  const box=document.getElementById(id);box.innerHTML="";
+  items.forEach(v=>{
+    const b=document.createElement("button");b.textContent=v;
+    b.setAttribute("aria-pressed",sel[id]===v);
+    if(id==="h"&&taken.has(sel.b+sel.d+v))b.disabled=true;
+    b.onclick=()=>{sel[id]=v;if(id==="d"||id==="b")delete sel.h;draw()};
+    box.appendChild(b);
+  });
+}
+const days=[];
+for(let i=0,d=new Date();days.length<6;i++,d.setDate(d.getDate()+1)){
+  if(d.getDay()&&i>0)days.push(d.toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"2-digit"}).replace(".",""));
+}
+function draw(){
+  group("b",["Barbearia Freitas (Aroeira)","Barbearia exemplo"]);
+  group("s",["Corte (preço a definir)","Barba (preço a definir)","Corte e barba (preço a definir)"]);
+  group("d",days);
+  group("h",["08:00","09:00","10:00","11:00","13:00","14:00","15:00","16:00","17:00","18:00","19:00"]);
+  group("p",["Pix","Pagar na barbearia"]);
+}
+draw();
+document.getElementById("ok").onclick=()=>{
+  const m=document.getElementById("msg"),n=document.getElementById("n").value.trim(),tel=document.getElementById("t").value.replace(/\D/g,"");
+  if(!sel.b||!sel.s||!sel.d||!sel.h||!sel.p||!n||tel.length<10){m.textContent="Escolha barbearia, serviço, dia, horário e pagamento, e preencha nome e WhatsApp com DDD.";return}
+  taken.add(sel.b+sel.d+sel.h);
+  m.textContent=`Simulação: ${n}, ${sel.b}, ${sel.d} às ${sel.h}. Nada foi reservado nem cobrado.`;
+  delete sel.h;draw();
+};
+</script>
+</body>
+</html>

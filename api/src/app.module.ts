@@ -8,6 +8,8 @@ import { AuthModule } from './auth/auth.module.js';
 import { ProfileModule } from './profile/profile.module.js';
 import { AuditModule } from './audit/audit.module.js';
 import { AppointmentModule } from './appointment/appointment.module.js';
+import { ServiceModule } from './service/service.module.js';
+import { WorkScheduleModule } from './work-schedule/work-schedule.module.js';
 
 @Module({
   imports: [
@@ -18,6 +20,8 @@ import { AppointmentModule } from './appointment/appointment.module.js';
     ProfileModule,
     AuditModule,
     AppointmentModule,
+    ServiceModule,
+    WorkScheduleModule,
   ],
   controllers: [AppController],
   providers: [AppService],

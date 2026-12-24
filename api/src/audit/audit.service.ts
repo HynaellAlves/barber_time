@@ -41,6 +41,19 @@ export class AuditService {
     return this.save('User', action, userId, user, permissions);
   }
 
+  recordService(userId: string, action: AuditAction, service: RecordWithId, permissions: string[]) {
+    return this.save('Service', action, userId, service, permissions);
+  }
+
+  recordWorkSchedule(
+    userId: string,
+    action: AuditAction,
+    schedule: RecordWithId,
+    permissions: string[],
+  ) {
+    return this.save('WorkSchedule', action, userId, schedule, permissions);
+  }
+
   private async save(
     entity: string,
     action: AuditAction,
@@ -54,15 +67,23 @@ export class AuditService {
         select: { email: true },
       });
 
+      // createMany em vez de create: create() sempre faz RETURNING, e o
+      // Postgres aplica a policy de SELECT da tabela sobre a linha retornada
+      // de um INSERT ... RETURNING. Como a maioria dos chamadores (ex.
+      // barbeiro) não tem 'audit.read', isso violava a RLS mesmo com o
+      // INSERT liberado. createMany não retorna a linha, então não aciona
+      // essa checagem.
       await withAuditContext(this.prisma, permissions, (tx) =>
-        tx.auditLog.create({
-          data: {
-            entity,
-            action,
-            userEmail: credential?.email ?? 'unknown',
-            entityId: record.id,
-            payload: record as Prisma.InputJsonValue,
-          },
+        tx.auditLog.createMany({
+          data: [
+            {
+              entity,
+              action,
+              userEmail: credential?.email ?? 'unknown',
+              entityId: record.id,
+              payload: record as Prisma.InputJsonValue,
+            },
+          ],
         }),
       );
     } catch (err) {
