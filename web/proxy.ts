@@ -4,11 +4,21 @@ import { NextRequest, NextResponse } from "next/server";
 // logout (trata o token como opcional, precisa funcionar mesmo sem um).
 const API_ROUTES_WITHOUT_CHECK = ["/api/auth/login", "/api/auth/logout"];
 
+// Prefixos de rotas publicas (telas de /consulta e /agendar, sem login):
+// consulta por codigo e todo o modulo de listagem/disponibilidade pra
+// montar o agendamento.
+const API_PREFIXES_WITHOUT_CHECK = ["/api/appointments/lookup/", "/api/public-booking/"];
+
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const token = request.cookies.get("token")?.value;
 
-  if (API_ROUTES_WITHOUT_CHECK.includes(pathname)) {
+  const isRotaPublica =
+    API_ROUTES_WITHOUT_CHECK.includes(pathname) ||
+    API_PREFIXES_WITHOUT_CHECK.some((prefix) => pathname.startsWith(prefix)) ||
+    (pathname === "/api/appointments" && request.method === "POST");
+
+  if (isRotaPublica) {
     return NextResponse.next();
   }
   if (!token) {
