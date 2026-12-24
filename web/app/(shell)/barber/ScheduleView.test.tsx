@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 
 const apiFetchMock = vi.fn();
 
@@ -39,8 +39,12 @@ describe("ScheduleView", () => {
     const { default: ScheduleView } = await import("./ScheduleView");
     render(<ScheduleView />);
 
-    expect(await screen.findByText("07:00")).toBeInTheDocument();
-  });
+    const eventButton = await screen.findByText("Hynaell Alves");
+    fireEvent.click(eventButton);
+
+    expect(await screen.findByText("11999999999")).toBeInTheDocument();
+    expect(screen.getByText("07:00 – 07:30")).toBeInTheDocument();
+  }, 10000);
 
   it("agrupa agendamento de madrugada no dia certo, usando a data em UTC", async () => {
     apiFetchMock.mockResolvedValue({
@@ -59,6 +63,9 @@ describe("ScheduleView", () => {
     const { default: ScheduleView } = await import("./ScheduleView");
     render(<ScheduleView />);
 
-    expect(await screen.findByText("00:30")).toBeInTheDocument();
-  });
+    const eventButton = await screen.findByText("Hynaell Alves");
+    fireEvent.click(eventButton);
+
+    expect(await screen.findByText("00:30 – 01:00")).toBeInTheDocument();
+  }, 10000);
 });

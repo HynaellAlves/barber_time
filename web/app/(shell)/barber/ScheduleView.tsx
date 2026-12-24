@@ -1,10 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { ChevronLeft, ChevronRight, CalendarDays } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { Calendar, dayjsLocalizer, type SlotInfo, type Event as CalendarEvent } from "react-big-calendar";
+import dayjs from "dayjs";
+import "dayjs/locale/pt-br";
+import { CalendarDays } from "lucide-react";
 import { apiFetch } from "@/app/lib/apiFetch";
+import Modal from "@/app/components/Modal";
 
-type ViewMode = "day" | "week";
+dayjs.locale("pt-br");
+
+const localizer = dayjsLocalizer(dayjs);
 
 type Appointment = {
   id: string;
@@ -14,61 +20,50 @@ type Appointment = {
   clientPhone: string;
 };
 
-function isSameDay(column: Date, appointmentStart: Date): boolean {
-  return (
-    column.getFullYear() === appointmentStart.getUTCFullYear() &&
-    column.getMonth() === appointmentStart.getUTCMonth() &&
-    column.getDate() === appointmentStart.getUTCDate()
+type AppointmentEvent = CalendarEvent & {
+  id: string;
+  clientPhone: string;
+  appointment: Appointment;
+};
+
+function toDisplayDate(iso: string): Date {
+  const d = new Date(iso);
+  return new Date(
+    d.getUTCFullYear(),
+    d.getUTCMonth(),
+    d.getUTCDate(),
+    d.getUTCHours(),
+    d.getUTCMinutes(),
+    d.getUTCSeconds(),
   );
 }
 
-function formatTime(iso: string): string {
-  return new Date(iso).toLocaleTimeString("pt-BR", {
-    hour: "2-digit",
-    minute: "2-digit",
-    timeZone: "UTC",
-  });
+function formatTime(date: Date): string {
+  return dayjs(date).format("HH:mm");
 }
 
-function startOfWeek(date: Date): Date {
-  const result = new Date(date);
-  const day = result.getDay();
-  result.setDate(result.getDate() - day);
-  result.setHours(0, 0, 0, 0);
-  return result;
+function isSameDay(a: Date, b: Date): boolean {
+  return (
+    a.getFullYear() === b.getFullYear() &&
+    a.getMonth() === b.getMonth() &&
+    a.getDate() === b.getDate()
+  );
 }
 
-function addDays(date: Date, amount: number): Date {
-  const result = new Date(date);
-  result.setDate(result.getDate() + amount);
-  return result;
-}
-
-function formatDay(date: Date): string {
-  return date.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
-}
-
-function formatRangeLabel(date: Date, viewMode: ViewMode): string {
-  if (viewMode === "day") {
-    return date.toLocaleDateString("pt-BR", {
-      weekday: "long",
-      day: "2-digit",
-      month: "long",
-      year: "numeric",
-    });
-  }
-
-  const start = startOfWeek(date);
-  const end = addDays(start, 6);
-  return `${formatDay(start)} – ${formatDay(end)} de ${end.toLocaleDateString("pt-BR", { year: "numeric" })}`;
+function EventCard({ event }: { event: AppointmentEvent }) {
+  return (
+    <div className="flex items-center gap-1 overflow-hidden text-xs leading-tight">
+      <span className="font-semibold">{formatTime(event.start as Date)}</span>
+      <span className="truncate">{event.title as string}</span>
+    </div>
+  );
 }
 
 export default function ScheduleView() {
-  const [viewMode, setViewMode] = useState<ViewMode>("week");
-  const [referenceDate, setReferenceDate] = useState(() => new Date());
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [selectedDay, setSelectedDay] = useState<Date | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -100,105 +95,38 @@ export default function ScheduleView() {
     };
   }, []);
 
-  function goToPrevious() {
-    setReferenceDate((current) => addDays(current, viewMode === "day" ? -1 : -7));
+  const events: AppointmentEvent[] = useMemo(
+    () =>
+      appointments.map((a) => ({
+        id: a.id,
+        title: a.clientName,
+        clientPhone: a.clientPhone,
+        appointment: a,
+        start: toDisplayDate(a.startAt),
+        end: toDisplayDate(a.endAt),
+      })),
+    [appointments],
+  );
+
+  const selectedDayAppointments = useMemo(() => {
+    if (!selectedDay) return [];
+
+    return events
+      .filter((e) => isSameDay(e.start as Date, selectedDay))
+      .map((e) => e.appointment)
+      .sort((a, b) => new Date(a.startAt).getTime() - new Date(b.startAt).getTime());
+  }, [events, selectedDay]);
+
+  function handleSelectSlot(slotInfo: SlotInfo) {
+    setSelectedDay(slotInfo.start);
   }
 
-  function goToNext() {
-    setReferenceDate((current) => addDays(current, viewMode === "day" ? 1 : 7));
+  function handleSelectEvent(event: AppointmentEvent) {
+    setSelectedDay(event.start as Date);
   }
-
-  function goToToday() {
-    setReferenceDate(new Date());
-  }
-
-  const weekDays = Array.from({ length: 7 }, (_, index) => addDays(startOfWeek(referenceDate), index));
-
-  const visibleDays = viewMode === "week" ? weekDays : [referenceDate];
-  const visibleAppointments = appointments
-    .filter((a) => visibleDays.some((day) => isSameDay(day, new Date(a.startAt))))
-    .sort((a, b) => new Date(a.startAt).getTime() - new Date(b.startAt).getTime());
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-3">
-          <button
-            onClick={goToPrevious}
-            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-muted-bg text-muted-foreground hover:text-foreground"
-            aria-label="Período anterior"
-          >
-            <ChevronLeft size={18} />
-          </button>
-          <span className="min-w-[14rem] text-center text-sm font-medium capitalize text-foreground sm:text-left">
-            {formatRangeLabel(referenceDate, viewMode)}
-          </span>
-          <button
-            onClick={goToNext}
-            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-muted-bg text-muted-foreground hover:text-foreground"
-            aria-label="Próximo período"
-          >
-            <ChevronRight size={18} />
-          </button>
-          <button
-            onClick={goToToday}
-            className="rounded-md border border-border-subtle px-3 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground"
-          >
-            Hoje
-          </button>
-        </div>
-
-        <div className="flex gap-1 rounded-md border border-border-subtle p-1">
-          {(["day", "week"] as const).map((mode) => (
-            <button
-              key={mode}
-              onClick={() => setViewMode(mode)}
-              className={`rounded px-3 py-1.5 text-xs font-medium transition-colors ${
-                viewMode === mode
-                  ? "bg-brand text-surface"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              {mode === "day" ? "Dia" : "Semana"}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {viewMode === "week" ? (
-        <div className="grid grid-cols-7 gap-2">
-          {weekDays.map((date) => {
-            const dayAppointments = appointments
-              .filter((a) => isSameDay(date, new Date(a.startAt)))
-              .sort((a, b) => new Date(a.startAt).getTime() - new Date(b.startAt).getTime());
-
-            return (
-              <div
-                key={date.toISOString()}
-                className="flex flex-col gap-2 rounded-xl border border-border-subtle bg-muted-bg p-3"
-              >
-                <span className="text-xs font-semibold capitalize text-muted-foreground">
-                  {date.toLocaleDateString("pt-BR", { weekday: "short" })}
-                </span>
-                <span className="text-sm font-bold text-foreground">{formatDay(date)}</span>
-
-                <div className="flex flex-col gap-1">
-                  {dayAppointments.map((a) => (
-                    <div
-                      key={a.id}
-                      className="rounded-md bg-brand/10 px-2 py-1 text-xs text-foreground"
-                    >
-                      <span className="font-semibold">{formatTime(a.startAt)}</span>{" "}
-                      <span className="truncate">{a.clientName}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      ) : null}
-
       {loading ? (
         <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border-subtle py-16 text-center text-muted-foreground">
           <p className="text-sm">Carregando agendamentos...</p>
@@ -207,29 +135,64 @@ export default function ScheduleView() {
         <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border-subtle py-16 text-center text-red-500">
           <p className="text-sm">{error}</p>
         </div>
-      ) : visibleAppointments.length === 0 ? (
+      ) : appointments.length === 0 ? (
         <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border-subtle py-16 text-center text-muted-foreground">
           <CalendarDays size={32} />
           <p className="text-sm">Nenhum agendamento ainda.</p>
         </div>
-      ) : viewMode === "day" ? (
-        <div className="flex flex-col gap-2">
-          {visibleAppointments.map((a) => (
-            <div
-              key={a.id}
-              className="flex items-center justify-between rounded-xl border border-border-subtle bg-muted-bg p-3"
-            >
-              <div className="flex flex-col">
-                <span className="text-sm font-bold text-foreground">{a.clientName}</span>
-                <span className="text-xs text-muted-foreground">{a.clientPhone}</span>
-              </div>
-              <span className="text-sm font-medium text-foreground">
-                {formatTime(a.startAt)} – {formatTime(a.endAt)}
-              </span>
-            </div>
-          ))}
+      ) : (
+        <div className="schedule-calendar h-[720px] rounded-2xl border border-border-subtle bg-muted-bg p-3">
+          <Calendar
+            localizer={localizer}
+            culture="pt-br"
+            events={events}
+            views={["month"]}
+            view="month"
+            selectable
+            onSelectSlot={handleSelectSlot}
+            onSelectEvent={handleSelectEvent}
+            messages={{
+              today: "Hoje",
+              previous: "Anterior",
+              next: "Próximo",
+              noEventsInRange: "Nenhum agendamento neste período.",
+            }}
+            components={{
+              event: EventCard,
+            }}
+          />
         </div>
-      ) : null}
+      )}
+
+      {selectedDay && (
+        <Modal variante="visualizacao" onClose={() => setSelectedDay(null)}>
+          <Modal.Cabecalho
+            title={dayjs(selectedDay).format("dddd, DD [de] MMMM").replace(/^./, (c) => c.toUpperCase())}
+          />
+          <Modal.Corpo>
+            {selectedDayAppointments.length === 0 ? (
+              <p className="text-sm text-muted-foreground">Nenhum agendamento neste dia.</p>
+            ) : (
+              <div className="flex flex-col gap-2">
+                {selectedDayAppointments.map((a) => (
+                  <div
+                    key={a.id}
+                    className="flex items-center justify-between rounded-xl border border-border-subtle bg-muted-bg p-3"
+                  >
+                    <div className="flex flex-col">
+                      <span className="text-sm font-bold text-foreground">{a.clientName}</span>
+                      <span className="text-xs text-muted-foreground">{a.clientPhone}</span>
+                    </div>
+                    <span className="text-sm font-medium text-foreground">
+                      {formatTime(toDisplayDate(a.startAt))} – {formatTime(toDisplayDate(a.endAt))}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </Modal.Corpo>
+        </Modal>
+      )}
     </div>
   );
 }
