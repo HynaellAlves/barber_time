@@ -8,14 +8,24 @@ function criarServico() {
     barbershopFindUnique: vi.fn().mockResolvedValue({ id: 'barb-1' }),
     userFindUnique: vi.fn().mockResolvedValue({ id: 'barber-1', role: 'BARBER' }),
     barbershopUserFindUnique: vi.fn().mockResolvedValue({ id: 'link-1' }),
+    serviceFindMany: vi.fn().mockResolvedValue([
+      { id: 'servico-1', price: 30 },
+      { id: 'servico-2', price: 50 },
+    ]),
     appointmentCreate: vi.fn().mockResolvedValue({ id: 'appt-1', lookupCode: 'ABCDEF' }),
+    appointmentServiceCreateMany: vi.fn().mockResolvedValue({ count: 2 }),
     appointmentFindFirst: vi.fn().mockResolvedValue({ id: 'appt-1' }),
     appointmentFindMany: vi.fn().mockResolvedValue([]),
     executeRawUnsafe: vi.fn().mockResolvedValue(undefined),
   };
 
   const tx = {
-    appointment: { findFirst: mocks.appointmentFindFirst, findMany: mocks.appointmentFindMany },
+    appointment: {
+      create: mocks.appointmentCreate,
+      findFirst: mocks.appointmentFindFirst,
+      findMany: mocks.appointmentFindMany,
+    },
+    appointmentService: { createMany: mocks.appointmentServiceCreateMany },
     $executeRawUnsafe: mocks.executeRawUnsafe,
   };
 
@@ -23,7 +33,7 @@ function criarServico() {
     barbershop: { findUnique: mocks.barbershopFindUnique },
     user: { findUnique: mocks.userFindUnique },
     barbershopUser: { findUnique: mocks.barbershopUserFindUnique },
-    appointment: { create: mocks.appointmentCreate },
+    service: { findMany: mocks.serviceFindMany },
     $transaction: vi.fn().mockImplementation((fn: (tx: unknown) => unknown) => fn(tx)),
   } as unknown as PrismaService;
 
@@ -38,6 +48,7 @@ const DADOS_VALIDOS = {
   clientName: 'Cliente Teste',
   clientPhone: '11999999999',
   clientEmail: 'cliente@teste.com',
+  serviceIds: ['servico-1', 'servico-2'],
 };
 
 describe('AppointmentService.create', () => {
@@ -52,12 +63,53 @@ describe('AppointmentService.create', () => {
     expect(result).toEqual({ id: 'appt-1', lookupCode: 'ABCDEF' });
   });
 
+  it('seta app.lookup_code com o mesmo codigo usado no insert', async () => {
+    const { servico, mocks } = criarServico();
+
+    await servico.create(DADOS_VALIDOS);
+
+    const chamadaSet = mocks.executeRawUnsafe.mock.calls[0][0] as string;
+    expect(chamadaSet).toMatch(/^SET LOCAL app\.lookup_code = '.+'$/);
+
+    const codigoUsado = chamadaSet.match(/'(.+)'/)?.[1];
+    const dadosInsert = mocks.appointmentCreate.mock.calls[0][0].data;
+    expect(dadosInsert.lookupCode).toBe(codigoUsado);
+  });
+
+  it('cria as linhas de AppointmentService com o preco atual de cada servico', async () => {
+    const { servico, mocks } = criarServico();
+
+    await servico.create(DADOS_VALIDOS);
+
+    expect(mocks.appointmentServiceCreateMany).toHaveBeenCalledWith({
+      data: [
+        { appointmentId: 'appt-1', serviceId: 'servico-1', price: 30 },
+        { appointmentId: 'appt-1', serviceId: 'servico-2', price: 50 },
+      ],
+    });
+  });
+
   it('rejeita quando startAt nao e anterior a endAt', async () => {
     const { servico } = criarServico();
 
     await expect(
       servico.create({ ...DADOS_VALIDOS, startAt: '2026-12-21T11:00:00.000Z', endAt: '2026-12-21T10:00:00.000Z' }),
     ).rejects.toThrow(BadRequestException);
+  });
+
+  it('rejeita quando serviceIds esta vazio', async () => {
+    const { servico } = criarServico();
+
+    await expect(servico.create({ ...DADOS_VALIDOS, serviceIds: [] })).rejects.toThrow(
+      BadRequestException,
+    );
+  });
+
+  it('rejeita quando um dos serviceIds e invalido para a barbershop', async () => {
+    const { servico, mocks } = criarServico();
+    mocks.serviceFindMany.mockResolvedValueOnce([{ id: 'servico-1', price: 30 }]);
+
+    await expect(servico.create(DADOS_VALIDOS)).rejects.toThrow(BadRequestException);
   });
 
   it('rejeita quando a barbershop nao existe', async () => {

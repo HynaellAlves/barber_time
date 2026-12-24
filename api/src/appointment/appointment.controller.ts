@@ -13,6 +13,7 @@ interface CreateAppointmentBody {
   clientName: string;
   clientPhone: string;
   clientEmail: string;
+  serviceIds: string[];
 }
 
 @Controller('appointments')

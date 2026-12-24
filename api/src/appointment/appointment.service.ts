@@ -12,6 +12,7 @@ interface CreateAppointmentInput {
   clientName: string;
   clientPhone: string;
   clientEmail: string;
+  serviceIds: string[];
 }
 
 const MAX_LOOKUP_CODE_ATTEMPTS = 5;
@@ -26,6 +27,10 @@ export class AppointmentService {
 
     if (startAt >= endAt) {
       throw new BadRequestException('startAt deve ser anterior a endAt.');
+    }
+
+    if (!data.serviceIds || data.serviceIds.length === 0) {
+      throw new BadRequestException('Informe ao menos um serviço.');
     }
 
     const barbershop = await this.prisma.barbershop.findUnique({
@@ -47,19 +52,46 @@ export class AppointmentService {
       throw new BadRequestException('O barbeiro informado não pertence a essa barbershop.');
     }
 
+    const services = await this.prisma.service.findMany({
+      where: {
+        id: { in: data.serviceIds },
+        barbershopId: data.barbershopId,
+        deactivatedAt: null,
+      },
+    });
+    if (services.length !== data.serviceIds.length) {
+      throw new BadRequestException(
+        'Um ou mais serviços informados são inválidos para essa barbershop.',
+      );
+    }
+
     for (let attempt = 0; attempt < MAX_LOOKUP_CODE_ATTEMPTS; attempt++) {
+      const lookupCode = generateLookupCode();
+
       try {
-        return await this.prisma.appointment.create({
-          data: {
-            barbershopId: data.barbershopId,
-            barberId: data.barberId,
-            startAt,
-            endAt,
-            clientName: data.clientName,
-            clientPhone: data.clientPhone,
-            clientEmail: data.clientEmail,
-            lookupCode: generateLookupCode(),
-          },
+        return await withLookupCode(this.prisma, lookupCode, async (tx) => {
+          const appointment = await tx.appointment.create({
+            data: {
+              barbershopId: data.barbershopId,
+              barberId: data.barberId,
+              startAt,
+              endAt,
+              clientName: data.clientName,
+              clientPhone: data.clientPhone,
+              clientEmail: data.clientEmail,
+              lookupCode,
+            },
+          });
+
+          await tx.appointmentService.createMany({
+            data: services.map((service) => ({
+              appointmentId: appointment.id,
+              serviceId: service.id,
+              price: service.price,
+            })),
+          });
+
+          return appointment;
         });
       } catch (err) {
         const isCollision =
