@@ -79,7 +79,7 @@ describe("AgendarForm", () => {
     expect(await screen.findByRole("button", { name: "Barbearia Teste" })).toBeInTheDocument();
   });
 
-  it("mostra estado de carregamento enquanto busca as barbearias", async () => {
+  it("mostra o overlay de carregamento em bloco enquanto busca as barbearias", async () => {
     let resolver: (value: Response) => void = () => {};
     vi.stubGlobal(
       "fetch",
@@ -92,10 +92,11 @@ describe("AgendarForm", () => {
     );
 
     render(<AgendarForm />);
-    expect(screen.getByText("Carregando barbearias…")).toBeInTheDocument();
+    expect(screen.getByRole("status", { name: "Carregando" })).toBeInTheDocument();
 
     resolver({ ok: true, json: async () => BARBERSHOPS } as Response);
     expect(await screen.findByRole("button", { name: "Barbearia Teste" })).toBeInTheDocument();
+    expect(screen.queryByRole("status", { name: "Carregando" })).not.toBeInTheDocument();
   });
 
   it("botao Continuar fica desabilitado ate escolher uma barbearia", async () => {
@@ -105,6 +106,72 @@ describe("AgendarForm", () => {
     expect(screen.getByRole("button", { name: /Continuar/ })).toBeDisabled();
     await userEvent.click(screen.getByRole("button", { name: "Barbearia Teste" }));
     expect(screen.getByRole("button", { name: /Continuar/ })).toBeEnabled();
+  });
+
+  it("mostra o overlay de carregamento em bloco ao buscar barbeiros e servicos", async () => {
+    let resolverBarbers: (value: Response) => void = () => {};
+    let resolverServices: (value: Response) => void = () => {};
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url.endsWith("/barbers")) {
+          return new Promise<Response>((resolve) => {
+            resolverBarbers = resolve;
+          });
+        }
+        if (url.endsWith("/services")) {
+          return new Promise<Response>((resolve) => {
+            resolverServices = resolve;
+          });
+        }
+        return Promise.resolve({ ok: true, json: async () => BARBERSHOPS } as Response);
+      }),
+    );
+
+    render(<AgendarForm />);
+    await userEvent.click(await screen.findByRole("button", { name: "Barbearia Teste" }));
+    await userEvent.click(screen.getByRole("button", { name: /Continuar/ }));
+
+    expect(screen.getByRole("status", { name: "Carregando" })).toBeInTheDocument();
+
+    resolverBarbers({ ok: true, json: async () => BARBERS } as Response);
+    resolverServices({ ok: true, json: async () => SERVICES } as Response);
+
+    expect(await screen.findByRole("button", { name: "João" })).toBeInTheDocument();
+    expect(screen.queryByRole("status", { name: "Carregando" })).not.toBeInTheDocument();
+  });
+
+  it("mostra o overlay de carregamento em bloco ao buscar horarios disponiveis", async () => {
+    render(<AgendarForm />);
+    await userEvent.click(await screen.findByRole("button", { name: "Barbearia Teste" }));
+    await userEvent.click(screen.getByRole("button", { name: /Continuar/ }));
+    await userEvent.click(await screen.findByRole("button", { name: "João" }));
+    await userEvent.click(screen.getByRole("button", { name: /Continuar/ }));
+    await screen.findByText("Corte (30min)");
+    await userEvent.click(screen.getByRole("checkbox"));
+    await userEvent.click(screen.getByRole("button", { name: /Continuar/ }));
+
+    let resolverSlots: (value: Response) => void = () => {};
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        () =>
+          new Promise<Response>((resolve) => {
+            resolverSlots = resolve;
+          }),
+      ),
+    );
+
+    const inputData = screen.getByDisplayValue("");
+    await userEvent.type(inputData, "2099-06-15");
+    await userEvent.click(screen.getByRole("button", { name: "Ver horários disponíveis" }));
+
+    expect(screen.getByRole("status", { name: "Carregando" })).toBeInTheDocument();
+
+    resolverSlots({ ok: true, json: async () => SLOTS } as Response);
+    expect(await screen.findByRole("button", { name: /^\d{2}:\d{2}$/ })).toBeInTheDocument();
+    expect(screen.queryByRole("status", { name: "Carregando" })).not.toBeInTheDocument();
   });
 
   it("percorre o fluxo completo e confirma o agendamento", async () => {

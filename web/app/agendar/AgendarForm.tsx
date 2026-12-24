@@ -51,6 +51,7 @@ export default function AgendarForm() {
   async function confirmarBarbershop() {
     if (!barbershopId) return;
     setErro("");
+    setEtapa(2);
     setLoading(true);
     try {
       const [resBarbers, resServices] = await Promise.all([
@@ -59,7 +60,6 @@ export default function AgendarForm() {
       ]);
       setBarbers((await resBarbers.json()) ?? []);
       setServices((await resServices.json()) ?? []);
-      setEtapa(2);
     } catch {
       setErro("Erro ao carregar barbeiros e serviços. Tente novamente.");
     } finally {
@@ -163,6 +163,16 @@ export default function AgendarForm() {
 
   return (
     <div className="relative w-full max-w-md rounded-2xl border border-border-subtle bg-background/90 p-10 shadow-2xl backdrop-blur-xl">
+      {loading && (
+        <div
+          role="status"
+          aria-label="Carregando"
+          className="absolute inset-0 z-10 flex items-center justify-center rounded-2xl bg-background/80 backdrop-blur-sm"
+        >
+          <Scissors size={32} className="animate-spin text-black dark:text-brand" />
+        </div>
+      )}
+
       <div className="flex items-center gap-3">
         <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-brand-strong/70 text-brand-strong">
           <Scissors size={22} />
@@ -181,10 +191,6 @@ export default function AgendarForm() {
             Escolha a barbearia
           </span>
 
-          {loading && barbershops.length === 0 && (
-            <p className="text-sm text-muted-foreground">Carregando barbearias…</p>
-          )}
-
           {barbershops.map((b) => (
             <button
               key={b.id}
@@ -200,8 +206,7 @@ export default function AgendarForm() {
           ))}
 
           <Button
-            disabled={!barbershopId}
-            loading={loading && barbershops.length > 0}
+            disabled={!barbershopId || loading}
             onClick={confirmarBarbershop}
             className="mt-2 w-full rounded-md !bg-brand-strong py-2.5 text-sm font-medium !text-white hover:!bg-brand-stronger"
           >
@@ -213,6 +218,7 @@ export default function AgendarForm() {
       {etapa === 2 && (
         <div className="mt-8 flex flex-col gap-2">
           <span className="text-xs font-medium text-muted-foreground">Escolha o barbeiro</span>
+
           {barbers.map((b) => (
             <button
               key={b.id}
@@ -228,7 +234,7 @@ export default function AgendarForm() {
           ))}
 
           <Button
-            disabled={!barberId}
+            disabled={!barberId || loading}
             onClick={confirmarBarber}
             className="mt-2 w-full rounded-md !bg-brand-strong py-2.5 text-sm font-medium !text-white hover:!bg-brand-stronger"
           >
@@ -243,6 +249,7 @@ export default function AgendarForm() {
       {etapa === 3 && (
         <div className="mt-8 flex flex-col gap-3">
           <span className="text-xs font-medium text-muted-foreground">Escolha os serviços</span>
+
           {services.map((s) => (
             <label
               key={s.id}
@@ -297,8 +304,7 @@ export default function AgendarForm() {
           />
           <Button
             onClick={buscarHorarios}
-            disabled={!date}
-            loading={loading}
+            disabled={!date || loading}
             className="w-full rounded-md !bg-brand-strong py-2.5 text-sm font-medium !text-white hover:!bg-brand-stronger"
           >
             Ver horários disponíveis
@@ -351,7 +357,7 @@ export default function AgendarForm() {
           <Button
             type="submit"
             icon={Check}
-            loading={loading}
+            disabled={loading}
             className="mt-2 w-full rounded-md !bg-brand-strong py-2.5 text-sm font-medium !text-white hover:!bg-brand-stronger"
           >
             Confirmar agendamento
