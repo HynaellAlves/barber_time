@@ -1,5 +1,5 @@
-import type { Prisma } from '../generated/prisma/client.js';
 import type { PrismaService } from '../prisma/prisma.service.js';
+import type { Tx } from '../prisma/types.js';
 import { withPermissions } from '../prisma/with-permissions.js';
 
 /**
@@ -9,7 +9,7 @@ import { withPermissions } from '../prisma/with-permissions.js';
 export function withUserContext<T>(
   prisma: PrismaService,
   permissions: string[],
-  fn: (tx: Prisma.TransactionClient) => Promise<T>,
+  fn: (tx: Tx) => PromiseLike<T>,
 ): Promise<T> {
   return withPermissions(prisma, permissions, fn);
 }

@@ -1,7 +1,9 @@
-import { PrismaPg } from '@prisma/adapter-pg';
+import postgres from '@prisma/orm-postgres/runtime';
+import { contractFromJson } from '@prisma/orm-postgres/static';
 import * as argon2 from 'argon2';
-import { PrismaClient } from './generated/prisma/client.js';
+import contractJson from '../prisma/contract.json' with { type: 'json' };
 import { assignHomePermission } from './permission/assign-home-permission.js';
+import type { Contract } from './prisma/types.js';
 
 try {
   process.loadEnvFile('.env');
@@ -51,92 +53,94 @@ async function main() {
     throw new Error('SEED_ADMIN_EMAIL e SEED_ADMIN_PASSWORD são obrigatórios.');
   }
 
-  const prisma = new PrismaClient({
-    adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
+  const db = postgres({
+    contract: contractFromJson<Contract>(contractJson),
+    url: process.env.DATABASE_URL,
   });
 
-  for (const permission of PERMISSION_CATALOG) {
-    await prisma.permission.upsert({
-      where: { key: permission.key },
-      update: { description: permission.description },
-      create: permission,
-    });
-  }
-
-  for (const profile of PROFILE_CATALOG) {
-    await prisma.profile.upsert({
-      where: { role: profile.role },
-      update: { description: profile.description },
-      create: profile,
-    });
-  }
-
-  const user = await prisma.user.findFirst({
-    where: { credential: { email } },
-  });
-
-  if (!user) {
-    const passwordHash = await argon2.hash(password);
-    const newUser = await prisma.user.create({
-      data: {
-        name: 'Admin',
-        role: 'ADMIN',
-        credential: { create: { email, password: passwordHash } },
-      },
-    });
-    console.log(`Admin inicial criado: ${newUser.id} (${email})`);
-  } else {
-    console.log(`Já existe um usuário com o email ${email}.`);
-  }
-
-  const adminProfile = await prisma.profile.findUniqueOrThrow({ where: { role: 'ADMIN' } });
-  const permissions = await prisma.permission.findMany();
-  for (const permission of permissions) {
-    if (permission.key.startsWith('home.')) continue;
-
-    await prisma.profilePermission.upsert({
-      where: { profileId_permissionId: { profileId: adminProfile.id, permissionId: permission.id } },
-      update: {},
-      create: { profileId: adminProfile.id, permissionId: permission.id },
-    });
-  }
-
-  console.log('Permissões do catálogo garantidas para o profile ADMIN.');
-
-  const profiles = await prisma.profile.findMany();
-
-  for (const profile of profiles) {
-    await assignHomePermission(prisma, profile.id, profile.role);
-  }
-
-  const barberProfile = profiles.find((p) => p.role === 'BARBER');
-  if (barberProfile) {
-    const schedulePermission = await prisma.permission.findUniqueOrThrow({ where: { key: 'schedule.read' } });
-    await prisma.profilePermission.upsert({
-      where: { profileId_permissionId: { profileId: barberProfile.id, permissionId: schedulePermission.id } },
-      update: {},
-      create: { profileId: barberProfile.id, permissionId: schedulePermission.id },
-    });
-
-    const barberOwnKeys = [
-      'services.readown',
-      'services.createown',
-      'services.editown',
-      'schedules.readown',
-      'schedules.editown',
-    ];
-    for (const key of barberOwnKeys) {
-      const permission = await prisma.permission.findUniqueOrThrow({ where: { key } });
-      await prisma.profilePermission.upsert({
-        where: { profileId_permissionId: { profileId: barberProfile.id, permissionId: permission.id } },
-        update: {},
-        create: { profileId: barberProfile.id, permissionId: permission.id },
+  await db.transaction(async (tx) => {
+    for (const permission of PERMISSION_CATALOG) {
+      await tx.orm.public.Permission.upsert({
+        create: permission,
+        update: { description: permission.description },
+        conflictOn: ['key'],
       });
     }
-  }
 
-  console.log('Permissões de home/agenda garantidas para ADMIN e BARBER.');
-  await prisma.$disconnect();
+    for (const profile of PROFILE_CATALOG) {
+      await tx.orm.public.Profile.upsert({
+        create: profile,
+        update: { description: profile.description },
+        conflictOn: ['role'],
+      });
+    }
+
+    const user = await tx.orm.public.User.where((u) =>
+      u.credential.some((c) => c.email.eq(email)),
+    ).first();
+
+    if (!user) {
+      const passwordHash = await argon2.hash(password);
+      const newUser = await tx.orm.public.User.create({
+        name: 'Admin',
+        role: 'ADMIN',
+        credential: (credential) => credential.create({ email, password: passwordHash }),
+      });
+      console.log(`Admin inicial criado: ${newUser.id} (${email})`);
+    } else {
+      console.log(`Já existe um usuário com o email ${email}.`);
+    }
+
+    const adminProfile = await tx.orm.public.Profile.where({ role: 'ADMIN' }).firstOrThrow();
+    const permissions = await tx.orm.public.Permission.all();
+    for (const permission of permissions) {
+      if (permission.key.startsWith('home.')) continue;
+
+      await tx.orm.public.ProfilePermission.upsert({
+        create: { profileId: adminProfile.id, permissionId: permission.id },
+        update: {},
+        conflictOn: ['profileId', 'permissionId'],
+      });
+    }
+
+    console.log('Permissões do catálogo garantidas para o profile ADMIN.');
+
+    const profiles = await tx.orm.public.Profile.all();
+
+    for (const profile of profiles) {
+      await assignHomePermission(tx, profile.id, profile.role);
+    }
+
+    const barberProfile = profiles.find((p) => p.role === 'BARBER');
+    if (barberProfile) {
+      const schedulePermission = await tx.orm.public.Permission.where({ key: 'schedule.read' }).firstOrThrow();
+      await tx.orm.public.ProfilePermission.upsert({
+        create: { profileId: barberProfile.id, permissionId: schedulePermission.id },
+        update: {},
+        conflictOn: ['profileId', 'permissionId'],
+      });
+
+      const barberOwnKeys = [
+        'services.readown',
+        'services.createown',
+        'services.editown',
+        'schedules.readown',
+        'schedules.editown',
+      ];
+      for (const key of barberOwnKeys) {
+        const permission = await tx.orm.public.Permission.where({ key }).firstOrThrow();
+        await tx.orm.public.ProfilePermission.upsert({
+          create: { profileId: barberProfile.id, permissionId: permission.id },
+          update: {},
+          conflictOn: ['profileId', 'permissionId'],
+        });
+      }
+    }
+
+    console.log('Permissões de home/agenda garantidas para ADMIN e BARBER.');
+  });
+
+  await db.close();
 }
 
 main().catch((err) => {

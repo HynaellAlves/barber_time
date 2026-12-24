@@ -2,40 +2,62 @@ import { BadRequestException } from '@nestjs/common';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { PublicBookingService } from './public-booking.service.js';
 import type { PrismaService } from '../prisma/prisma.service.js';
+import { criarTxMock } from '../test/prisma-mock.js';
 
 function criarServico() {
+  const { tx: txBase, query } = criarTxMock();
+
   const mocks = {
-    barbershopFindMany: vi.fn().mockResolvedValue([{ id: 'barb-1', name: 'Barbearia 1' }]),
-    barbershopUserFindMany: vi.fn().mockResolvedValue([
-      { user: { id: 'barber-1', name: 'Barbeiro 1' } },
-    ]),
-    serviceFindMany: vi.fn().mockResolvedValue([
+    barbershopSelect: vi.fn(),
+    barbershopAll: vi.fn().mockResolvedValue([{ id: 'barb-1', name: 'Barbearia 1' }]),
+    barbershopUserWhere: vi.fn(),
+    barbershopUserInclude: vi.fn(),
+    barbershopUserAll: vi.fn().mockResolvedValue([{ user: { id: 'barber-1', name: 'Barbeiro 1' } }]),
+    serviceWhere: vi.fn(),
+    serviceSelect: vi.fn(),
+    serviceAll: vi.fn().mockResolvedValue([
       { id: 'servico-1', name: 'Corte', durationMinutes: 30, price: 30 },
     ]),
-    workScheduleFindUnique: vi.fn().mockResolvedValue({
+    workScheduleWhere: vi.fn(),
+    workScheduleFirst: vi.fn().mockResolvedValue({
       barbershopId: 'barb-1',
-      startTime: new Date('1970-01-01T09:00:00.000Z'),
-      endTime: new Date('1970-01-01T12:00:00.000Z'),
+      startTime: '09:00:00',
+      endTime: '12:00:00',
       closed: false,
       slotIntervalMinutes: 30,
     }),
-    appointmentFindMany: vi.fn().mockResolvedValue([]),
-    executeRawUnsafe: vi.fn().mockResolvedValue(undefined),
+    appointmentWhere: vi.fn(),
+    appointmentSelect: vi.fn(),
+    appointmentAll: vi.fn().mockResolvedValue([]),
+    query,
   };
 
-  const tx = {
-    appointment: { findMany: mocks.appointmentFindMany },
-    $executeRawUnsafe: mocks.executeRawUnsafe,
+  mocks.barbershopSelect.mockReturnValue({ all: mocks.barbershopAll });
+  mocks.barbershopUserWhere.mockReturnValue({ include: mocks.barbershopUserInclude });
+  mocks.barbershopUserInclude.mockReturnValue({ all: mocks.barbershopUserAll });
+  mocks.serviceWhere.mockReturnValue({ select: mocks.serviceSelect });
+  mocks.serviceSelect.mockReturnValue({ all: mocks.serviceAll });
+  mocks.workScheduleWhere.mockReturnValue({ first: mocks.workScheduleFirst });
+  mocks.appointmentWhere.mockReturnValue({ select: mocks.appointmentSelect });
+  mocks.appointmentSelect.mockReturnValue({ all: mocks.appointmentAll });
+
+  const orm = {
+    public: {
+      Barbershop: { select: mocks.barbershopSelect },
+      BarbershopUser: { where: mocks.barbershopUserWhere },
+      Service: { where: mocks.serviceWhere },
+      WorkSchedule: { where: mocks.workScheduleWhere },
+      Appointment: { where: mocks.appointmentWhere },
+    },
   };
+
+  const tx = { ...txBase, orm };
 
   const prisma = {
-    barbershop: { findMany: mocks.barbershopFindMany },
-    barbershopUser: {
-      findMany: mocks.barbershopUserFindMany,
+    db: {
+      orm,
+      transaction: vi.fn().mockImplementation((fn: (tx: unknown) => unknown) => fn(tx)),
     },
-    service: { findMany: mocks.serviceFindMany },
-    workSchedule: { findUnique: mocks.workScheduleFindUnique },
-    $transaction: vi.fn().mockImplementation((fn: (tx: unknown) => unknown) => fn(tx)),
   } as unknown as PrismaService;
 
   return { servico: new PublicBookingService(prisma), mocks };
@@ -52,19 +74,15 @@ describe('PublicBookingService', () => {
     const { servico, mocks } = criarServico();
     const resultado = await servico.findBarbershops();
     expect(resultado).toEqual([{ id: 'barb-1', name: 'Barbearia 1' }]);
-    expect(mocks.barbershopFindMany).toHaveBeenCalledWith({
-      select: { id: true, name: true },
-    });
+    expect(mocks.barbershopSelect).toHaveBeenCalledWith('id', 'name');
   });
 
   it('findBarbers lista barbeiros ativos vinculados à barbearia', async () => {
     const { servico, mocks } = criarServico();
     const resultado = await servico.findBarbers('barb-1');
     expect(resultado).toEqual([{ id: 'barber-1', name: 'Barbeiro 1' }]);
-    expect(mocks.barbershopUserFindMany).toHaveBeenCalledWith({
-      where: { barbershopId: 'barb-1', user: { role: 'BARBER', deactivatedAt: null } },
-      select: { user: { select: { id: true, name: true } } },
-    });
+    expect(mocks.barbershopUserWhere).toHaveBeenCalled();
+    expect(mocks.barbershopUserInclude).toHaveBeenCalledWith('user', expect.any(Function));
   });
 
   it('findServices lista serviços ativos da barbearia', async () => {
@@ -73,10 +91,8 @@ describe('PublicBookingService', () => {
     expect(resultado).toEqual([
       { id: 'servico-1', name: 'Corte', durationMinutes: 30, price: 30 },
     ]);
-    expect(mocks.serviceFindMany).toHaveBeenCalledWith({
-      where: { barbershopId: 'barb-1', deactivatedAt: null },
-      select: { id: true, name: true, durationMinutes: true, price: true },
-    });
+    expect(mocks.serviceWhere).toHaveBeenCalledWith({ barbershopId: 'barb-1', deactivatedAt: null });
+    expect(mocks.serviceSelect).toHaveBeenCalledWith('id', 'name', 'durationMinutes', 'price');
   });
 
   it('findAvailability gera horários livres dentro do expediente', async () => {
@@ -95,9 +111,9 @@ describe('PublicBookingService', () => {
 
   it('findAvailability retorna vazio quando o dia está fechado', async () => {
     const { servico, mocks } = criarServico();
-    mocks.workScheduleFindUnique.mockResolvedValue({
-      startTime: new Date('1970-01-01T09:00:00.000Z'),
-      endTime: new Date('1970-01-01T12:00:00.000Z'),
+    mocks.workScheduleFirst.mockResolvedValue({
+      startTime: '09:00:00',
+      endTime: '12:00:00',
       closed: true,
     });
     const resultado = await servico.findAvailability('barb-1', 'barber-1', FUTURO, 'SEG', 30);
@@ -106,14 +122,14 @@ describe('PublicBookingService', () => {
 
   it('findAvailability retorna vazio quando não existe expediente cadastrado', async () => {
     const { servico, mocks } = criarServico();
-    mocks.workScheduleFindUnique.mockResolvedValue(null);
+    mocks.workScheduleFirst.mockResolvedValue(null);
     const resultado = await servico.findAvailability('barb-1', 'barber-1', FUTURO, 'SEG', 30);
     expect(resultado).toEqual([]);
   });
 
   it('findAvailability remove candidatos que colidem com agendamento existente', async () => {
     const { servico, mocks } = criarServico();
-    mocks.appointmentFindMany.mockResolvedValue([
+    mocks.appointmentAll.mockResolvedValue([
       { startAt: new Date(`${FUTURO}T10:00:00.000Z`), endAt: new Date(`${FUTURO}T10:30:00.000Z`) },
     ]);
     const resultado = await servico.findAvailability('barb-1', 'barber-1', FUTURO, 'SEG', 30);
@@ -131,17 +147,20 @@ describe('PublicBookingService', () => {
     const { servico, mocks } = criarServico();
     await servico.findAvailability('barb-1', 'barber-1', FUTURO, 'SEG', 30);
 
-    expect(mocks.executeRawUnsafe).toHaveBeenCalledWith(
-      "SET LOCAL app.public_booking = 'true'",
+    expect(mocks.query).toHaveBeenCalledWith(
+      expect.objectContaining({
+        strings: expect.arrayContaining([expect.stringContaining("set_config('app.public_booking', ")]),
+        values: ['true'],
+      }),
     );
   });
 
   it('findAvailability rejeita quando o barbeiro não está vinculado à barbearia', async () => {
     const { servico, mocks } = criarServico();
-    mocks.workScheduleFindUnique.mockResolvedValue({
+    mocks.workScheduleFirst.mockResolvedValue({
       barbershopId: 'outra-barbearia',
-      startTime: new Date('1970-01-01T09:00:00.000Z'),
-      endTime: new Date('1970-01-01T12:00:00.000Z'),
+      startTime: '09:00:00',
+      endTime: '12:00:00',
       closed: false,
       slotIntervalMinutes: 30,
     });
@@ -168,10 +187,10 @@ describe('PublicBookingService', () => {
   it('findAvailability descarta horários que já passaram quando a data é hoje', async () => {
     const { servico, mocks } = criarServico();
     const hoje = new Date().toISOString().slice(0, 10);
-    mocks.workScheduleFindUnique.mockResolvedValue({
+    mocks.workScheduleFirst.mockResolvedValue({
       barbershopId: 'barb-1',
-      startTime: new Date('1970-01-01T00:00:00.000Z'),
-      endTime: new Date('1970-01-01T23:30:00.000Z'),
+      startTime: '00:00:00',
+      endTime: '23:30:00',
       closed: false,
       slotIntervalMinutes: 30,
     });

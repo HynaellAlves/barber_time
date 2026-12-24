@@ -1,6 +1,6 @@
 # Diretrizes do Projeto
 
-Última atualização: 2026-12-12 (adicionada dependência de ícones: lucide-react)
+Última atualização: 2026-12-24 (atualização para Prisma 8, agora versão estável)
 
 OBRIGATÓRIO: o agente (Claude Code ou qualquer outro agente de IA atuando neste projeto) deve ler este arquivo por completo antes de qualquer execução, e seguir estritamente todas as regras aqui definidas. Nenhuma ação deve ferir o que está descrito abaixo.
 
@@ -19,11 +19,11 @@ Este arquivo nunca pode ser alterado sem confirmação explícita do dono do pro
   - Frontend: Next.js 16.
   - Backend: NestJS, versão mais recente estável compatível com Node.js 24.
   - Banco de dados: PostgreSQL (hospedado no Render).
-  - ORM: Prisma 7 (versão estável; a versão 8 ainda é release candidate e não deve ser usada).
+  - ORM: Prisma 8 (versão estável).
   - Hospedagem do frontend: Vercel.
   - Hospedagem do backend: Render (build nativo, sem Docker).
   - Autenticação: argon2 (hash de senha) e @nestjs/jwt (emissão de JWT).
-  - Conexão com o banco (Prisma 7): @prisma/adapter-pg e pg (driver adapter obrigatório).
+  - Conexão com o banco: cliente nativo do Prisma 8 (@prisma/orm-postgres), sem driver adapter (padrão descontinuado na v8).
   - Ícones (frontend): lucide-react.
 
 ## Comunicação

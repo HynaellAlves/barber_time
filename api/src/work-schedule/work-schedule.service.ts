@@ -1,7 +1,6 @@
 import { ForbiddenException, Injectable } from '@nestjs/common';
-import type { Weekday } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { isRecordNotFound } from '../prisma/record-not-found.js';
+import type { Weekday } from '../prisma/types.js';
 import { withWorkScheduleContext } from './with-work-schedule-context.js';
 
 interface UpdateWorkScheduleInput {
@@ -11,8 +10,8 @@ interface UpdateWorkScheduleInput {
   slotIntervalMinutes?: number;
 }
 
-function parseTime(hhmm: string): Date {
-  return new Date(`1970-01-01T${hhmm}:00Z`);
+function parseTime(hhmm: string): string {
+  return `${hhmm}:00`;
 }
 
 @Injectable()
@@ -21,10 +20,10 @@ export class WorkScheduleService {
 
   findAll(targetUserId: string, permissions: string[], callerUserId: string) {
     return withWorkScheduleContext(this.prisma, permissions, callerUserId, (tx) =>
-      tx.workSchedule.findMany({
-        where: { userId: targetUserId },
-        orderBy: { weekday: 'asc' },
-      }),
+      tx.orm.public.WorkSchedule
+        .where({ userId: targetUserId })
+        .orderBy((w) => w.weekday.asc())
+        .all(),
     );
   }
 
@@ -35,25 +34,20 @@ export class WorkScheduleService {
     permissions: string[],
     callerUserId: string,
   ) {
-    try {
-      return await withWorkScheduleContext(this.prisma, permissions, callerUserId, (tx) =>
-        tx.workSchedule.update({
-          where: { userId_weekday: { userId: targetUserId, weekday } },
-          data: {
-            ...(data.startTime ? { startTime: parseTime(data.startTime) } : {}),
-            ...(data.endTime ? { endTime: parseTime(data.endTime) } : {}),
-            ...(data.closed !== undefined ? { closed: data.closed } : {}),
-            ...(data.slotIntervalMinutes !== undefined
-              ? { slotIntervalMinutes: data.slotIntervalMinutes }
-              : {}),
-          },
-        }),
-      );
-    } catch (err) {
-      if (isRecordNotFound(err)) {
-        throw new ForbiddenException('Permissão insuficiente.');
-      }
-      throw err;
+    const result = await withWorkScheduleContext(this.prisma, permissions, callerUserId, (tx) =>
+      tx.orm.public.WorkSchedule.where({ userId: targetUserId, weekday }).updateFirst({
+        ...(data.startTime ? { startTime: parseTime(data.startTime) } : {}),
+        ...(data.endTime ? { endTime: parseTime(data.endTime) } : {}),
+        ...(data.closed !== undefined ? { closed: data.closed } : {}),
+        ...(data.slotIntervalMinutes !== undefined
+          ? { slotIntervalMinutes: data.slotIntervalMinutes }
+          : {}),
+      }),
+    );
+
+    if (result === null) {
+      throw new ForbiddenException('Permissão insuficiente.');
     }
+    return result;
   }
 }

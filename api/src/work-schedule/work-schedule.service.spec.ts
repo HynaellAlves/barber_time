@@ -1,24 +1,33 @@
 import { describe, expect, it, vi } from 'vitest';
 import { WorkScheduleService } from './work-schedule.service.js';
 import type { PrismaService } from '../prisma/prisma.service.js';
+import { criarTxMock, expectSessionVar } from '../test/prisma-mock.js';
 
 function criarServico() {
+  const { tx: txBase, query } = criarTxMock();
   const mocks = {
-    workScheduleFindMany: vi.fn().mockResolvedValue([]),
-    workScheduleUpdate: vi.fn().mockResolvedValue({ id: 'ws-1' }),
-    executeRawUnsafe: vi.fn().mockResolvedValue(undefined),
+    workScheduleWhere: vi.fn(),
+    workScheduleOrderBy: vi.fn(),
+    workScheduleAll: vi.fn().mockResolvedValue([]),
+    workScheduleUpdateFirst: vi.fn().mockResolvedValue({ id: 'ws-1' }),
+    query,
   };
 
+  mocks.workScheduleOrderBy.mockReturnValue({ all: mocks.workScheduleAll });
+  mocks.workScheduleWhere.mockImplementation(() => ({
+    orderBy: mocks.workScheduleOrderBy,
+    updateFirst: mocks.workScheduleUpdateFirst,
+  }));
+
   const tx = {
-    workSchedule: {
-      findMany: mocks.workScheduleFindMany,
-      update: mocks.workScheduleUpdate,
-    },
-    $executeRawUnsafe: mocks.executeRawUnsafe,
+    ...txBase,
+    orm: { public: { WorkSchedule: { where: mocks.workScheduleWhere } } },
   };
 
   const prisma = {
-    $transaction: vi.fn().mockImplementation((fn: (tx: unknown) => unknown) => fn(tx)),
+    db: {
+      transaction: vi.fn().mockImplementation((fn: (tx: unknown) => unknown) => fn(tx)),
+    },
   } as unknown as PrismaService;
 
   return { servico: new WorkScheduleService(prisma), mocks };
@@ -30,15 +39,13 @@ describe('WorkScheduleService', () => {
 
     await servico.findAll('barbeiro-1', ['schedules.readown'], 'barbeiro-1');
 
-    expect(mocks.executeRawUnsafe).toHaveBeenCalledWith("SET LOCAL app.permissions = 'schedules.readown'");
-    expect(mocks.executeRawUnsafe).toHaveBeenCalledWith("SET LOCAL app.user_id = 'barbeiro-1'");
-    expect(mocks.workScheduleFindMany).toHaveBeenCalledWith({
-      where: { userId: 'barbeiro-1' },
-      orderBy: { weekday: 'asc' },
-    });
+    expectSessionVar(mocks.query, 'app.permissions', 'schedules.readown');
+    expectSessionVar(mocks.query, 'app.user_id', 'barbeiro-1');
+    expect(mocks.workScheduleWhere).toHaveBeenCalledWith({ userId: 'barbeiro-1' });
+    expect(mocks.workScheduleOrderBy).toHaveBeenCalled();
   });
 
-  it('update converte HH:mm pra Date e atualiza pela chave composta userId+weekday', async () => {
+  it('update converte HH:mm pra string com segundos e atualiza pela chave composta userId+weekday', async () => {
     const { servico, mocks } = criarServico();
 
     await servico.update(
@@ -49,13 +56,11 @@ describe('WorkScheduleService', () => {
       'barbeiro-1',
     );
 
-    expect(mocks.workScheduleUpdate).toHaveBeenCalledWith({
-      where: { userId_weekday: { userId: 'barbeiro-1', weekday: 'SEG' } },
-      data: {
-        startTime: new Date('1970-01-01T09:00:00Z'),
-        endTime: new Date('1970-01-01T18:00:00Z'),
-        closed: false,
-      },
+    expect(mocks.workScheduleWhere).toHaveBeenCalledWith({ userId: 'barbeiro-1', weekday: 'SEG' });
+    expect(mocks.workScheduleUpdateFirst).toHaveBeenCalledWith({
+      startTime: '09:00:00',
+      endTime: '18:00:00',
+      closed: false,
     });
   });
 
@@ -64,10 +69,8 @@ describe('WorkScheduleService', () => {
 
     await servico.update('barbeiro-1', 'DOM', { closed: true }, ['schedules.editown'], 'barbeiro-1');
 
-    expect(mocks.workScheduleUpdate).toHaveBeenCalledWith({
-      where: { userId_weekday: { userId: 'barbeiro-1', weekday: 'DOM' } },
-      data: { closed: true },
-    });
+    expect(mocks.workScheduleWhere).toHaveBeenCalledWith({ userId: 'barbeiro-1', weekday: 'DOM' });
+    expect(mocks.workScheduleUpdateFirst).toHaveBeenCalledWith({ closed: true });
   });
 
   it('update aceita mudar o slotIntervalMinutes', async () => {
@@ -81,9 +84,7 @@ describe('WorkScheduleService', () => {
       'barbeiro-1',
     );
 
-    expect(mocks.workScheduleUpdate).toHaveBeenCalledWith({
-      where: { userId_weekday: { userId: 'barbeiro-1', weekday: 'SEG' } },
-      data: { slotIntervalMinutes: 15 },
-    });
+    expect(mocks.workScheduleWhere).toHaveBeenCalledWith({ userId: 'barbeiro-1', weekday: 'SEG' });
+    expect(mocks.workScheduleUpdateFirst).toHaveBeenCalledWith({ slotIntervalMinutes: 15 });
   });
 });

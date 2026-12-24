@@ -13,10 +13,9 @@ export class AuthService {
   ) {}
 
   async login(email: string, password: string) {
-    const credential = await this.prisma.credential.findUnique({
-      where: { email },
-      include: { user: true },
-    });
+    const credential = await this.prisma.db.orm.public.Credential.where({ email })
+      .include('user')
+      .first();
 
     if (!credential) {
       throw new UnauthorizedException('Email ou password inválidos.');
@@ -38,39 +37,30 @@ export class AuthService {
 
     const expiresAt = new Date(Date.now() + jwtExpiresInSeconds() * 1000);
 
-    await this.prisma.session.create({
-      data: {
-        userId: credential.user.id,
-        token,
-        expiresAt,
-      },
+    await this.prisma.db.orm.public.Session.create({
+      userId: credential.user.id,
+      token,
+      expiresAt,
     });
 
     return { token };
   }
 
   async logout(token: string) {
-    await this.prisma.session.update({
-      where: { token },
-      data: { deletedAt: new Date() },
-    });
+    await this.prisma.db.orm.public.Session.where({ token }).updateFirst({ deletedAt: new Date() });
   }
 
   async me(userId: string, permissions: string[]) {
-    const user = await this.prisma.user.findUnique({
-      where: { id: userId },
-      include: { credential: true },
-    });
+    const user = await this.prisma.db.orm.public.User.where({ id: userId })
+      .include('credential')
+      .first();
 
     if (!user) {
       throw new UnauthorizedException('Usuário não encontrado.');
     }
 
     const barbershopLinks = await withAuthContext(this.prisma, userId, (tx) =>
-      tx.barbershopUser.findMany({
-        where: { userId },
-        select: { barbershopId: true },
-      }),
+      tx.orm.public.BarbershopUser.where({ userId }).select('barbershopId').all(),
     );
 
     return {

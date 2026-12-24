@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import type { Prisma } from '../generated/prisma/client.js';
+import { optionalFilters } from '@prisma/orm-postgres/orm-client';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { withAuditContext } from './with-audit-context.js';
 
@@ -62,29 +62,24 @@ export class AuditService {
     permissions: string[],
   ) {
     try {
-      const credential = await this.prisma.credential.findUnique({
-        where: { userId },
-        select: { email: true },
-      });
+      const credential = await this.prisma.db.orm.public.Credential.where({ userId }).select('email').first();
 
-      // createMany em vez de create: create() sempre faz RETURNING, e o
+      // createAndCount em vez de createAll: createAll sempre faz RETURNING, e o
       // Postgres aplica a policy de SELECT da tabela sobre a linha retornada
       // de um INSERT ... RETURNING. Como a maioria dos chamadores (ex.
       // barbeiro) não tem 'audit.read', isso violava a RLS mesmo com o
-      // INSERT liberado. createMany não retorna a linha, então não aciona
-      // essa checagem.
+      // INSERT liberado. createAndCount não retorna a linha (o plano
+      // compilado não tem RETURNING), então não aciona essa checagem.
       await withAuditContext(this.prisma, permissions, (tx) =>
-        tx.auditLog.createMany({
-          data: [
-            {
-              entity,
-              action,
-              userEmail: credential?.email ?? 'unknown',
-              entityId: record.id,
-              payload: record as Prisma.InputJsonValue,
-            },
-          ],
-        }),
+        tx.orm.public.AuditLog.createAndCount([
+          {
+            entity,
+            action,
+            userEmail: credential?.email ?? 'unknown',
+            entityId: record.id,
+            payload: JSON.parse(JSON.stringify(record)),
+          },
+        ]),
       );
     } catch (err) {
       this.logger.error('Falha ao registrar auditoria', err as Error);
@@ -93,13 +88,10 @@ export class AuditService {
 
   findAll(filters: { entity?: string; userEmail?: string }, permissions: string[]) {
     return withAuditContext(this.prisma, permissions, (tx) =>
-      tx.auditLog.findMany({
-        where: {
-          ...(filters.entity ? { entity: filters.entity } : {}),
-          ...(filters.userEmail ? { userEmail: filters.userEmail } : {}),
-        },
-        orderBy: { createdAt: 'desc' },
-      }),
+      tx.orm.public.AuditLog
+        .with(optionalFilters({ entity: filters.entity, userEmail: filters.userEmail }))
+        .orderBy((a) => a.createdAt.desc())
+        .all(),
     );
   }
 }

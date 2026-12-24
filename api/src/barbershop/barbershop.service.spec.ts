@@ -1,28 +1,41 @@
 import { describe, expect, it, vi } from 'vitest';
 import { BarbershopService } from './barbershop.service.js';
 import type { PrismaService } from '../prisma/prisma.service.js';
+import { criarTxMock, expectSessionVar } from '../test/prisma-mock.js';
 
 function criarServico() {
+  const { tx: txBase, query } = criarTxMock();
+
   const mocks = {
     barbershopCreate: vi.fn().mockResolvedValue({ id: 'barb-1' }),
-    barbershopFindMany: vi.fn().mockResolvedValue([]),
-    barbershopUpdate: vi.fn().mockResolvedValue({ id: 'barb-1' }),
-    barbershopDelete: vi.fn().mockResolvedValue({ id: 'barb-1' }),
-    executeRawUnsafe: vi.fn().mockResolvedValue(undefined),
+    barbershopAll: vi.fn().mockResolvedValue([]),
+    barbershopWhere: vi.fn(),
+    barbershopUpdateFirst: vi.fn().mockResolvedValue({ id: 'barb-1' }),
+    barbershopDeleteFirst: vi.fn().mockResolvedValue({ id: 'barb-1' }),
+    query,
   };
 
-  const tx = {
-    barbershop: {
-      create: mocks.barbershopCreate,
-      findMany: mocks.barbershopFindMany,
-      update: mocks.barbershopUpdate,
-      delete: mocks.barbershopDelete,
+  mocks.barbershopWhere.mockReturnValue({
+    updateFirst: mocks.barbershopUpdateFirst,
+    deleteFirst: mocks.barbershopDeleteFirst,
+  });
+
+  const orm = {
+    public: {
+      Barbershop: {
+        create: mocks.barbershopCreate,
+        all: mocks.barbershopAll,
+        where: mocks.barbershopWhere,
+      },
     },
-    $executeRawUnsafe: mocks.executeRawUnsafe,
   };
+
+  const tx = { ...txBase, orm };
 
   const prisma = {
-    $transaction: vi.fn().mockImplementation((fn: (tx: unknown) => unknown) => fn(tx)),
+    db: {
+      transaction: vi.fn().mockImplementation((fn: (tx: unknown) => unknown) => fn(tx)),
+    },
   } as unknown as PrismaService;
 
   return { servico: new BarbershopService(prisma), mocks };
@@ -34,8 +47,8 @@ describe('BarbershopService', () => {
 
     await servico.create({ name: 'Central' }, ['barbershops.create']);
 
-    expect(mocks.executeRawUnsafe).toHaveBeenCalledWith("SET LOCAL app.permissions = 'barbershops.create'");
-    expect(mocks.barbershopCreate).toHaveBeenCalledWith({ data: { name: 'Central' } });
+    expectSessionVar(mocks.query, 'app.permissions', 'barbershops.create');
+    expect(mocks.barbershopCreate).toHaveBeenCalledWith({ name: 'Central' });
   });
 
   it('findAll seta o contexto com a lista de permissions recebida', async () => {
@@ -43,8 +56,8 @@ describe('BarbershopService', () => {
 
     await servico.findAll(['barbershops.read']);
 
-    expect(mocks.executeRawUnsafe).toHaveBeenCalledWith("SET LOCAL app.permissions = 'barbershops.read'");
-    expect(mocks.barbershopFindMany).toHaveBeenCalled();
+    expectSessionVar(mocks.query, 'app.permissions', 'barbershops.read');
+    expect(mocks.barbershopAll).toHaveBeenCalled();
   });
 
   it('update seta app.permissions com barbershops.edit', async () => {
@@ -52,11 +65,9 @@ describe('BarbershopService', () => {
 
     await servico.update('barb-1', { name: 'Novo name' }, ['barbershops.edit']);
 
-    expect(mocks.executeRawUnsafe).toHaveBeenCalledWith("SET LOCAL app.permissions = 'barbershops.edit'");
-    expect(mocks.barbershopUpdate).toHaveBeenCalledWith({
-      where: { id: 'barb-1' },
-      data: { name: 'Novo name' },
-    });
+    expectSessionVar(mocks.query, 'app.permissions', 'barbershops.edit');
+    expect(mocks.barbershopWhere).toHaveBeenCalledWith({ id: 'barb-1' });
+    expect(mocks.barbershopUpdateFirst).toHaveBeenCalledWith({ name: 'Novo name' });
   });
 
   it('remove seta app.permissions com barbershops.delete', async () => {
@@ -64,7 +75,8 @@ describe('BarbershopService', () => {
 
     await servico.remove('barb-1', ['barbershops.delete']);
 
-    expect(mocks.executeRawUnsafe).toHaveBeenCalledWith("SET LOCAL app.permissions = 'barbershops.delete'");
-    expect(mocks.barbershopDelete).toHaveBeenCalledWith({ where: { id: 'barb-1' } });
+    expectSessionVar(mocks.query, 'app.permissions', 'barbershops.delete');
+    expect(mocks.barbershopWhere).toHaveBeenCalledWith({ id: 'barb-1' });
+    expect(mocks.barbershopDeleteFirst).toHaveBeenCalled();
   });
 });

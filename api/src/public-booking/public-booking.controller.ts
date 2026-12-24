@@ -1,5 +1,5 @@
 import { BadRequestException, Controller, Get, Param, Query } from '@nestjs/common';
-import type { Weekday } from '../generated/prisma/client.js';
+import type { Weekday } from '../prisma/types.js';
 import { PublicBookingService } from './public-booking.service.js';
 
 @Controller('public-booking')

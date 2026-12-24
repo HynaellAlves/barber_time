@@ -2,6 +2,12 @@
 
 Itens identificados durante o desenvolvimento, fora do escopo da spec em que foram encontrados, a resolver em spec própria no futuro.
 
+## Vulnerabilidade alta em `tar` (dependência transitiva de build do Prisma)
+
+Após o upgrade para Prisma 8 (`specs/spec_2026-12-24_upgrade-prisma-8/`), o `npm audit` em `api/` passou a reportar uma vulnerabilidade de severidade alta em `tar@7.5.24` (DoS por exaustão de memória/CPU, path injection via header PAX, entre outras — ver `github.com/advisories/GHSA-ffhw-4r4q-5cwv` e relacionadas), via `prisma → @prisma/compute-sdk → @vercel/nft → @mapbox/node-pre-gyp → tar`. `npm audit fix`/`--force` não resolvem sem forçar downgrade do próprio `prisma`.
+
+É dependência da ferramenta de build/CLI do Prisma (usada em tempo de desenvolvimento/instalação), não exercitada pelo runtime da aplicação em produção — mesmo padrão de risco teórico-não-explorável do caso anterior (`mysql2`, eliminado por este mesmo upgrade). Reavaliar quando o Prisma publicar uma versão que atualize essa cadeia de dependências.
+
 ## `appointment.service.ts` — checagens de existência rodando sem contexto RLS
 
 No método `create` (rota pública de agendamento, sem login), as checagens de `barbershopId`, `barberId`/role e vínculo (`BarbershopUser`) rodam via `this.prisma` direto, sem nenhum contexto de permissão (`withAppointmentContext` ou equivalente). Como `Barbershop`, `User` e `BarbershopUser` têm RLS ativado, essas leituras hoje provavelmente sempre retornam vazio em produção, fazendo a validação de "existe" falhar sempre. Não identificado antes porque os testes mockam o Prisma diretamente.

@@ -8,7 +8,7 @@ function criarServico() {
   };
 
   const prisma = {
-    profile: { create: mocks.perfilCreate },
+    db: { orm: { public: { Profile: { create: mocks.perfilCreate } } } },
   } as unknown as PrismaService;
 
   return { servico: new ProfileService(prisma), mocks };
@@ -21,7 +21,8 @@ describe('ProfileService.create', () => {
     await servico.create({ name: 'Gerente Regional', description: 'Gerencia uma regiao' });
 
     expect(mocks.perfilCreate).toHaveBeenCalledWith({
-      data: { role: 'GERENTE_REGIONAL', description: 'Gerencia uma regiao' },
+      role: 'GERENTE_REGIONAL',
+      description: 'Gerencia uma regiao',
     });
   });
 
@@ -31,7 +32,8 @@ describe('ProfileService.create', () => {
     await servico.create({ name: '  recepcionista   chefe  ', description: 'x' });
 
     expect(mocks.perfilCreate).toHaveBeenCalledWith({
-      data: { role: 'RECEPCIONISTA_CHEFE', description: 'x' },
+      role: 'RECEPCIONISTA_CHEFE',
+      description: 'x',
     });
   });
 });

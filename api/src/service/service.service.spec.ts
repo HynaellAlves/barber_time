@@ -1,35 +1,45 @@
 import { describe, expect, it, vi } from 'vitest';
-import { BadRequestException } from '@nestjs/common';
+import { BadRequestException, NotFoundException } from '@nestjs/common';
+import { BigNumber } from 'bignumber.js';
 import { ServiceService } from './service.service.js';
-import { Prisma } from '../generated/prisma/client.js';
 import type { PrismaService } from '../prisma/prisma.service.js';
+import { criarTxMock, expectSessionVar } from '../test/prisma-mock.js';
 
 function criarErroFk() {
-  return new Prisma.PrismaClientKnownRequestError('Foreign key constraint failed', {
-    code: 'P2003',
-    clientVersion: 'test',
-  });
+  return { sqlState: '23503' };
 }
 
 function criarServico() {
+  const { tx: txBase, query } = criarTxMock();
+
   const mocks = {
     serviceCreate: vi.fn().mockResolvedValue({ id: 'svc-1' }),
-    serviceFindMany: vi.fn().mockResolvedValue([]),
-    serviceUpdate: vi.fn().mockResolvedValue({ id: 'svc-1' }),
-    executeRawUnsafe: vi.fn().mockResolvedValue(undefined),
+    serviceOrderBy: vi.fn(),
+    serviceAll: vi.fn().mockResolvedValue([]),
+    serviceWhere: vi.fn(),
+    serviceUpdateFirst: vi.fn().mockResolvedValue({ id: 'svc-1' }),
+    query,
   };
 
-  const tx = {
-    service: {
-      create: mocks.serviceCreate,
-      findMany: mocks.serviceFindMany,
-      update: mocks.serviceUpdate,
+  mocks.serviceOrderBy.mockReturnValue({ all: mocks.serviceAll });
+  mocks.serviceWhere.mockReturnValue({ updateFirst: mocks.serviceUpdateFirst });
+
+  const orm = {
+    public: {
+      Service: {
+        create: mocks.serviceCreate,
+        orderBy: mocks.serviceOrderBy,
+        where: mocks.serviceWhere,
+      },
     },
-    $executeRawUnsafe: mocks.executeRawUnsafe,
   };
+
+  const tx = { ...txBase, orm };
 
   const prisma = {
-    $transaction: vi.fn().mockImplementation((fn: (tx: unknown) => unknown) => fn(tx)),
+    db: {
+      transaction: vi.fn().mockImplementation((fn: (tx: unknown) => unknown) => fn(tx)),
+    },
   } as unknown as PrismaService;
 
   return { servico: new ServiceService(prisma), mocks };
@@ -45,9 +55,14 @@ describe('ServiceService', () => {
       'user-1',
     );
 
-    expect(mocks.executeRawUnsafe).toHaveBeenCalledWith("SET LOCAL app.permissions = 'services.createown'");
-    expect(mocks.executeRawUnsafe).toHaveBeenCalledWith("SET LOCAL app.user_id = 'user-1'");
-    expect(mocks.serviceCreate).toHaveBeenCalled();
+    expectSessionVar(mocks.query, 'app.permissions', 'services.createown');
+    expectSessionVar(mocks.query, 'app.user_id', 'user-1');
+    expect(mocks.serviceCreate).toHaveBeenCalledWith({
+      barbershopId: 'barb-1',
+      name: 'Corte',
+      durationMinutes: 30,
+      price: expect.any(BigNumber),
+    });
   });
 
   it('create rejeita quando a barbershop não existe (violação de FK)', async () => {
@@ -68,8 +83,8 @@ describe('ServiceService', () => {
 
     await servico.findAll(['services.readown'], 'user-1');
 
-    expect(mocks.executeRawUnsafe).toHaveBeenCalledWith("SET LOCAL app.permissions = 'services.readown'");
-    expect(mocks.serviceFindMany).toHaveBeenCalled();
+    expectSessionVar(mocks.query, 'app.permissions', 'services.readown');
+    expect(mocks.serviceOrderBy).toHaveBeenCalled();
   });
 
   it('update seta app.permissions com services.editown', async () => {
@@ -77,8 +92,18 @@ describe('ServiceService', () => {
 
     await servico.update('svc-1', { name: 'Barba' }, ['services.editown'], 'user-1');
 
-    expect(mocks.executeRawUnsafe).toHaveBeenCalledWith("SET LOCAL app.permissions = 'services.editown'");
-    expect(mocks.serviceUpdate).toHaveBeenCalledWith({ where: { id: 'svc-1' }, data: { name: 'Barba' } });
+    expectSessionVar(mocks.query, 'app.permissions', 'services.editown');
+    expect(mocks.serviceWhere).toHaveBeenCalledWith({ id: 'svc-1' });
+    expect(mocks.serviceUpdateFirst).toHaveBeenCalledWith({ name: 'Barba' });
+  });
+
+  it('update rejeita quando o serviço não existe', async () => {
+    const { servico, mocks } = criarServico();
+    mocks.serviceUpdateFirst.mockResolvedValueOnce(null);
+
+    await expect(
+      servico.update('svc-inexistente', { name: 'Barba' }, ['services.editown'], 'user-1'),
+    ).rejects.toThrow(NotFoundException);
   });
 
   it('deactivate seta deactivatedAt', async () => {
@@ -86,10 +111,7 @@ describe('ServiceService', () => {
 
     await servico.deactivate('svc-1', ['services.editown'], 'user-1');
 
-    expect(mocks.serviceUpdate).toHaveBeenCalledWith({
-      where: { id: 'svc-1' },
-      data: { deactivatedAt: expect.any(Date) },
-    });
+    expect(mocks.serviceUpdateFirst).toHaveBeenCalledWith({ deactivatedAt: expect.any(Date) });
   });
 
   it('reactivate limpa deactivatedAt', async () => {
@@ -97,9 +119,6 @@ describe('ServiceService', () => {
 
     await servico.reactivate('svc-1', ['services.editown'], 'user-1');
 
-    expect(mocks.serviceUpdate).toHaveBeenCalledWith({
-      where: { id: 'svc-1' },
-      data: { deactivatedAt: null },
-    });
+    expect(mocks.serviceUpdateFirst).toHaveBeenCalledWith({ deactivatedAt: null });
   });
 });

@@ -1,0 +1,463 @@
+// use prisma-8
+// Contract inferred from the live database schema. Edit as needed, then run `prisma contract emit`.
+
+capabilities {
+  +postgres18
+  +postgresDriver
+}
+
+namespace public {
+  model Barbershop {
+    id              String                       @id(map: "Barbershop_pkey") @onCreate(uuid(7))
+    name            String
+    createdAt       DateTime(storage: timestamp) @default(now())
+    updatedAt       DateTime(storage: timestamp) @onCreate(now()) @onUpdate(now())
+    appointments    Appointment[]
+    barbershopUsers BarbershopUser[]
+    services        Service[]
+    workSchedules   WorkSchedule[]
+
+    @@rls
+  }
+
+  model User {
+    id              String                        @id(map: "User_pkey") @onCreate(uuid(7))
+    name            String
+    role            String
+    createdAt       DateTime(storage: timestamp)  @default(now())
+    updatedAt       DateTime(storage: timestamp) @onCreate(now()) @onUpdate(now())
+    deactivatedAt   DateTime(storage: timestamp)?
+    appointments    Appointment[]
+    barbershopUsers BarbershopUser[]
+    credential      Credential?
+    sessions        Session[]
+    workSchedules   WorkSchedule[]
+  }
+
+  model Appointment {
+    id                  String                       @id(map: "Appointment_pkey") @onCreate(uuid(7))
+    barbershopId        String
+    barberId            String
+    startAt             DateTime(storage: timestamp)
+    endAt               DateTime(storage: timestamp)
+    clientName          String
+    clientPhone         String
+    clientEmail         String
+    lookupCode          String
+    createdAt           DateTime(storage: timestamp) @default(now())
+    updatedAt           DateTime(storage: timestamp) @onCreate(now()) @onUpdate(now())
+    appointmentServices AppointmentService[]
+    barber              User                         @relation(fields: [barberId], references: [id], onDelete: Restrict, onUpdate: Cascade, map: "Appointment_barberId_fkey", index: false)
+    barbershop          Barbershop                   @relation(fields: [barbershopId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "Appointment_barbershopId_fkey", index: false)
+
+    @@index([lookupCode], map: "Appointment_lookupCode_key", unique: true)
+    @@rls
+  }
+
+  model Service {
+    id                  String                           @id(map: "Service_pkey") @onCreate(uuid(7))
+    barbershopId        String
+    name                String
+    durationMinutes     Int
+    price               Decimal(precision: 10, scale: 2)
+    createdAt           DateTime(storage: timestamp)     @default(now())
+    updatedAt           DateTime(storage: timestamp) @onCreate(now()) @onUpdate(now())
+    deactivatedAt       DateTime(storage: timestamp)?
+    appointmentServices AppointmentService[]
+    barbershop          Barbershop                       @relation(fields: [barbershopId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "Service_barbershopId_fkey", index: false)
+
+    @@rls
+  }
+
+  model AppointmentService {
+    id            String                           @id(map: "AppointmentService_pkey") @onCreate(uuid(7))
+    appointmentId String
+    serviceId     String
+    price         Decimal(precision: 10, scale: 2)
+    createdAt     DateTime(storage: timestamp)     @default(now())
+    appointment   Appointment                      @relation(fields: [appointmentId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "AppointmentService_appointmentId_fkey", index: "AppointmentService_appointmentId_serviceId_key")
+    service       Service                          @relation(fields: [serviceId], references: [id], onDelete: Restrict, onUpdate: Cascade, map: "AppointmentService_serviceId_fkey", index: false)
+
+    @@index([appointmentId, serviceId], map: "AppointmentService_appointmentId_serviceId_key", unique: true)
+    @@rls
+  }
+
+  model AuditLog {
+    id        String                       @id(map: "AuditLog_pkey") @onCreate(uuid(7))
+    entity    String
+    entityId  String
+    action    String
+    userEmail String
+    payload   Json(storage: jsonb)
+    createdAt DateTime(storage: timestamp) @default(now())
+
+    @@index([createdAt], map: "AuditLog_createdAt_idx")
+    @@index([entity, entityId], map: "AuditLog_entity_entityId_idx")
+    @@index([userEmail], map: "AuditLog_userEmail_idx")
+    @@rls
+  }
+
+  model BarbershopUser {
+    id           String                       @id(map: "BarbershopUser_pkey") @onCreate(uuid(7))
+    barbershopId String
+    userId       String
+    createdAt    DateTime(storage: timestamp) @default(now())
+    updatedAt    DateTime(storage: timestamp) @onCreate(now()) @onUpdate(now())
+    barbershop   Barbershop                   @relation(fields: [barbershopId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "BarbershopUser_barbershopId_fkey", index: "BarbershopUser_barbershopId_userId_key")
+    user         User                         @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade, map: "BarbershopUser_userId_fkey", index: false)
+
+    @@index([barbershopId, userId], map: "BarbershopUser_barbershopId_userId_key", unique: true)
+    @@rls
+  }
+
+  model Credential {
+    id        String                       @id(map: "Credential_pkey") @onCreate(uuid(7))
+    email     String
+    password  String
+    userId    String
+    createdAt DateTime(storage: timestamp) @default(now())
+    updatedAt DateTime(storage: timestamp) @onCreate(now()) @onUpdate(now())
+    user      User                         @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade, map: "Credential_userId_fkey")
+
+    @@index([email], map: "Credential_email_key", unique: true)
+    @@index([userId], map: "Credential_userId_key", unique: true)
+  }
+
+  model Permission {
+    id                 String                       @id(map: "Permission_pkey") @onCreate(uuid(7))
+    key                String
+    description        String
+    createdAt          DateTime(storage: timestamp) @default(now())
+    profilePermissions ProfilePermission[]
+
+    @@index([key], map: "Permission_key_key", unique: true)
+  }
+
+  model Profile {
+    id                 String                        @id(map: "Profile_pkey") @onCreate(uuid(7))
+    role               String
+    description        String
+    createdAt          DateTime(storage: timestamp)  @default(now())
+    deactivatedAt      DateTime(storage: timestamp)?
+    profilePermissions ProfilePermission[]
+
+    @@index([role], map: "Profile_role_key", unique: true)
+  }
+
+  model ProfilePermission {
+    id           String                        @id(map: "ProfilePermission_pkey") @onCreate(uuid(7))
+    profileId    String
+    permissionId String
+    createdAt    DateTime(storage: timestamp)  @default(now())
+    deletedAt    DateTime(storage: timestamp)?
+    permission   Permission                    @relation(fields: [permissionId], references: [id], onDelete: Restrict, onUpdate: Cascade, map: "ProfilePermission_permissionId_fkey", index: false)
+    profile      Profile                       @relation(fields: [profileId], references: [id], onDelete: Restrict, onUpdate: Cascade, map: "ProfilePermission_profileId_fkey", index: "ProfilePermission_profileId_permissionId_key")
+
+    @@index([profileId, permissionId], map: "ProfilePermission_profileId_permissionId_key", unique: true)
+  }
+
+  model Session {
+    id        String                        @id(map: "Session_pkey") @onCreate(uuid(7))
+    userId    String
+    token     String
+    expiresAt DateTime(storage: timestamp)
+    createdAt DateTime(storage: timestamp)  @default(now())
+    deletedAt DateTime(storage: timestamp)?
+    user      User                          @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade, map: "Session_userId_fkey", index: false)
+
+    @@index([token], map: "Session_token_key", unique: true)
+  }
+
+  model WorkSchedule {
+    id                  String                       @id(map: "WorkSchedule_pkey") @onCreate(uuid(7))
+    userId              String
+    barbershopId        String
+    weekday             pg.enum(Weekday)
+    startTime           Time
+    endTime             Time
+    closed              Boolean                      @default(true)
+    createdAt           DateTime(storage: timestamp) @default(now())
+    updatedAt           DateTime(storage: timestamp) @onCreate(now()) @onUpdate(now())
+    slotIntervalMinutes Int                          @default(30)
+    barbershop          Barbershop                   @relation(fields: [barbershopId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "WorkSchedule_barbershopId_fkey", index: false)
+    user                User                         @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "WorkSchedule_userId_fkey", index: "WorkSchedule_userId_weekday_key")
+
+    @@index([userId, weekday], map: "WorkSchedule_userId_weekday_key", unique: true)
+    @@rls
+  }
+
+  native_enum Weekday {
+    DOM = "DOM"
+    SEG = "SEG"
+    TER = "TER"
+    QUA = "QUA"
+    QUI = "QUI"
+    SEX = "SEX"
+    SAB = "SAB"
+  }
+
+  policy_insert appointment_insert {
+    target = Appointment
+    roles = [public]
+    withCheck = sql`true`
+    @@map("appointment_insert")
+  }
+
+  policy_select appointment_select_all {
+    target = Appointment
+    roles = [public]
+    using = sql`app_has_permission('appointments.read'::text)`
+    @@map("appointment_select_all")
+  }
+
+  policy_select appointment_select_by_code {
+    target = Appointment
+    roles = [public]
+    using = sql`("lookupCode" = current_setting('app.lookup_code'::text, true))`
+    @@map("appointment_select_by_code")
+  }
+
+  policy_select appointment_select_own {
+    target = Appointment
+    roles = [public]
+    using = sql`(app_has_permission('schedule.read'::text) AND ("barberId" = current_setting('app.user_id'::text, true)))`
+    @@map("appointment_select_own")
+  }
+
+  policy_select appointment_select_public_booking {
+    target = Appointment
+    roles = [public]
+    using = sql`(current_setting('app.public_booking'::text, true) = 'true'::text)`
+    @@map("appointment_select_public_booking")
+  }
+
+  policy_insert appointment_service_insert {
+    target = AppointmentService
+    roles = [public]
+    withCheck = sql`
+  (EXISTS ( SELECT 1
+     FROM "Appointment" a
+    WHERE ((a.id = "AppointmentService"."appointmentId") AND (a."lookupCode" = current_setting('app.lookup_code'::text, true)))))
+  `
+    @@map("appointment_service_insert")
+  }
+
+  policy_select appointment_service_select_by_code {
+    target = AppointmentService
+    roles = [public]
+    using = sql`
+  (EXISTS ( SELECT 1
+     FROM "Appointment" a
+    WHERE ((a.id = "AppointmentService"."appointmentId") AND (a."lookupCode" = current_setting('app.lookup_code'::text, true)))))
+  `
+    @@map("appointment_service_select_by_code")
+  }
+
+  policy_insert audit_log_insert {
+    target = AuditLog
+    roles = [public]
+    withCheck = sql`
+  (EXISTS ( SELECT 1
+     FROM unnest(app_permissions_for_audit("AuditLog".entity, "AuditLog".action)) perm(perm)
+    WHERE app_has_permission(perm.perm)))
+  `
+    @@map("audit_log_insert")
+  }
+
+  policy_select audit_log_select {
+    target = AuditLog
+    roles = [public]
+    using = sql`app_has_permission('audit.read'::text)`
+    @@map("audit_log_select")
+  }
+
+  policy_delete barbershop_delete {
+    target = Barbershop
+    roles = [public]
+    using = sql`app_has_permission('barbershops.delete'::text)`
+    @@map("barbershop_delete")
+  }
+
+  policy_insert barbershop_insert {
+    target = Barbershop
+    roles = [public]
+    withCheck = sql`app_has_permission('barbershops.create'::text)`
+    @@map("barbershop_insert")
+  }
+
+  policy_select barbershop_select {
+    target = Barbershop
+    roles = [public]
+    using = sql`(app_has_permission('barbershops.read'::text) OR app_has_permission('users.create'::text) OR app_has_permission('users.edit'::text))`
+    @@map("barbershop_select")
+  }
+
+  policy_select barbershop_select_public {
+    target = Barbershop
+    roles = [public]
+    using = sql`true`
+    @@map("barbershop_select_public")
+  }
+
+  policy_update barbershop_update {
+    target = Barbershop
+    roles = [public]
+    using = sql`app_has_permission('barbershops.edit'::text)`
+    withCheck = sql`app_has_permission('barbershops.edit'::text)`
+    @@map("barbershop_update")
+  }
+
+  policy_delete barbershop_user_delete {
+    target = BarbershopUser
+    roles = [public]
+    using = sql`app_has_permission('users.edit'::text)`
+    @@map("barbershop_user_delete")
+  }
+
+  policy_insert barbershop_user_insert {
+    target = BarbershopUser
+    roles = [public]
+    withCheck = sql`app_has_permission('users.create'::text)`
+    @@map("barbershop_user_insert")
+  }
+
+  policy_select barbershop_user_select {
+    target = BarbershopUser
+    roles = [public]
+    using = sql`(app_has_permission('users.read'::text) OR app_has_permission('barbershops.read'::text))`
+    @@map("barbershop_user_select")
+  }
+
+  policy_select barbershop_user_select_own {
+    target = BarbershopUser
+    roles = [public]
+    using = sql`("userId" = current_setting('app.user_id'::text, true))`
+    @@map("barbershop_user_select_own")
+  }
+
+  policy_select barbershop_user_select_public {
+    target = BarbershopUser
+    roles = [public]
+    using = sql`true`
+    @@map("barbershop_user_select_public")
+  }
+
+  policy_update barbershop_user_update {
+    target = BarbershopUser
+    roles = [public]
+    using = sql`app_has_permission('users.edit'::text)`
+    withCheck = sql`app_has_permission('users.edit'::text)`
+    @@map("barbershop_user_update")
+  }
+
+  policy_insert service_insert_all {
+    target = Service
+    roles = [public]
+    withCheck = sql`app_has_permission('services.createall'::text)`
+    @@map("service_insert_all")
+  }
+
+  policy_insert service_insert_own {
+    target = Service
+    roles = [public]
+    withCheck = sql`
+  (app_has_permission('services.createown'::text) AND (EXISTS ( SELECT 1
+     FROM "BarbershopUser" bu
+    WHERE ((bu."barbershopId" = "Service"."barbershopId") AND (bu."userId" = current_setting('app.user_id'::text, true))))))
+  `
+    @@map("service_insert_own")
+  }
+
+  policy_select service_select_all {
+    target = Service
+    roles = [public]
+    using = sql`app_has_permission('services.readall'::text)`
+    @@map("service_select_all")
+  }
+
+  policy_select service_select_own {
+    target = Service
+    roles = [public]
+    using = sql`
+  (app_has_permission('services.readown'::text) AND (EXISTS ( SELECT 1
+     FROM "BarbershopUser" bu
+    WHERE ((bu."barbershopId" = "Service"."barbershopId") AND (bu."userId" = current_setting('app.user_id'::text, true))))))
+  `
+    @@map("service_select_own")
+  }
+
+  policy_select service_select_public {
+    target = Service
+    roles = [public]
+    using = sql`("deactivatedAt" IS NULL)`
+    @@map("service_select_public")
+  }
+
+  policy_update service_update_all {
+    target = Service
+    roles = [public]
+    using = sql`app_has_permission('services.editall'::text)`
+    withCheck = sql`app_has_permission('services.editall'::text)`
+    @@map("service_update_all")
+  }
+
+  policy_update service_update_own {
+    target = Service
+    roles = [public]
+    using = sql`
+  (app_has_permission('services.editown'::text) AND (EXISTS ( SELECT 1
+     FROM "BarbershopUser" bu
+    WHERE ((bu."barbershopId" = "Service"."barbershopId") AND (bu."userId" = current_setting('app.user_id'::text, true))))))
+  `
+    withCheck = sql`
+  (app_has_permission('services.editown'::text) AND (EXISTS ( SELECT 1
+     FROM "BarbershopUser" bu
+    WHERE ((bu."barbershopId" = "Service"."barbershopId") AND (bu."userId" = current_setting('app.user_id'::text, true))))))
+  `
+    @@map("service_update_own")
+  }
+
+  policy_insert work_schedule_insert {
+    target = WorkSchedule
+    roles = [public]
+    withCheck = sql`(app_has_permission('schedules.editall'::text) OR app_has_permission('users.create'::text) OR app_has_permission('users.edit'::text))`
+    @@map("work_schedule_insert")
+  }
+
+  policy_select work_schedule_select_all {
+    target = WorkSchedule
+    roles = [public]
+    using = sql`app_has_permission('schedules.readall'::text)`
+    @@map("work_schedule_select_all")
+  }
+
+  policy_select work_schedule_select_own {
+    target = WorkSchedule
+    roles = [public]
+    using = sql`(app_has_permission('schedules.readown'::text) AND ("userId" = current_setting('app.user_id'::text, true)))`
+    @@map("work_schedule_select_own")
+  }
+
+  policy_select work_schedule_select_public {
+    target = WorkSchedule
+    roles = [public]
+    using = sql`true`
+    @@map("work_schedule_select_public")
+  }
+
+  policy_update work_schedule_update_all {
+    target = WorkSchedule
+    roles = [public]
+    using = sql`app_has_permission('schedules.editall'::text)`
+    withCheck = sql`app_has_permission('schedules.editall'::text)`
+    @@map("work_schedule_update_all")
+  }
+
+  policy_update work_schedule_update_own {
+    target = WorkSchedule
+    roles = [public]
+    using = sql`(app_has_permission('schedules.editown'::text) AND ("userId" = current_setting('app.user_id'::text, true)))`
+    withCheck = sql`(app_has_permission('schedules.editown'::text) AND ("userId" = current_setting('app.user_id'::text, true)))`
+    @@map("work_schedule_update_own")
+  }
+}

@@ -30,45 +30,36 @@ export class JwtAuthGuard implements CanActivate {
         }
       }
 
-      const session = await this.prisma.session.findUnique({ where: { token } });
+      const session = await this.prisma.db.orm.public.Session.where({ token }).first();
       if (!session || session.deletedAt) {
         throw new UnauthorizedException('Sessão inválida ou encerrada.');
       }
 
       if (session.expiresAt < new Date()) {
-        await this.prisma.session.update({
-          where: { token },
-          data: { deletedAt: new Date() },
-        });
+        await this.prisma.db.orm.public.Session.where({ token }).updateFirst({ deletedAt: new Date() });
         throw new UnauthorizedException('Sessão expirada.');
       }
 
-      const user = await this.prisma.user.findUnique({
-        where: { id: payload.userId },
-        select: { deactivatedAt: true },
-      });
+      const user = await this.prisma.db.orm.public.User.where({ id: payload.userId })
+        .select('deactivatedAt')
+        .first();
 
       if (!user || user.deactivatedAt) {
-        await this.prisma.session.update({
-          where: { token },
-          data: { deletedAt: new Date() },
-        });
+        await this.prisma.db.orm.public.Session.where({ token }).updateFirst({ deletedAt: new Date() });
         throw new UnauthorizedException('Usuário desativado.');
       }
 
-      const profile = await this.prisma.profile.findUnique({
-        where: { role: payload.role },
-        include: {
-          permissions: {
-            where: { deletedAt: null },
-            select: { permission: { select: { key: true } } },
-          },
-        },
-      });
+      const profile = await this.prisma.db.orm.public.Profile.where({ role: payload.role })
+        .include('profilePermissions', (p) =>
+          p
+            .where({ deletedAt: null })
+            .include('permission', (pm) => pm.select('key')),
+        )
+        .first();
 
       const permissions =
         profile && !profile.deactivatedAt
-          ? profile.permissions.map((p) => p.permission.key)
+          ? profile.profilePermissions.flatMap((p) => (p.permission ? [p.permission.key] : []))
           : [];
 
       request.user = { ...payload, permissions };

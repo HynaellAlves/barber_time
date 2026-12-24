@@ -1,16 +1,16 @@
-import type { Prisma } from '../generated/prisma/client.js';
+import type { Tx } from '../prisma/types.js';
 import { WEEKDAYS } from './weekdays.js';
 
-export function seedWorkSchedules(tx: Prisma.TransactionClient, userId: string, barbershopId: string) {
-  return tx.workSchedule.createMany({
-    data: WEEKDAYS.map((weekday) => ({
+export async function seedWorkSchedules(tx: Tx, userId: string, barbershopId: string) {
+  await tx.orm.public.WorkSchedule.createAll(
+    WEEKDAYS.map((weekday) => ({
       userId,
       barbershopId,
       weekday,
-      startTime: new Date('1970-01-01T09:00:00Z'),
-      endTime: new Date('1970-01-01T18:00:00Z'),
+      startTime: '09:00:00',
+      endTime: '18:00:00',
       closed: true,
     })),
-    skipDuplicates: true,
-  });
+    { onConflict: 'skip', conflictOn: ['userId', 'weekday'] },
+  );
 }

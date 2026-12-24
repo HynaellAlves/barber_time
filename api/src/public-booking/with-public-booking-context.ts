@@ -1,5 +1,5 @@
-import type { Prisma } from '../generated/prisma/client.js';
 import type { PrismaService } from '../prisma/prisma.service.js';
+import type { Tx } from '../prisma/types.js';
 import { setSessionVar } from '../prisma/with-permissions.js';
 
 /**
@@ -9,9 +9,9 @@ import { setSessionVar } from '../prisma/with-permissions.js';
  */
 export function withPublicBooking<T>(
   prisma: PrismaService,
-  fn: (tx: Prisma.TransactionClient) => Promise<T>,
+  fn: (tx: Tx) => PromiseLike<T>,
 ): Promise<T> {
-  return prisma.$transaction(async (tx) => {
+  return prisma.db.transaction(async (tx) => {
     await setSessionVar(tx, 'app.public_booking', 'true');
     return fn(tx);
   });

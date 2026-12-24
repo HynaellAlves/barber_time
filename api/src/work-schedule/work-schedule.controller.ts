@@ -9,7 +9,7 @@ import {
   Req,
   UseGuards,
 } from '@nestjs/common';
-import type { Weekday } from '../generated/prisma/client.js';
+import type { Weekday } from '../prisma/types.js';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 import { AuditService } from '../audit/audit.service.js';
 import { WorkSchedulePermissionGuard } from './work-schedule-permission.guard.js';

@@ -3,11 +3,13 @@ services:
     name: barber-time-api
     runtime: node
     plan: free
-    buildCommand: npm install && npx prisma generate --config api/prisma7.config.ts --schema api/prisma/schema.prisma && npm run build --workspace=api && npx prisma migrate deploy --config api/prisma7.config.ts --schema api/prisma/schema.prisma && npm run seed --workspace=api
+    buildCommand: npm install && npx prisma contract emit --config api/prisma.config.ts && npm run build --workspace=api && npx prisma db migrate --config api/prisma.config.ts && npm run seed --workspace=api
     startCommand: npm run start:prod --workspace=api
     envVars:
       - key: NODE_ENV
         value: production
+      - key: NODE_VERSION
+        value: 24.21.0
       - key: DATABASE_URL
         sync: false
       - key: DATABASE_URL_APP

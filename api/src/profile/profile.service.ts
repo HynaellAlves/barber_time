@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { not } from '@prisma/orm-postgres/orm-client';
 import { PrismaService } from '../prisma/prisma.service.js';
 
 @Injectable()
@@ -7,43 +8,46 @@ export class ProfileService {
 
   async findAll() {
     const [profiles, catalog] = await Promise.all([
-      this.prisma.profile.findMany({
-        include: {
-          permissions: {
-            where: { deletedAt: null, permission: { key: { not: { startsWith: 'home.' } } } },
-            select: { permission: { select: { id: true, key: true } } },
-          },
-        },
-      }),
-      this.prisma.permission.findMany({
-        where: { key: { not: { startsWith: 'home.' } } },
-        select: { id: true, key: true, description: true },
-      }),
+      this.prisma.db.orm.public.Profile.include('profilePermissions', (p) =>
+        p
+          .where((pp, { fns }) =>
+            fns.and(
+              pp.deletedAt.eq(null),
+              pp.permission.some((perm) => not(perm.key.like('home.%'))),
+            ),
+          )
+          .include('permission', (pm) => pm.select('id', 'key')),
+      ).all(),
+      this.prisma.db.orm.public.Permission.where((perm) => not(perm.key.like('home.%')))
+        .select('id', 'key', 'description')
+        .all(),
     ]);
 
     return { profiles, catalog };
   }
 
   async assign(profileId: string, permissionId: string) {
-    return this.prisma.profilePermission.upsert({
-      where: { profileId_permissionId: { profileId, permissionId } },
-      update: { deletedAt: null },
+    return this.prisma.db.orm.public.ProfilePermission.upsert({
       create: { profileId, permissionId },
+      update: { deletedAt: null },
+      conflictOn: ['profileId', 'permissionId'],
     });
   }
 
   create(data: { name: string; description: string }) {
     const role = data.name.trim().toUpperCase().replace(/\s+/g, '_');
 
-    return this.prisma.profile.create({
-      data: { role, description: data.description },
-    });
+    return this.prisma.db.orm.public.Profile.create({ role, description: data.description });
   }
 
   async revoke(profileId: string, permissionId: string) {
-    return this.prisma.profilePermission.update({
-      where: { profileId_permissionId: { profileId, permissionId } },
-      data: { deletedAt: new Date() },
-    });
+    const result = await this.prisma.db.orm.public.ProfilePermission.where({
+      profileId,
+      permissionId,
+    }).updateFirst({ deletedAt: new Date() });
+    if (!result) {
+      throw new NotFoundException('Vínculo de permissão não encontrado.');
+    }
+    return result;
   }
 }

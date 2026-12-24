@@ -1,12 +1,13 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
-import type { Weekday } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import type { Weekday } from '../prisma/types.js';
 import { withPublicBooking } from './with-public-booking-context.js';
 
 const WEEKDAYS: Weekday[] = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SAB'];
 
-function timeToMinutes(time: Date): number {
-  return time.getUTCHours() * 60 + time.getUTCMinutes();
+function timeToMinutes(time: string): number {
+  const [hours, minutes] = time.split(':');
+  return Number(hours) * 60 + Number(minutes);
 }
 
 function minutesToDateTime(baseDate: string, minutes: number): Date {
@@ -20,24 +21,27 @@ export class PublicBookingService {
   constructor(private readonly prisma: PrismaService) {}
 
   findBarbershops() {
-    return this.prisma.barbershop.findMany({
-      select: { id: true, name: true },
-    });
+    return this.prisma.db.orm.public.Barbershop.select('id', 'name').all();
   }
 
   async findBarbers(barbershopId: string) {
-    const links = await this.prisma.barbershopUser.findMany({
-      where: { barbershopId, user: { role: 'BARBER', deactivatedAt: null } },
-      select: { user: { select: { id: true, name: true } } },
-    });
+    const links = await this.prisma.db.orm.public.BarbershopUser.where((bu, { fns }) =>
+      fns.and(
+        bu.barbershopId.eq(barbershopId),
+        bu.user.some((u, { fns: userFns }) =>
+          userFns.and(u.role.eq('BARBER'), u.deactivatedAt.isNull()),
+        ),
+      ),
+    )
+      .include('user', (u) => u.select('id', 'name'))
+      .all();
     return links.map((link) => link.user);
   }
 
   findServices(barbershopId: string) {
-    return this.prisma.service.findMany({
-      where: { barbershopId, deactivatedAt: null },
-      select: { id: true, name: true, durationMinutes: true, price: true },
-    });
+    return this.prisma.db.orm.public.Service.where({ barbershopId, deactivatedAt: null })
+      .select('id', 'name', 'durationMinutes', 'price')
+      .all();
   }
 
   async findAvailability(
@@ -57,9 +61,10 @@ export class PublicBookingService {
       throw new BadRequestException('Data inválida.');
     }
 
-    const workSchedule = await this.prisma.workSchedule.findUnique({
-      where: { userId_weekday: { userId: barberId, weekday } },
-    });
+    const workSchedule = await this.prisma.db.orm.public.WorkSchedule.where({
+      userId: barberId,
+      weekday,
+    }).first();
 
     if (!workSchedule || workSchedule.closed) {
       return [];
@@ -89,10 +94,11 @@ export class PublicBookingService {
     const dayEnd = new Date(`${date}T23:59:59.999Z`);
 
     const appointments = await withPublicBooking(this.prisma, (tx) =>
-      tx.appointment.findMany({
-        where: { barberId, startAt: { gte: dayStart, lte: dayEnd } },
-        select: { startAt: true, endAt: true },
-      }),
+      tx.orm.public.Appointment.where((a, { fns }) =>
+        fns.and(a.barberId.eq(barberId), a.startAt.gte(dayStart), a.startAt.lte(dayEnd)),
+      )
+        .select('startAt', 'endAt')
+        .all(),
     );
 
     const now = new Date();
