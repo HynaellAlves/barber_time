@@ -1,6 +1,6 @@
 # Fluxos do Projeto
 
-Última atualização: 2026-12-10
+Última atualização: 2026-12-24
 
 OBRIGATÓRIO: o agente (Claude Code ou qualquer outro agente de IA atuando neste projeto) deve ler este arquivo por completo antes de qualquer execução, e seguir estritamente a cadeia de execução aqui definida. Nenhuma ação deve ferir o que está descrito abaixo.
 
@@ -64,6 +64,7 @@ Etapa em que o agente executa o plano de forma pontual, seguindo exatamente o qu
 - O agente não deve desviar do plano em nenhum momento, nem deduzir ou decidir por conta própria algo que não esteja explicitamente no plano.
 - Qualquer decisão que surja durante a execução e que impacte o projeto de forma visível, incluindo métodos de codificação de forma ampla (não escolhas pontuais de implementação, como usar variável ou constante), deve ser levada ao dono do projeto em forma de pergunta, para que ele decida o que fazer. O agente deve trazer sugestões junto com a pergunta, conforme já permitido no arquivo de diretrizes.
 - Fora dessas situações, não deve existir nenhum desvio do plano. Qualquer alteração fora do que está definido no `plan.md` só pode ocorrer se o dono do projeto disser explicitamente o que quer.
+- A execução deve ser feita em background como primeira opção; caso não seja possível, o agente deve informar o dono do projeto de que a execução precisará ser feita manualmente.
 
 Ao final desta etapa, o agente deve retornar um relatório com o que foi executado e implementado.
 
