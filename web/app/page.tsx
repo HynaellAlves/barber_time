@@ -24,15 +24,21 @@ export default function Home() {
               Barber Time
             </a>
             <div className="flex items-center gap-5">
-              <Link href="/agendar" className="font-semibold">
+              <Link
+                href="/agendar"
+                className="border-b-2 border-transparent font-semibold hover:border-zinc-900"
+              >
                 Agendar
               </Link>
-              <Link href="/consulta" className="font-semibold">
+              <Link
+                href="/consulta"
+                className="border-b-2 border-transparent font-semibold hover:border-zinc-900"
+              >
                 Consultar agendamento
               </Link>
               <Link
                 href="/login"
-                className="border-b-2 border-zinc-900 font-semibold"
+                className="rounded-full bg-zinc-900 px-4 py-1.5 font-semibold text-brand hover:bg-black"
               >
                 Entrar
               </Link>
@@ -49,22 +55,10 @@ export default function Home() {
                 escolhe o horário, paga por Pix e você acompanha tudo em um
                 painel.
               </p>
-              <div className="mt-7 flex flex-wrap items-center gap-4">
-                <Link
-                  href="/agendar"
-                  className="inline-block rounded-full bg-zinc-900 px-6 py-3.5 font-bold text-brand hover:bg-black"
-                >
-                  Fazer agendamento
-                </Link>
-                <Link
-                  href="/consulta"
-                  className="inline-block rounded-full border-2 border-zinc-900 px-6 py-3.5 font-bold text-zinc-900 hover:bg-zinc-900/10"
-                >
-                  Consultar agendamento
-                </Link>
+              <div className="mt-7">
                 <a
                   href="#como-funciona"
-                  className="font-semibold text-zinc-900 underline"
+                  className="inline-block rounded-full bg-zinc-900 px-6 py-3.5 font-bold text-brand hover:bg-black"
                 >
                   Ver como funciona
                 </a>
@@ -104,6 +98,21 @@ export default function Home() {
               <div className="mt-4 flex items-center justify-between rounded-xl bg-zinc-900 px-3.5 py-3 font-semibold text-brand">
                 <span>Pagar com Pix</span>
                 <span>QR code</span>
+              </div>
+
+              <div className="mt-5 flex flex-col gap-3">
+                <Link
+                  href="/agendar"
+                  className="w-full rounded-full bg-zinc-900 px-5 py-2.5 text-center text-sm font-bold text-brand hover:bg-black"
+                >
+                  Fazer agendamento
+                </Link>
+                <Link
+                  href="/consulta"
+                  className="w-full rounded-full border-2 border-zinc-900 px-5 py-2.5 text-center text-sm font-bold text-zinc-900 hover:bg-zinc-900/10"
+                >
+                  Consultar agendamento
+                </Link>
               </div>
             </div>
           </div>
