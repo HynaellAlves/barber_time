@@ -27,8 +27,8 @@ const RESULTADO_FIXTURE = {
   barbershop: { name: "Barbearia Teste" },
   barber: { name: "João" },
   services: [
-    { price: "30.00", service: { name: "Barba" } },
-    { price: "50.00", service: { name: "Cabelo" } },
+    { name: "Barba", price: "30.00" },
+    { name: "Cabelo", price: "50.00" },
   ],
 };
 

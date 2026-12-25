@@ -13,7 +13,7 @@ type Resultado = {
   endAt: string;
   barbershop: { name: string };
   barber: { name: string };
-  services: { price: string; service: { name: string } }[];
+  services: { name: string; price: string }[];
 };
 
 function formatarIntervalo(startAt: string, endAt: string): string {
@@ -148,7 +148,7 @@ function ConsultaFormInner() {
               <ul className="flex flex-col gap-1 border-t border-border-subtle pt-3">
                 {resultado.services.map((s, i) => (
                   <li key={i} className="flex justify-between">
-                    <span>{s.service.name}</span>
+                    <span>{s.name}</span>
                     <span>{formatCurrency(Number(s.price))}</span>
                   </li>
                 ))}

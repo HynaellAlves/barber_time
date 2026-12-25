@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Pencil, Lock, Unlock, Check, X } from "lucide-react";
+import { Pencil, Lock, Unlock, Check, X, Trash2 } from "lucide-react";
 import { useMe } from "@/app/(shell)/contexts/MeContext";
 import { useToast } from "@/app/components/ToastProvider";
 import Button from "@/app/components/Button";
@@ -25,6 +25,13 @@ function canManage(permissions: string[] | undefined) {
   );
 }
 
+function canDelete(permissions: string[] | undefined) {
+  return (
+    (permissions?.includes("services.deleteall") || permissions?.includes("services.deleteown")) ??
+    false
+  );
+}
+
 export function ServiceActionButtons({
   service,
   onEdit,
@@ -40,12 +47,19 @@ export function ServiceActionButtons({
   const [deactivating, setDeactivating] = useState(false);
   const [reactivating, setReactivating] = useState(false);
   const [confirmingDeactivate, setConfirmingDeactivate] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
 
   const canEdit = canManage(me?.permissions);
+  const canRemove = canDelete(me?.permissions);
 
   async function deactivate() {
     setDeactivating(true);
-    const res = await apiFetch(`/api/services/${service.id}/deactivate`, { method: "POST" });
+    const res = await apiFetch(`/api/services/${service.id}/status`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ active: false }),
+    });
 
     if (!res.ok) {
       toast("Erro ao desativar serviço.", "error");
@@ -60,7 +74,11 @@ export function ServiceActionButtons({
 
   async function reactivate() {
     setReactivating(true);
-    const res = await apiFetch(`/api/services/${service.id}/reactivate`, { method: "POST" });
+    const res = await apiFetch(`/api/services/${service.id}/status`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ active: true }),
+    });
 
     if (!res.ok) {
       toast("Erro ao reativar serviço.", "error");
@@ -73,23 +91,45 @@ export function ServiceActionButtons({
     onClose();
   }
 
-  if (!canEdit) {
+  async function hardDelete() {
+    setDeleting(true);
+    const res = await apiFetch(`/api/services/${service.id}`, { method: "DELETE" });
+
+    if (!res.ok) {
+      toast("Erro ao excluir serviço.", "error");
+      setDeleting(false);
+      return;
+    }
+
+    toast("Serviço excluído permanentemente.", "success");
+    router.refresh();
+    onClose();
+  }
+
+  if (!canEdit && !canRemove) {
     return null;
   }
 
   return (
     <>
-      <Button variant="ghost" icon={Pencil} onClick={onEdit}>
-        Editar
-      </Button>
-      {!service.deactivatedAt && (
+      {canEdit && (
+        <Button variant="ghost" icon={Pencil} onClick={onEdit}>
+          Editar
+        </Button>
+      )}
+      {canEdit && !service.deactivatedAt && (
         <Button variant="danger" icon={Lock} onClick={() => setConfirmingDeactivate(true)}>
           Desativar
         </Button>
       )}
-      {service.deactivatedAt && (
+      {canEdit && service.deactivatedAt && (
         <Button variant="ghost" icon={Unlock} onClick={reactivate} loading={reactivating}>
           Reativar
+        </Button>
+      )}
+      {canRemove && (
+        <Button variant="danger" icon={Trash2} onClick={() => setConfirmingDelete(true)}>
+          Excluir permanentemente
         </Button>
       )}
 
@@ -101,6 +141,17 @@ export function ServiceActionButtons({
           loading={deactivating}
           onConfirm={deactivate}
           onClose={() => setConfirmingDeactivate(false)}
+        />
+      )}
+
+      {confirmingDelete && (
+        <ConfirmModal
+          title="Excluir serviço permanentemente"
+          message={`Excluir "${service.name}" para sempre? Essa ação não pode ser desfeita.`}
+          icon={Trash2}
+          loading={deleting}
+          onConfirm={hardDelete}
+          onClose={() => setConfirmingDelete(false)}
         />
       )}
     </>
