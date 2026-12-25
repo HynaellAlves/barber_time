@@ -26,7 +26,7 @@ const RESULTADO_FIXTURE = {
   endAt: "2026-12-30T10:30:00.000Z",
   barbershop: { name: "Barbearia Teste" },
   barber: { name: "João" },
-  services: [
+  appointmentServices: [
     { name: "Barba", price: "30.00" },
     { name: "Cabelo", price: "50.00" },
   ],

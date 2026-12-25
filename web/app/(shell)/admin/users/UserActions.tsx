@@ -25,7 +25,7 @@ type User = {
   role: string;
   deactivatedAt: string | null;
   credential: { email: string };
-  barbershopLinks: { barbershopId: string }[];
+  barbershopUsers: { barbershopId: string }[];
 };
 
 export function UserActionButtons({
@@ -132,7 +132,7 @@ export function UserEditForm({
   const [email, setEmail] = useState(user.credential.email);
   const [role, setRole] = useState(user.role);
   const [barbershopId, setBarbershopId] = useState(
-    user.barbershopLinks[0]?.barbershopId ?? "",
+    user.barbershopUsers[0]?.barbershopId ?? "",
   );
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);

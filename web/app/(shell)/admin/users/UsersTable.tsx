@@ -22,7 +22,7 @@ type User = {
   role: string;
   deactivatedAt: string | null;
   credential: { email: string };
-  barbershopLinks: { barbershopId: string }[];
+  barbershopUsers: { barbershopId: string }[];
 };
 
 export default function UsersTable({
@@ -37,8 +37,8 @@ export default function UsersTable({
   const [selected, setSelected] = useState<User | null>(null);
 
   function barbershopName(u: User) {
-    return u.barbershopLinks.length > 0
-      ? barbershops.find((b) => b.id === u.barbershopLinks[0].barbershopId)?.name
+    return u.barbershopUsers.length > 0
+      ? barbershops.find((b) => b.id === u.barbershopUsers[0].barbershopId)?.name
       : "—";
   }
 

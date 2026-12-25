@@ -21,7 +21,7 @@ type User = {
   role: string;
   deactivatedAt: string | null;
   credential: { email: string };
-  barbershopLinks: { barbershopId: string }[];
+  barbershopUsers: { barbershopId: string }[];
 };
 
 type Profile = {

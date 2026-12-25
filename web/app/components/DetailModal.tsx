@@ -62,7 +62,7 @@ export default function DetailModal({
             </div>
 
             {actions && (
-              <div className="mt-4 flex justify-end gap-2 border-t border-border-subtle pt-4">
+              <div className="mt-4 flex flex-wrap justify-end gap-2 border-t border-border-subtle pt-4">
                 {actions(() => setEditing(true))}
               </div>
             )}

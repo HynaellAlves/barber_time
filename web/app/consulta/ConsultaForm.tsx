@@ -13,7 +13,7 @@ type Resultado = {
   endAt: string;
   barbershop: { name: string };
   barber: { name: string };
-  services: { name: string; price: string }[];
+  appointmentServices: { name: string; price: string }[];
 };
 
 function formatarIntervalo(startAt: string, endAt: string): string {
@@ -84,7 +84,7 @@ function ConsultaFormInner() {
   }
 
   const total =
-    resultado?.services.reduce((soma, s) => soma + Number(s.price), 0) ?? 0;
+    resultado?.appointmentServices.reduce((soma, s) => soma + Number(s.price), 0) ?? 0;
 
   return (
     <div className="relative w-full max-w-md rounded-2xl border border-border-subtle bg-background/90 p-10 shadow-2xl backdrop-blur-xl">
@@ -146,7 +146,7 @@ function ConsultaFormInner() {
               </div>
 
               <ul className="flex flex-col gap-1 border-t border-border-subtle pt-3">
-                {resultado.services.map((s, i) => (
+                {resultado.appointmentServices.map((s, i) => (
                   <li key={i} className="flex justify-between">
                     <span>{s.name}</span>
                     <span>{formatCurrency(Number(s.price))}</span>
