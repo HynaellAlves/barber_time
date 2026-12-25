@@ -7,10 +7,11 @@ import {
   type SlotInfo,
   type Event as CalendarEvent,
   type ToolbarProps,
+  type DateCellWrapperProps,
 } from "react-big-calendar";
 import dayjs from "dayjs";
 import "dayjs/locale/pt-br";
-import { CalendarDays } from "lucide-react";
+import { CalendarDays, Table2 } from "lucide-react";
 import { apiFetch } from "@/app/lib/apiFetch";
 import Modal from "@/app/components/Modal";
 
@@ -48,6 +49,10 @@ function formatTime(date: Date): string {
   return dayjs(date).format("HH:mm");
 }
 
+function capitalize(text: string): string {
+  return text.replace(/^./, (c) => c.toUpperCase());
+}
+
 function isSameDay(a: Date, b: Date): boolean {
   return (
     a.getFullYear() === b.getFullYear() &&
@@ -57,23 +62,29 @@ function isSameDay(a: Date, b: Date): boolean {
 }
 
 const ACTIVE_CLASS =
-  "cursor-pointer rounded-lg bg-[var(--color-brand)] px-3 py-1.5 text-sm font-medium text-white";
+  "flex cursor-pointer items-center justify-center rounded-lg bg-[var(--color-brand-stronger)] p-2 text-white";
 const INACTIVE_CLASS =
-  "cursor-pointer rounded-lg px-3 py-1.5 text-sm font-medium text-muted-foreground";
+  "flex cursor-pointer items-center justify-center rounded-lg p-2 text-foreground hover:bg-border-subtle";
 
 function CalendarToolbar({ label }: ToolbarProps<AppointmentEvent, object>) {
   return (
     <div className="rbc-toolbar justify-center">
-      <span className="rbc-toolbar-label text-lg font-bold text-foreground">{label}</span>
+      <span className="rbc-toolbar-label text-lg font-bold text-foreground">{capitalize(label)}</span>
     </div>
   );
 }
 
-function EventCard({ event }: { event: AppointmentEvent }) {
+function dayKey(date: Date): string {
+  return dayjs(date).format("YYYY-MM-DD");
+}
+
+function DayCellWrapper({ children, count }: DateCellWrapperProps & { count: number }) {
   return (
-    <div className="flex items-center gap-1 overflow-hidden text-xs leading-tight">
-      <span className="font-semibold">{formatTime(event.start as Date)}</span>
-      <span className="truncate">{event.title as string}</span>
+    <div className="day-cell-wrapper relative flex-1">
+      {children}
+      {count > 0 && (
+        <span className="absolute top-3 right-3 h-2.5 w-2.5 rounded-full bg-[var(--color-brand-stronger)]" />
+      )}
     </div>
   );
 }
@@ -141,9 +152,14 @@ export default function ScheduleView() {
     setSelectedDay(slotInfo.start);
   }
 
-  function handleSelectEvent(event: AppointmentEvent) {
-    setSelectedDay(event.start as Date);
-  }
+  const countsByDay = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const e of events) {
+      const key = dayKey(e.start as Date);
+      map.set(key, (map.get(key) ?? 0) + 1);
+    }
+    return map;
+  }, [events]);
 
   const sortedAppointments = useMemo(
     () =>
@@ -170,20 +186,26 @@ export default function ScheduleView() {
         </div>
       ) : (
         <>
-          <div className="flex w-fit gap-1 rounded-xl border border-border-subtle bg-muted-bg p-1">
+          <div className="ml-auto flex w-fit gap-1 rounded-xl border border-border-subtle bg-muted-bg p-1">
             <button
               type="button"
               onClick={() => setViewMode("calendar")}
               className={viewMode === "calendar" ? ACTIVE_CLASS : INACTIVE_CLASS}
+              aria-label="Calendário"
+              aria-pressed={viewMode === "calendar"}
+              title="Calendário"
             >
-              Calendário
+              <CalendarDays size={18} />
             </button>
             <button
               type="button"
               onClick={() => setViewMode("table")}
               className={viewMode === "table" ? ACTIVE_CLASS : INACTIVE_CLASS}
+              aria-label="Tabela"
+              aria-pressed={viewMode === "table"}
+              title="Tabela"
             >
-              Tabela
+              <Table2 size={18} />
             </button>
           </div>
 
@@ -192,21 +214,26 @@ export default function ScheduleView() {
               <Calendar
                 localizer={localizer}
                 culture="pt-br"
-                events={events}
+                events={[]}
                 views={["month"]}
                 view="month"
                 selectable
                 onSelectSlot={handleSelectSlot}
-                onSelectEvent={handleSelectEvent}
+                onDrillDown={(date) => setSelectedDay(date)}
                 messages={{
                   today: "Hoje",
                   previous: "Anterior",
                   next: "Próximo",
                   noEventsInRange: "Nenhum agendamento neste período.",
                 }}
+                formats={{
+                  weekdayFormat: (date) => capitalize(dayjs(date).format("ddd")),
+                }}
                 components={{
-                  event: EventCard,
                   toolbar: CalendarToolbar,
+                  dateCellWrapper: (props: DateCellWrapperProps) => (
+                    <DayCellWrapper {...props} count={countsByDay.get(dayKey(props.value)) ?? 0} />
+                  ),
                 }}
               />
             </div>
@@ -239,7 +266,7 @@ export default function ScheduleView() {
       {selectedDay && (
         <Modal variante="visualizacao" onClose={() => setSelectedDay(null)}>
           <Modal.Cabecalho
-            title={dayjs(selectedDay).format("dddd, DD [de] MMMM").replace(/^./, (c) => c.toUpperCase())}
+            title={capitalize(dayjs(selectedDay).format("dddd, DD [de] MMMM"))}
           />
           <Modal.Corpo>
             {selectedDayAppointments.length === 0 ? (

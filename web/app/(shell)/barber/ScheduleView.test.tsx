@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 
 const apiFetchMock = vi.fn();
 
@@ -21,6 +21,12 @@ function hojeISO(hora: string): string {
   return `2026-12-25T${hora}:00.000Z`;
 }
 
+function clickOnTodayCell(container: HTMLElement) {
+  const todayButton = container.querySelector(".rbc-now .rbc-button-link");
+  expect(todayButton).not.toBeNull();
+  fireEvent.click(todayButton as Element);
+}
+
 describe("ScheduleView", () => {
   it("mostra o horario em UTC, sem conversao para o fuso do navegador", async () => {
     apiFetchMock.mockResolvedValue({
@@ -37,12 +43,13 @@ describe("ScheduleView", () => {
     });
 
     const { default: ScheduleView } = await import("./ScheduleView");
-    render(<ScheduleView />);
+    const { container } = render(<ScheduleView />);
 
-    const eventButton = await screen.findByText("Hynaell Alves");
-    fireEvent.click(eventButton);
+    await waitFor(() => expect(container.querySelector(".rbc-now")).not.toBeNull());
+    clickOnTodayCell(container);
 
-    expect(await screen.findByText("11999999999")).toBeInTheDocument();
+    expect(await screen.findByText("Hynaell Alves")).toBeInTheDocument();
+    expect(screen.getByText("11999999999")).toBeInTheDocument();
     expect(screen.getByText("07:00 – 07:30")).toBeInTheDocument();
   }, 10000);
 
@@ -61,10 +68,10 @@ describe("ScheduleView", () => {
     });
 
     const { default: ScheduleView } = await import("./ScheduleView");
-    render(<ScheduleView />);
+    const { container } = render(<ScheduleView />);
 
-    const eventButton = await screen.findByText("Hynaell Alves");
-    fireEvent.click(eventButton);
+    await waitFor(() => expect(container.querySelector(".rbc-now")).not.toBeNull());
+    clickOnTodayCell(container);
 
     expect(await screen.findByText("00:30 – 01:00")).toBeInTheDocument();
   }, 10000);
@@ -84,13 +91,14 @@ describe("ScheduleView", () => {
     });
 
     const { default: ScheduleView } = await import("./ScheduleView");
-    render(<ScheduleView />);
+    const { container } = render(<ScheduleView />);
 
-    await screen.findByText("Hynaell Alves");
+    await waitFor(() => expect(container.querySelector(".rbc-now")).not.toBeNull());
 
-    fireEvent.click(screen.getByText("Tabela"));
+    fireEvent.click(screen.getByLabelText("Tabela"));
 
-    expect(await screen.findByText("11999999999")).toBeInTheDocument();
+    expect(await screen.findByText("Hynaell Alves")).toBeInTheDocument();
+    expect(screen.getByText("11999999999")).toBeInTheDocument();
     expect(screen.getByText("07:00 – 07:30")).toBeInTheDocument();
   }, 10000);
 
@@ -111,12 +119,12 @@ describe("ScheduleView", () => {
     const { default: ScheduleView } = await import("./ScheduleView");
     const { container } = render(<ScheduleView />);
 
-    await screen.findByText("Hynaell Alves");
+    await waitFor(() => expect(container.querySelector(".rbc-now")).not.toBeNull());
 
-    fireEvent.click(screen.getByText("Tabela"));
+    fireEvent.click(screen.getByLabelText("Tabela"));
     expect(container.querySelector(".schedule-calendar")).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByText("Calendário"));
+    fireEvent.click(screen.getByLabelText("Calendário"));
     expect(container.querySelector(".schedule-calendar")).toBeInTheDocument();
   }, 10000);
 });
