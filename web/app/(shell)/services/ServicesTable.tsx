@@ -36,10 +36,11 @@ export default function ServicesTable({
 
   return (
     <>
-      <Table headers={["Nome", "Duração", "Preço"]}>
+      <Table headers={["Nome", "Barbearia", "Duração", "Preço"]}>
         {services.map((s) => (
           <TableRow key={s.id} onClick={() => setSelected(s)}>
             <td className="px-5 py-4 font-medium text-foreground">{s.name}</td>
+            <td className="px-5 py-4 text-muted-foreground">{barbershopName(s)}</td>
             <td className="px-5 py-4 text-muted-foreground">{s.durationMinutes} min</td>
             <td className="px-5 py-4">
               <div className="flex items-center gap-2">
@@ -55,7 +56,7 @@ export default function ServicesTable({
         ))}
         {services.length === 0 && (
           <tr>
-            <td colSpan={3} className="py-6 text-center text-sm text-muted-foreground">
+            <td colSpan={4} className="py-6 text-center text-sm text-muted-foreground">
               Nenhum serviço cadastrado ainda.
             </td>
           </tr>

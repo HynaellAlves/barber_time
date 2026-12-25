@@ -48,12 +48,11 @@ export default function Home() {
           <div className="grid grid-cols-1 items-center gap-10 py-9 md:grid-cols-[1.1fr_0.9fr] md:gap-10 md:py-16">
             <div>
               <h1 className="text-[clamp(2.5rem,7vw,4.75rem)] leading-[0.98] font-extrabold tracking-tight">
-                Sua barbearia online, com agenda cheia.
+                Agendamento de barbearia, sem complicação.
               </h1>
               <p className="mt-5 max-w-md text-justify text-lg">
-                O Barber Time organiza a agenda da sua barbearia. O cliente
-                escolhe o horário, paga por Pix e você acompanha tudo em um
-                painel.
+                O Barber Time conecta clientes e barbearias em um só lugar:
+                escolha o horário, pague por Pix e acompanhe tudo online.
               </p>
               <div className="mt-7">
                 <a
@@ -126,11 +125,10 @@ export default function Home() {
       <main className="bg-background text-foreground">
         <section id="como-funciona" className="mx-auto max-w-5xl px-6 py-14 md:py-18">
           <h2 className="text-[clamp(1.875rem,4.5vw,2.875rem)] leading-tight font-extrabold tracking-tight">
-            Do cliente ao caixa em três passos
+            Do agendamento ao atendimento em três passos
           </h2>
           <p className="mt-3 mb-10 max-w-xl text-muted-foreground">
-            Cada barbearia configura seus próprios serviços, barbeiros e
-            horários.
+            Cada barbearia tem seus próprios serviços, barbeiros e horários.
           </p>
 
           <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
@@ -158,9 +156,9 @@ export default function Home() {
               <span className="mb-2.5 inline-grid h-8.5 w-8.5 place-items-center rounded-full bg-brand font-extrabold text-zinc-900">
                 3
               </span>
-              <h3 className="text-xl font-semibold">Você acompanha</h3>
+              <h3 className="text-xl font-semibold">A barbearia acompanha</h3>
               <p className="text-muted-foreground">
-                Toda a agenda, em um painel só, de onde você estiver.
+                Toda a agenda, em um painel só, de qualquer lugar.
               </p>
             </div>
           </div>
@@ -169,10 +167,10 @@ export default function Home() {
         <section className="border-y border-border-subtle bg-muted-bg">
           <div className="mx-auto max-w-5xl px-6 py-14 md:py-18">
             <h2 className="text-[clamp(1.875rem,4.5vw,2.875rem)] leading-tight font-extrabold tracking-tight">
-              Tudo que sua barbearia precisa para vender mais
+              Tudo que uma barbearia precisa para vender mais
             </h2>
             <p className="mt-3 mb-10 max-w-xl text-muted-foreground">
-              Você cuida dos cortes. A plataforma cuida do resto.
+              Os cortes ficam com a barbearia. A plataforma cuida do resto.
             </p>
 
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -245,11 +243,11 @@ export default function Home() {
 
         <section id="contato" className="bg-brand text-center text-zinc-900">
           <div className="mx-auto max-w-5xl px-6 py-14 md:py-18">
-            <h2 className="mx-auto max-w-lg text-[clamp(1.875rem,4.5vw,2.875rem)] leading-tight font-extrabold tracking-tight">
-              Coloque sua barbearia no Barber Time
+            <h2 className="mx-auto max-w-2xl text-[clamp(1.875rem,4.5vw,2.875rem)] leading-tight font-extrabold tracking-tight">
+              Barber Time: clientes e barbearias no mesmo lugar
             </h2>
             <p className="mx-auto mb-6 max-w-md">
-              Fale com a gente e comece a receber agendamentos ainda hoje.
+              Comece a usar a plataforma ainda hoje.
             </p>
             <Link
               href="/login"

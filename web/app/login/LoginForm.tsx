@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Scissors, LogIn } from "lucide-react";
 import Button from "@/app/components/Button";
@@ -55,14 +56,14 @@ export default function LoginForm() {
 
   return (
     <div className="relative w-full max-w-md rounded-2xl border border-border-subtle bg-background/90 p-10 shadow-2xl backdrop-blur-xl">
-      <div className="flex items-center gap-3">
+      <Link href="/" className="flex items-center gap-3">
         <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-brand-strong/70 text-brand-strong">
           <Scissors size={22} />
         </div>
         <h1 className="text-xl font-bold leading-tight text-foreground">
           BARBER <span className="text-brand-strong">TIME</span>
         </h1>
-      </div>
+      </Link>
       <p className="mt-5 text-sm text-muted-foreground">
         Entre com sua conta para acessar o painel.
       </p>
