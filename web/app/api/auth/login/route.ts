@@ -1,5 +1,20 @@
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
-const SEVEN_DAYS_SECONDS = 60 * 60 * 24 * 7;
+
+function tokenMaxAgeSeconds(token: string): number | null {
+  const payloadSegment = token.split(".")[1];
+  if (!payloadSegment) return null;
+
+  try {
+    const json = Buffer.from(payloadSegment, "base64url").toString("utf8");
+    const payload: unknown = JSON.parse(json);
+    const exp = (payload as { exp?: unknown }).exp;
+    if (typeof exp !== "number") return null;
+
+    return Math.max(0, exp - Math.floor(Date.now() / 1000));
+  } catch {
+    return null;
+  }
+}
 
 export async function POST(request: Request) {
   const payload = await request.json();
@@ -16,10 +31,12 @@ export async function POST(request: Request) {
     return Response.json(body, { status: res.status });
   }
 
+  const maxAge = tokenMaxAgeSeconds(body.token);
+
   const response = Response.json({ ok: true });
   response.headers.append(
     "Set-Cookie",
-    `token=${body.token}; HttpOnly; Path=/; SameSite=Lax; Max-Age=${SEVEN_DAYS_SECONDS}${
+    `token=${body.token}; HttpOnly; Path=/; SameSite=Lax${maxAge !== null ? `; Max-Age=${maxAge}` : ""}${
       process.env.NODE_ENV === "production" ? "; Secure" : ""
     }`,
   );
