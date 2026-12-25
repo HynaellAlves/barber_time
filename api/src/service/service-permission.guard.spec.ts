@@ -49,24 +49,44 @@ describe('ServicePermissionGuard', () => {
     expect(guard.canActivate(ctx)).toBe(true);
   });
 
-  it('exige services.editall ou services.editown para POST /services/:id/deactivate', () => {
+  it('permite PATCH /services/:id/status com services.editown (cai na regra generica de edit)', () => {
     const ctx = contexto({
-      method: 'POST',
-      url: '/services/abc/deactivate',
-      route: { path: '/services/:id/deactivate' },
+      method: 'PATCH',
+      url: '/services/abc/status',
+      route: { path: '/services/:id/status' },
       user: { permissions: ['services.editown'] },
     });
     expect(guard.canActivate(ctx)).toBe(true);
   });
 
-  it('exige services.editall ou services.editown para POST /services/:id/reactivate', () => {
+  it('permite DELETE com services.deleteall', () => {
     const ctx = contexto({
-      method: 'POST',
-      url: '/services/abc/reactivate',
-      route: { path: '/services/:id/reactivate' },
-      user: { permissions: ['services.editown'] },
+      method: 'DELETE',
+      url: '/services/abc',
+      route: { path: '/services/:id' },
+      user: { permissions: ['services.deleteall'] },
     });
     expect(guard.canActivate(ctx)).toBe(true);
+  });
+
+  it('permite DELETE com services.deleteown', () => {
+    const ctx = contexto({
+      method: 'DELETE',
+      url: '/services/abc',
+      route: { path: '/services/:id' },
+      user: { permissions: ['services.deleteown'] },
+    });
+    expect(guard.canActivate(ctx)).toBe(true);
+  });
+
+  it('bloqueia DELETE sem services.deleteall/deleteown', () => {
+    const ctx = contexto({
+      method: 'DELETE',
+      url: '/services/abc',
+      route: { path: '/services/:id' },
+      user: { permissions: ['services.editall'] },
+    });
+    expect(() => guard.canActivate(ctx)).toThrow(ForbiddenException);
   });
 
   it('bloqueia quando nenhuma das duas permissoes esta presente', () => {

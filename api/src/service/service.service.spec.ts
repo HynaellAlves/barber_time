@@ -18,11 +18,15 @@ function criarServico() {
     serviceAll: vi.fn().mockResolvedValue([]),
     serviceWhere: vi.fn(),
     serviceUpdateFirst: vi.fn().mockResolvedValue({ id: 'svc-1' }),
+    serviceDeleteFirst: vi.fn().mockResolvedValue({ id: 'svc-1' }),
     query,
   };
 
   mocks.serviceOrderBy.mockReturnValue({ all: mocks.serviceAll });
-  mocks.serviceWhere.mockReturnValue({ updateFirst: mocks.serviceUpdateFirst });
+  mocks.serviceWhere.mockReturnValue({
+    updateFirst: mocks.serviceUpdateFirst,
+    deleteFirst: mocks.serviceDeleteFirst,
+  });
 
   const orm = {
     public: {
@@ -120,5 +124,27 @@ describe('ServiceService', () => {
     await servico.reactivate('svc-1', ['services.editown'], 'user-1');
 
     expect(mocks.serviceUpdateFirst).toHaveBeenCalledWith({ deactivatedAt: null });
+  });
+
+  describe('hardDelete', () => {
+    it('seta o contexto e exclui o serviço', async () => {
+      const { servico, mocks } = criarServico();
+
+      await servico.hardDelete('svc-1', ['services.deleteown'], 'user-1');
+
+      expectSessionVar(mocks.query, 'app.permissions', 'services.deleteown');
+      expectSessionVar(mocks.query, 'app.user_id', 'user-1');
+      expect(mocks.serviceWhere).toHaveBeenCalledWith({ id: 'svc-1' });
+      expect(mocks.serviceDeleteFirst).toHaveBeenCalled();
+    });
+
+    it('rejeita quando o serviço não existe', async () => {
+      const { servico, mocks } = criarServico();
+      mocks.serviceDeleteFirst.mockResolvedValueOnce(null);
+
+      await expect(
+        servico.hardDelete('svc-inexistente', ['services.deleteown'], 'user-1'),
+      ).rejects.toThrow(NotFoundException);
+    });
   });
 });

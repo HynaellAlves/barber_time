@@ -4,18 +4,14 @@ const ACTION_BY_METHOD: Record<string, string> = {
   POST: 'create',
   GET: 'read',
   PATCH: 'edit',
+  DELETE: 'delete',
 };
 
 @Injectable()
 export class ServicePermissionGuard implements CanActivate {
   canActivate(context: ExecutionContext): boolean {
     const request = context.switchToHttp().getRequest();
-    const url: string = request.route?.path ?? request.url;
-
-    const action =
-      request.method === 'POST' && /\/(deactivate|reactivate)$/.test(url)
-        ? 'edit'
-        : ACTION_BY_METHOD[request.method];
+    const action = ACTION_BY_METHOD[request.method];
 
     const permissions: string[] = request.user?.permissions ?? [];
     const allowed = action

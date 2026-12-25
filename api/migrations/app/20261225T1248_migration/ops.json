@@ -1,0 +1,431 @@
+[
+  {
+    "id": "dropConstraint.AppointmentService.AppointmentService_serviceId_fkey",
+    "label": "Drop constraint \"AppointmentService_serviceId_fkey\" on \"AppointmentService\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "AppointmentService_serviceId_fkey",
+        "table": "AppointmentService"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"AppointmentService_serviceId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AppointmentService_serviceId_fkey",
+          "public",
+          "\"public\".\"AppointmentService\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"AppointmentService_serviceId_fkey\" on \"AppointmentService\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop constraint \"AppointmentService_serviceId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"AppointmentService\" DROP CONSTRAINT \"AppointmentService_serviceId_fkey\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"AppointmentService_serviceId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AppointmentService_serviceId_fkey",
+          "public",
+          "\"public\".\"AppointmentService\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"AppointmentService_serviceId_fkey\" on \"AppointmentService\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.public.AppointmentService.durationMinutes",
+    "label": "Add column \"durationMinutes\" to \"AppointmentService\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "durationMinutes",
+        "table": "AppointmentService"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"durationMinutes\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "AppointmentService",
+          "durationMinutes"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"durationMinutes\" on \"AppointmentService\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"durationMinutes\"",
+        "sql": "ALTER TABLE \"public\".\"AppointmentService\" ADD COLUMN \"durationMinutes\" int4"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"durationMinutes\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "AppointmentService",
+          "durationMinutes"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"durationMinutes\" on \"AppointmentService\""
+        }
+      },
+      {
+        "description": "verify column \"durationMinutes\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "AppointmentService",
+          "durationMinutes",
+          "integer"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.AppointmentService.name",
+    "label": "Add column \"name\" to \"AppointmentService\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "name",
+        "table": "AppointmentService"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"name\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "AppointmentService",
+          "name"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"name\" on \"AppointmentService\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"name\"",
+        "sql": "ALTER TABLE \"public\".\"AppointmentService\" ADD COLUMN \"name\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"name\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "AppointmentService",
+          "name"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"name\" on \"AppointmentService\""
+        }
+      },
+      {
+        "description": "verify column \"name\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "AppointmentService",
+          "name",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.AppointmentService.paymentMethod",
+    "label": "Add column \"paymentMethod\" to \"AppointmentService\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "paymentMethod",
+        "table": "AppointmentService"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"paymentMethod\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "AppointmentService",
+          "paymentMethod"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"paymentMethod\" on \"AppointmentService\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"paymentMethod\"",
+        "sql": "ALTER TABLE \"public\".\"AppointmentService\" ADD COLUMN \"paymentMethod\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"paymentMethod\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "AppointmentService",
+          "paymentMethod"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"paymentMethod\" on \"AppointmentService\""
+        }
+      },
+      {
+        "description": "verify column \"paymentMethod\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "AppointmentService",
+          "paymentMethod",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "alterNullability.dropNotNull.AppointmentService.serviceId",
+    "label": "Drop NOT NULL on \"AppointmentService\".\"serviceId\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "serviceId",
+        "table": "AppointmentService"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"serviceId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "AppointmentService",
+          "serviceId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"serviceId\" on \"AppointmentService\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop NOT NULL on \"serviceId\"",
+        "sql": "ALTER TABLE \"public\".\"AppointmentService\" ALTER COLUMN \"serviceId\" DROP NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"serviceId\" is nullable",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "AppointmentService",
+          "serviceId",
+          "YES"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.AppointmentService.AppointmentService_serviceId_fkey",
+    "label": "Add foreign key \"AppointmentService_serviceId_fkey\" on \"AppointmentService\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "AppointmentService_serviceId_fkey",
+        "table": "AppointmentService"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"AppointmentService_serviceId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "AppointmentService_serviceId_fkey",
+          "public",
+          "\"public\".\"AppointmentService\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"AppointmentService_serviceId_fkey\" on \"AppointmentService\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"AppointmentService_serviceId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"AppointmentService\"\nADD CONSTRAINT \"AppointmentService_serviceId_fkey\"\nFOREIGN KEY (\"serviceId\")\nREFERENCES \"public\".\"Service\" (\"id\")\nON DELETE SET NULL\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"AppointmentService_serviceId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "AppointmentService_serviceId_fkey",
+          "public",
+          "\"public\".\"AppointmentService\"",
+          "f",
+          "[\"serviceId\"]",
+          "\"public\".\"Service\"",
+          "[\"id\"]",
+          "n",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rlsPolicy.public.Service.service_delete_all",
+    "label": "Create RLS policy \"service_delete_all\" on \"Service\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "rlsPolicy",
+        "name": "service_delete_all",
+        "table": "Service"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure RLS policy \"service_delete_all\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_policies\" WHERE (\"schemaname\" = $1 AND \"tablename\" = $2 AND \"policyname\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Service",
+          "service_delete_all"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "RLS policy \"service_delete_all\" on \"Service\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create RLS policy \"service_delete_all\"",
+        "sql": "CREATE POLICY \"service_delete_all\" ON \"public\".\"Service\" AS PERMISSIVE FOR DELETE TO public USING (app_has_permission('services.deleteall'::text))",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify RLS policy \"service_delete_all\" exists with the planned command, roles and permissiveness",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_policies\" WHERE (\"schemaname\" = $1 AND \"tablename\" = $2 AND \"policyname\" = $3 AND \"cmd\" = $4 AND \"permissive\" = $5 AND (SELECT coalesce(jsonb_agg(role_name ORDER BY role_name), '[]'::jsonb) FROM (SELECT DISTINCT policy_role::text COLLATE \"C\" AS role_name FROM unnest(\"roles\") AS policy_role) AS actual_roles) = (SELECT coalesce(jsonb_agg(role_name ORDER BY role_name), '[]'::jsonb) FROM (SELECT DISTINCT (CASE expected_role WHEN 'current_user' THEN current_user::text WHEN 'current_role' THEN current_role::text WHEN 'session_user' THEN session_user::text ELSE expected_role END) COLLATE \"C\" AS role_name FROM jsonb_array_elements_text(($6)::jsonb) AS expected_role) AS expected_roles))) AS \"result\"",
+        "params": [
+          "public",
+          "Service",
+          "service_delete_all",
+          "DELETE",
+          "PERMISSIVE",
+          "[\"public\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rlsPolicy.public.Service.service_delete_own",
+    "label": "Create RLS policy \"service_delete_own\" on \"Service\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "rlsPolicy",
+        "name": "service_delete_own",
+        "table": "Service"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure RLS policy \"service_delete_own\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_policies\" WHERE (\"schemaname\" = $1 AND \"tablename\" = $2 AND \"policyname\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Service",
+          "service_delete_own"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "RLS policy \"service_delete_own\" on \"Service\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create RLS policy \"service_delete_own\"",
+        "sql": "CREATE POLICY \"service_delete_own\" ON \"public\".\"Service\" AS PERMISSIVE FOR DELETE TO public USING ((app_has_permission('services.deleteown'::text) AND (EXISTS ( SELECT 1\n   FROM \"BarbershopUser\" bu\n  WHERE ((bu.\"barbershopId\" = \"Service\".\"barbershopId\") AND (bu.\"userId\" = current_setting('app.user_id'::text, true)))))))",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify RLS policy \"service_delete_own\" exists with the planned command, roles and permissiveness",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_policies\" WHERE (\"schemaname\" = $1 AND \"tablename\" = $2 AND \"policyname\" = $3 AND \"cmd\" = $4 AND \"permissive\" = $5 AND (SELECT coalesce(jsonb_agg(role_name ORDER BY role_name), '[]'::jsonb) FROM (SELECT DISTINCT policy_role::text COLLATE \"C\" AS role_name FROM unnest(\"roles\") AS policy_role) AS actual_roles) = (SELECT coalesce(jsonb_agg(role_name ORDER BY role_name), '[]'::jsonb) FROM (SELECT DISTINCT (CASE expected_role WHEN 'current_user' THEN current_user::text WHEN 'current_role' THEN current_role::text WHEN 'session_user' THEN session_user::text ELSE expected_role END) COLLATE \"C\" AS role_name FROM jsonb_array_elements_text(($6)::jsonb) AS expected_role) AS expected_roles))) AS \"result\"",
+        "params": [
+          "public",
+          "Service",
+          "service_delete_own",
+          "DELETE",
+          "PERMISSIVE",
+          "[\"public\"]"
+        ]
+      }
+    ]
+  }
+]

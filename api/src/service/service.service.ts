@@ -73,4 +73,14 @@ export class ServiceService {
     }
     return result;
   }
+
+  async hardDelete(id: string, permissions: string[], userId: string) {
+    const result = await withServiceContext(this.prisma, permissions, userId, (tx) =>
+      tx.orm.public.Service.where({ id }).deleteFirst(),
+    );
+    if (!result) {
+      throw new NotFoundException('Serviço não encontrado.');
+    }
+    return result;
+  }
 }

@@ -79,6 +79,8 @@ export class AppointmentService {
             services.map((service) => ({
               appointmentId: appointment.id,
               serviceId: service.id,
+              name: service.name,
+              durationMinutes: service.durationMinutes,
               price: service.price,
             })),
           );
@@ -103,9 +105,7 @@ export class AppointmentService {
         .select('id', 'startAt', 'endAt')
         .include('barbershop', (b) => b.select('name'))
         .include('barber', (b) => b.select('name'))
-        .include('appointmentServices', (as) =>
-          as.select('price').include('service', (s) => s.select('name')),
-        )
+        .include('appointmentServices', (as) => as.select('name', 'price'))
         .first(),
     );
   }

@@ -261,8 +261,29 @@
                   }
                 }
               },
+              "durationMinutes": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
               "id": {
                 "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "name": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "paymentMethod": {
+                "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
@@ -280,7 +301,7 @@
                 }
               },
               "serviceId": {
-                "nullable": false,
+                "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
@@ -306,7 +327,7 @@
               },
               "service": {
                 "cardinality": "N:1",
-                "nullable": false,
+                "nullable": true,
                 "on": {
                   "localFields": [
                     "serviceId"
@@ -329,8 +350,17 @@
                 "createdAt": {
                   "column": "createdAt"
                 },
+                "durationMinutes": {
+                  "column": "durationMinutes"
+                },
                 "id": {
                   "column": "id"
+                },
+                "name": {
+                  "column": "name"
+                },
+                "paymentMethod": {
+                  "column": "paymentMethod"
                 },
                 "price": {
                   "column": "price"
@@ -1801,6 +1831,30 @@
               "using": "app_has_permission('users.edit'::text)",
               "withCheck": "app_has_permission('users.edit'::text)"
             },
+            "service_delete_all": {
+              "kind": "policy",
+              "name": "service_delete_all",
+              "namespaceId": "public",
+              "operation": "delete",
+              "permissive": true,
+              "roles": [
+                "public"
+              ],
+              "tableName": "Service",
+              "using": "app_has_permission('services.deleteall'::text)"
+            },
+            "service_delete_own": {
+              "kind": "policy",
+              "name": "service_delete_own",
+              "namespaceId": "public",
+              "operation": "delete",
+              "permissive": true,
+              "roles": [
+                "public"
+              ],
+              "tableName": "Service",
+              "using": "(app_has_permission('services.deleteown'::text) AND (EXISTS ( SELECT 1\n   FROM \"BarbershopUser\" bu\n  WHERE ((bu.\"barbershopId\" = \"Service\".\"barbershopId\") AND (bu.\"userId\" = current_setting('app.user_id'::text, true))))))"
+            },
             "service_insert_all": {
               "kind": "policy",
               "name": "service_insert_all",
@@ -2150,10 +2204,25 @@
                     "precision": 3
                   }
                 },
+                "durationMinutes": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
                 "id": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
+                },
+                "name": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "paymentMethod": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
                 },
                 "price": {
                   "codecId": "pg/numeric-bignumber@1",
@@ -2167,7 +2236,7 @@
                 "serviceId": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
-                  "nullable": false
+                  "nullable": true
                 }
               },
               "foreignKeys": [
@@ -2195,7 +2264,7 @@
                 },
                 {
                   "name": "AppointmentService_serviceId_fkey",
-                  "onDelete": "restrict",
+                  "onDelete": "setNull",
                   "onUpdate": "cascade",
                   "source": {
                     "columns": [
@@ -3136,7 +3205,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "61e3c1c36169f2b4fb7cd764028f370bae81e1c2b47f594b7cc9805afad532dc"
+    "storageHash": "a8337b0811fa273590301a8391eac8346f3d70c52053a566df86f0318dafa84b"
   },
   "execution": {
     "executionHash": "f44b254806b1ced832628fa87f9fd8ace521ac32c56eb32034f94d50944f8a4b",

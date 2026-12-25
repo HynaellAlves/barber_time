@@ -15,8 +15,8 @@ function criarServico() {
     serviceWhere1: vi.fn(),
     serviceWhere2: vi.fn(),
     serviceAll: vi.fn().mockResolvedValue([
-      { id: 'servico-1', price: 30 },
-      { id: 'servico-2', price: 50 },
+      { id: 'servico-1', name: 'Corte', durationMinutes: 30, price: 30 },
+      { id: 'servico-2', name: 'Barba', durationMinutes: 20, price: 50 },
     ]),
     appointmentCreate: vi.fn().mockResolvedValue({ id: 'appt-1', lookupCode: 'ABCDEF' }),
     appointmentServiceCreateAndCount: vi.fn().mockResolvedValue({ count: 2 }),
@@ -104,14 +104,26 @@ describe('AppointmentService.create', () => {
     expect(dadosInsert.lookupCode).toBe(codigoUsado);
   });
 
-  it('cria as linhas de AppointmentService com o preco atual de cada servico', async () => {
+  it('cria as linhas de AppointmentService com o snapshot de nome, duracao e preco de cada servico', async () => {
     const { servico, mocks } = criarServico();
 
     await servico.create(DADOS_VALIDOS);
 
     expect(mocks.appointmentServiceCreateAndCount).toHaveBeenCalledWith([
-      { appointmentId: 'appt-1', serviceId: 'servico-1', price: 30 },
-      { appointmentId: 'appt-1', serviceId: 'servico-2', price: 50 },
+      {
+        appointmentId: 'appt-1',
+        serviceId: 'servico-1',
+        name: 'Corte',
+        durationMinutes: 30,
+        price: 30,
+      },
+      {
+        appointmentId: 'appt-1',
+        serviceId: 'servico-2',
+        name: 'Barba',
+        durationMinutes: 20,
+        price: 50,
+      },
     ]);
   });
 
@@ -183,7 +195,7 @@ describe('AppointmentService.findByLookupCode', () => {
     expect(campos).not.toContain('clientEmail');
   });
 
-  it('seleciona os servicos do agendamento com preco e nome', async () => {
+  it('seleciona os servicos do agendamento com nome e preco direto do snapshot, sem join', async () => {
     const { servico, mocks } = criarServico();
 
     await servico.findByLookupCode('ABCDEF');
@@ -192,6 +204,13 @@ describe('AppointmentService.findByLookupCode', () => {
       'appointmentServices',
       expect.any(Function),
     );
+
+    const callback = mocks.appointmentIncludeServices.mock.calls[0][1] as (
+      as: { select: (...args: string[]) => unknown },
+    ) => unknown;
+    const selectMock = vi.fn();
+    callback({ select: selectMock });
+    expect(selectMock).toHaveBeenCalledWith('name', 'price');
   });
 });
 

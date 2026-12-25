@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'61e3c1c36169f2b4fb7cd764028f370bae81e1c2b47f594b7cc9805afad532dc'>;
+  StorageHashBase<'a8337b0811fa273590301a8391eac8346f3d70c52053a566df86f0318dafa84b'>;
 export type ExecutionHash =
   ExecutionHashBase<'f44b254806b1ced832628fa87f9fd8ace521ac32c56eb32034f94d50944f8a4b'>;
 export type ProfileHash =
@@ -364,11 +364,14 @@ export namespace Models {
   export type public_AppointmentService = {
     appointmentId: FieldOutputTypes['public']['AppointmentService']['appointmentId'];
     createdAt: FieldOutputTypes['public']['AppointmentService']['createdAt'];
+    durationMinutes: FieldOutputTypes['public']['AppointmentService']['durationMinutes'];
     id: FieldOutputTypes['public']['AppointmentService']['id'];
+    name: FieldOutputTypes['public']['AppointmentService']['name'];
+    paymentMethod: FieldOutputTypes['public']['AppointmentService']['paymentMethod'];
     price: FieldOutputTypes['public']['AppointmentService']['price'];
     serviceId: FieldOutputTypes['public']['AppointmentService']['serviceId'];
     appointment: public_Appointment;
-    service: public_Service;
+    service: public_Service | null;
     readonly [RelationKeys]?: 'appointment' | 'service';
   };
   export type public_AuditLog = {
@@ -658,10 +661,28 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                   readonly many: false;
                 };
+                readonly durationMinutes: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly id: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly name: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly paymentMethod: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly price: {
@@ -674,7 +695,7 @@ type ContractBase = Omit<
                 readonly serviceId: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
+                  readonly nullable: true;
                   readonly many: false;
                 };
               };
@@ -1627,8 +1648,20 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                 };
               };
+              readonly durationMinutes: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
               readonly id: {
                 readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly name: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly paymentMethod: {
+                readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly price: {
@@ -1640,7 +1673,7 @@ type ContractBase = Omit<
                 };
               };
               readonly serviceId: {
-                readonly nullable: false;
+                readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
             };
@@ -1663,7 +1696,7 @@ type ContractBase = Omit<
                   readonly model: 'Service';
                 };
                 readonly cardinality: 'N:1';
-                readonly nullable: false;
+                readonly nullable: true;
                 readonly on: {
                   readonly localFields: readonly ['serviceId'];
                   readonly targetFields: readonly ['id'];
@@ -1676,7 +1709,10 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly appointmentId: { readonly column: 'appointmentId' };
                 readonly createdAt: { readonly column: 'createdAt' };
+                readonly durationMinutes: { readonly column: 'durationMinutes' };
                 readonly id: { readonly column: 'id' };
+                readonly name: { readonly column: 'name' };
+                readonly paymentMethod: { readonly column: 'paymentMethod' };
                 readonly price: { readonly column: 'price' };
                 readonly serviceId: { readonly column: 'serviceId' };
               };
