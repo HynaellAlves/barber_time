@@ -1,7 +1,13 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Calendar, dayjsLocalizer, type SlotInfo, type Event as CalendarEvent } from "react-big-calendar";
+import {
+  Calendar,
+  dayjsLocalizer,
+  type SlotInfo,
+  type Event as CalendarEvent,
+  type ToolbarProps,
+} from "react-big-calendar";
 import dayjs from "dayjs";
 import "dayjs/locale/pt-br";
 import { CalendarDays } from "lucide-react";
@@ -54,6 +60,14 @@ const ACTIVE_CLASS =
   "cursor-pointer rounded-lg bg-[var(--color-brand)] px-3 py-1.5 text-sm font-medium text-white";
 const INACTIVE_CLASS =
   "cursor-pointer rounded-lg px-3 py-1.5 text-sm font-medium text-muted-foreground";
+
+function CalendarToolbar({ label }: ToolbarProps<AppointmentEvent, object>) {
+  return (
+    <div className="rbc-toolbar justify-center">
+      <span className="rbc-toolbar-label text-lg font-bold text-foreground">{label}</span>
+    </div>
+  );
+}
 
 function EventCard({ event }: { event: AppointmentEvent }) {
   return (
@@ -192,6 +206,7 @@ export default function ScheduleView() {
                 }}
                 components={{
                   event: EventCard,
+                  toolbar: CalendarToolbar,
                 }}
               />
             </div>

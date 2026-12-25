@@ -68,6 +68,22 @@ body {
   cursor: pointer;
 }
 
+.schedule-calendar .rbc-date-cell {
+  text-align: center;
+  padding-right: 0;
+}
+
+.schedule-calendar .rbc-row-content {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.schedule-calendar .rbc-row-content > .rbc-row:first-child {
+  flex: 1;
+  align-items: center;
+}
+
 .schedule-calendar .rbc-month-view,
 .schedule-calendar .rbc-month-row,
 .schedule-calendar .rbc-header,
@@ -75,12 +91,3 @@ body {
   border-color: var(--color-border-subtle);
 }
 
-.schedule-calendar .rbc-toolbar button {
-  color: var(--muted-foreground);
-}
-
-.schedule-calendar .rbc-toolbar button.rbc-active,
-.schedule-calendar .rbc-toolbar button:hover {
-  background-color: var(--color-brand);
-  color: var(--color-surface);
-}
