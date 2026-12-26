@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Barber Time",
-  description: "Sistema de agendamento para barbershops.",
+  description: "Sistema de agendamento para barbearias.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

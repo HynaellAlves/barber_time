@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Store } from "lucide-react";
 import Table from "@/app/components/Table";
 import TableRow from "@/app/components/TableRow";
 import DetailModal from "@/app/components/DetailModal";
@@ -25,7 +26,7 @@ export default function BarbershopsTable({ barbershops }: { barbershops: Barbers
         {barbershops.length === 0 && (
           <tr>
             <td colSpan={1} className="py-6 text-center text-sm text-muted-foreground">
-              Nenhuma barbershop cadastrada ainda.
+              Nenhuma barbearia cadastrada ainda.
             </td>
           </tr>
         )}
@@ -33,9 +34,10 @@ export default function BarbershopsTable({ barbershops }: { barbershops: Barbers
 
       {selected && (
         <DetailModal
-          title={selected.name}
+          title="Barbearia"
+          titleIcon={Store}
           onClose={() => setSelected(null)}
-          fields={[{ label: "Nome", value: selected.name }]}
+          fields={[{ label: "Nome", value: selected.name, icon: Store }]}
           actions={(enterEdit) => (
             <BarbershopActionButtons
               barbershop={selected}

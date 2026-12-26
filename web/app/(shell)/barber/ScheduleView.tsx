@@ -11,13 +11,14 @@ import {
 } from "react-big-calendar";
 import dayjs from "dayjs";
 import "dayjs/locale/pt-br";
-import { CalendarDays, Table2, Trash2 } from "lucide-react";
+import { CalendarDays, Table2, Trash2, Phone, User, Clock } from "lucide-react";
 import { apiFetch } from "@/app/lib/apiFetch";
 import Modal from "@/app/components/Modal";
 import ConfirmModal from "@/app/components/ConfirmModal";
 import Badge from "@/app/components/Badge";
 import { useMe } from "@/app/(shell)/contexts/MeContext";
 import { useToast } from "@/app/components/ToastProvider";
+import { formatPhone } from "@/app/lib/formatters/number";
 
 dayjs.locale("pt-br");
 
@@ -281,9 +282,15 @@ export default function ScheduleView() {
                   key={a.id}
                   className="flex items-center justify-between gap-2 rounded-xl border border-border-subtle bg-muted-bg p-3"
                 >
-                  <div className="flex flex-col">
-                    <span className="text-sm font-bold text-foreground">{a.clientName}</span>
-                    <span className="text-xs text-muted-foreground">{a.clientPhone}</span>
+                  <div className="flex flex-col gap-1">
+                    <span className="flex items-center gap-1 text-sm font-bold text-foreground">
+                      <User size={12} className="text-muted-foreground" />
+                      {a.clientName}
+                    </span>
+                    <span className="flex items-center gap-1 text-sm font-medium text-foreground">
+                      <Phone size={12} className="text-muted-foreground" />
+                      {formatPhone(a.clientPhone)}
+                    </span>
                     <Badge variant="info" className="mt-1 w-fit font-mono">
                       {a.lookupCode}
                     </Badge>
@@ -293,7 +300,8 @@ export default function ScheduleView() {
                       <span className="text-xs text-muted-foreground">
                         {dayjs(toDisplayDate(a.startAt)).format("DD/MM/YYYY")}
                       </span>
-                      <span className="text-sm font-medium text-foreground">
+                      <span className="flex items-center gap-1 text-sm font-medium text-foreground">
+                        <Clock size={12} className="text-muted-foreground" />
                         {formatTime(toDisplayDate(a.startAt))} – {formatTime(toDisplayDate(a.endAt))}
                       </span>
                     </div>
@@ -329,19 +337,28 @@ export default function ScheduleView() {
                 {selectedDayAppointments.map((a) => (
                   <div
                     key={a.id}
-                    className="flex items-center justify-between gap-2 rounded-xl border border-border-subtle bg-muted-bg p-3"
+                    className="flex flex-col gap-2 rounded-xl border border-border-subtle bg-muted-bg p-3"
                   >
-                    <div className="flex flex-col">
-                      <span className="text-sm font-bold text-foreground">{a.clientName}</span>
-                      <span className="text-xs text-muted-foreground">{a.clientPhone}</span>
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex flex-col gap-1">
+                        <span className="flex items-center gap-1 text-sm font-bold text-foreground">
+                          <User size={12} className="text-muted-foreground" />
+                          {a.clientName}
+                        </span>
+                        <span className="flex items-center gap-1 text-sm font-medium text-foreground">
+                          <Phone size={12} className="text-muted-foreground" />
+                          {formatPhone(a.clientPhone)}
+                        </span>
+                      </div>
+                      <span className="flex items-center gap-1 text-sm font-medium text-foreground">
+                        <Clock size={12} className="text-muted-foreground" />
+                        {formatTime(toDisplayDate(a.startAt))}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
                       <Badge variant="info" className="mt-1 w-fit font-mono">
                         {a.lookupCode}
                       </Badge>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm font-medium text-foreground">
-                        {formatTime(toDisplayDate(a.startAt))} – {formatTime(toDisplayDate(a.endAt))}
-                      </span>
                       {canRemove && (
                         <button
                           type="button"

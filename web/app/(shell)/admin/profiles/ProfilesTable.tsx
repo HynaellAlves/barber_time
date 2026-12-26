@@ -2,11 +2,13 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Pencil } from "lucide-react";
+import { Pencil, Shield, FileText, CircleCheck, KeyRound } from "lucide-react";
 import Table from "@/app/components/Table";
 import TableRow from "@/app/components/TableRow";
 import DetailModal from "@/app/components/DetailModal";
 import Button from "@/app/components/Button";
+import Badge from "@/app/components/Badge";
+import { labelPermissao } from "@/app/lib/permissionLabels";
 import EditPermissionsFields from "./EditPermissionsFields";
 import { useMe } from "@/app/(shell)/contexts/MeContext";
 
@@ -37,6 +39,11 @@ export default function ProfilesTable({
 
   const podeEditar = me?.permissions.includes("profiles.edit") ?? false;
 
+  function descricaoPermissao(permissionId: string, fallbackKey: string) {
+    const key = catalog.find((p) => p.id === permissionId)?.key ?? fallbackKey;
+    return labelPermissao(key, fallbackKey);
+  }
+
   return (
     <>
       <Table headers={["Perfil", "Descrição", "Permissões", "Status"]}>
@@ -46,20 +53,16 @@ export default function ProfilesTable({
             <td className="px-5 py-4 text-muted-foreground">{profile.description}</td>
             <td className="px-5 py-4 text-muted-foreground">{profile.profilePermissions.length}</td>
             <td className="px-5 py-4">
-              <span
-                className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                  profile.deactivatedAt ? "bg-red-500/15 text-red-500" : "bg-brand/15 text-brand"
-                }`}
-              >
+              <Badge variant={profile.deactivatedAt ? "danger" : "success"}>
                 {profile.deactivatedAt ? "Desativado" : "Ativo"}
-              </span>
+              </Badge>
             </td>
           </TableRow>
         ))}
         {profiles.length === 0 && (
           <tr>
             <td colSpan={4} className="py-6 text-center text-sm text-muted-foreground">
-              Nenhum profile cadastrado ainda.
+              Nenhum perfil cadastrado ainda.
             </td>
           </tr>
         )}
@@ -67,18 +70,36 @@ export default function ProfilesTable({
 
       {selected && (
         <DetailModal
-          title={selected.role}
+          title="Perfil"
+          titleIcon={Shield}
           onClose={() => setSelected(null)}
           fields={[
-            { label: "Perfil", value: selected.role },
-            { label: "Descrição", value: selected.description },
-            { label: "Status", value: selected.deactivatedAt ? "Desativado" : "Ativo" },
+            { label: "Perfil", value: selected.role, icon: Shield },
+            { label: "Descrição", value: selected.description, icon: FileText },
+            {
+              label: "Status",
+              value: (
+                <Badge variant={selected.deactivatedAt ? "danger" : "success"}>
+                  {selected.deactivatedAt ? "Desativado" : "Ativo"}
+                </Badge>
+              ),
+              icon: CircleCheck,
+            },
             {
               label: "Permissões",
               value:
-                selected.profilePermissions.length > 0
-                  ? selected.profilePermissions.map((p) => p.permission.key).join(", ")
-                  : "Nenhuma",
+                selected.profilePermissions.length > 0 ? (
+                  <div className="flex max-h-48 flex-wrap gap-1.5 overflow-y-auto pr-1">
+                    {selected.profilePermissions.map((p) => (
+                      <Badge key={p.permission.id} variant="neutral">
+                        {descricaoPermissao(p.permission.id, p.permission.key)}
+                      </Badge>
+                    ))}
+                  </div>
+                ) : (
+                  "Nenhuma"
+                ),
+              icon: KeyRound,
             },
           ]}
           actions={(enterEdit) =>

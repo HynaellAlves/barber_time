@@ -1,9 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import { Scissors, User, Clock, DollarSign, CircleCheck } from "lucide-react";
 import Table from "@/app/components/Table";
 import TableRow from "@/app/components/TableRow";
 import DetailModal from "@/app/components/DetailModal";
+import Badge from "@/app/components/Badge";
 import { formatCurrency } from "@/app/lib/formatters/number";
 import { ServiceActionButtons, ServiceEditForm } from "./ServiceActions";
 
@@ -45,11 +47,7 @@ export default function ServicesTable({
             <td className="px-5 py-4">
               <div className="flex items-center gap-2">
                 <span className="text-foreground">{formatCurrency(Number(s.price))}</span>
-                {s.deactivatedAt && (
-                  <span className="rounded-full bg-red-500/15 px-3 py-1 text-xs font-semibold text-red-500">
-                    Desativado
-                  </span>
-                )}
+                {s.deactivatedAt && <Badge variant="danger">Desativado</Badge>}
               </div>
             </td>
           </TableRow>
@@ -65,14 +63,27 @@ export default function ServicesTable({
 
       {selected && (
         <DetailModal
-          title={selected.name}
+          title="Serviço"
+          titleIcon={Scissors}
           onClose={() => setSelected(null)}
           fields={[
-            { label: "Nome", value: selected.name },
-            { label: "Barbeiro", value: barberName(selected) },
-            { label: "Duração", value: `${selected.durationMinutes} min` },
-            { label: "Preço", value: formatCurrency(Number(selected.price)) },
-            { label: "Status", value: selected.deactivatedAt ? "Desativado" : "Ativo" },
+            { label: "Nome", value: selected.name, icon: Scissors },
+            { label: "Barbeiro", value: barberName(selected), icon: User },
+            {
+              label: "Duração",
+              value: <Badge variant="neutral">{selected.durationMinutes} min</Badge>,
+              icon: Clock,
+            },
+            { label: "Preço", value: formatCurrency(Number(selected.price)), icon: DollarSign },
+            {
+              label: "Status",
+              value: (
+                <Badge variant={selected.deactivatedAt ? "danger" : "success"}>
+                  {selected.deactivatedAt ? "Desativado" : "Ativo"}
+                </Badge>
+              ),
+              icon: CircleCheck,
+            },
           ]}
           actions={(enterEdit) => (
             <ServiceActionButtons

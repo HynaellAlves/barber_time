@@ -30,7 +30,7 @@ export default function NewProfileModal() {
 
     if (!res.ok) {
       const body = await res.json().catch(() => null);
-      const message = body?.message ?? "Erro ao criar profile.";
+      const message = body?.message ?? "Erro ao criar perfil.";
       setError(message);
       toast(message, "error");
       setCriando(false);
@@ -48,7 +48,7 @@ export default function NewProfileModal() {
   return (
     <>
       <Button icon={Plus} onClick={() => setMostrarForm(true)} className="w-full sm:w-auto">
-        Novo profile
+        Novo perfil
       </Button>
 
       {mostrarForm && (
@@ -57,7 +57,7 @@ export default function NewProfileModal() {
             <div className="mb-4 flex items-center justify-between">
               <h2 className="flex items-center gap-2 text-lg font-bold text-foreground">
                 <ShieldPlus size={20} className="text-brand" />
-                Novo profile
+                Novo perfil
               </h2>
               <button
                 onClick={() => setMostrarForm(false)}
@@ -79,7 +79,7 @@ export default function NewProfileModal() {
 
               <InputTexto
                 label="Descrição"
-                placeholder="Descrição do profile"
+                placeholder="Descrição do perfil"
                 value={description}
                 onChange={setDescricao}
                 required
@@ -88,7 +88,7 @@ export default function NewProfileModal() {
               {error && <p className="text-sm text-red-500">{error}</p>}
 
               <Button type="submit" icon={Check} loading={criando} className="mt-1 w-full py-2.5">
-                Criar profile
+                Criar perfil
               </Button>
             </form>
           </div>

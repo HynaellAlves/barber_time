@@ -1,0 +1,36 @@
+const LABELS: Record<string, string> = {
+  "users.create": "Criar usuários",
+  "users.read": "Listar usuários",
+  "users.edit": "Editar usuários",
+  "users.deactivate": "Desativar usuários",
+  "barbershops.create": "Criar barbearias",
+  "barbershops.read": "Listar barbearias",
+  "barbershops.edit": "Editar barbearias",
+  "barbershops.delete": "Excluir barbearias",
+  "profiles.read": "Listar profiles",
+  "profiles.create": "Criar profiles",
+  "profiles.edit": "Editar permissões",
+  "audit.read": "Ver auditoria",
+  "schedule.read": "Ver agenda",
+  "home.admin": "Login no painel admin",
+  "home.barber": "Login na agenda",
+  "appointments.read": "Ver agendamentos",
+  "services.readall": "Ver todos os serviços",
+  "services.readown": "Ver próprios serviços",
+  "services.createall": "Criar qualquer serviço",
+  "services.createown": "Criar próprios serviços",
+  "services.editall": "Editar qualquer serviço",
+  "services.editown": "Editar próprios serviços",
+  "services.deleteall": "Excluir qualquer serviço",
+  "services.deleteown": "Excluir próprios serviços",
+  "appointments.deleteall": "Excluir qualquer agendamento",
+  "appointments.deleteown": "Excluir próprios agendamentos",
+  "schedules.readall": "Ver qualquer horário",
+  "schedules.readown": "Ver próprio horário",
+  "schedules.editall": "Editar qualquer horário",
+  "schedules.editown": "Editar próprio horário",
+};
+
+export function labelPermissao(key: string, fallback: string): string {
+  return LABELS[key] ?? fallback;
+}

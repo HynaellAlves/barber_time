@@ -5,6 +5,7 @@ import { X, Check } from "lucide-react";
 import { useToast } from "@/app/components/ToastProvider";
 import Button from "@/app/components/Button";
 import { apiFetch } from "@/app/lib/apiFetch";
+import { labelPermissao } from "@/app/lib/permissionLabels";
 
 type Permission = {
   id: string;
@@ -72,10 +73,10 @@ export default function EditPermissionsFields({
         throw new Error();
       }
 
-      toast("Permissões do profile atualizadas com sucesso.", "success");
+      toast("Permissões do perfil atualizadas com sucesso.", "success");
       onSalvo();
     } catch {
-      toast("Erro ao atualizar permissões do profile.", "error");
+      toast("Erro ao atualizar permissões do perfil.", "error");
     } finally {
       setSalvando(false);
     }
@@ -96,8 +97,9 @@ export default function EditPermissionsFields({
               onChange={() => alternar(permission.id)}
             />
             <span className="flex flex-col">
-              <span className="text-sm font-medium text-foreground">{permission.key}</span>
-              <span className="text-xs text-muted-foreground">{permission.description}</span>
+              <span className="text-sm font-medium text-foreground">
+                {labelPermissao(permission.key, permission.description)}
+              </span>
             </span>
           </label>
         ))}

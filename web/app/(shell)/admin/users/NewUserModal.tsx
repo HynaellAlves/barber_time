@@ -117,7 +117,7 @@ export default function NewUserModal({
 
               <InputEmail
                 label="E-mail"
-                placeholder="name@exemplo.com"
+                placeholder="voce@email.com"
                 value={userEmail}
                 onChange={setUserEmail}
                 required
@@ -134,7 +134,7 @@ export default function NewUserModal({
               {userRole === "BARBER" && (
                 <InputSelect
                   label="Barbearia"
-                  placeholder="Selecione a barbershop"
+                  placeholder="Selecione a barbearia"
                   value={userBarbershopId}
                   onChange={setUserBarbershopId}
                   opcoes={barbershops.map((b) => ({ value: b.id, label: b.name }))}

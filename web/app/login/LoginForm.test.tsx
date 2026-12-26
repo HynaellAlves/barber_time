@@ -20,7 +20,7 @@ afterEach(() => {
 });
 
 async function preencherEEnviar(email: string, senha: string) {
-  await userEvent.type(screen.getByLabelText("Email"), email);
+  await userEvent.type(screen.getByLabelText("E-mail"), email);
   await userEvent.type(screen.getByLabelText("Senha"), senha);
   await userEvent.click(screen.getByRole("button", { name: "Entrar" }));
 }

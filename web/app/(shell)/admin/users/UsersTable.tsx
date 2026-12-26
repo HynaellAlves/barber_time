@@ -1,9 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import { User as UserIcon, Mail, Shield, Store, CircleCheck } from "lucide-react";
 import Table from "@/app/components/Table";
 import TableRow from "@/app/components/TableRow";
 import DetailModal from "@/app/components/DetailModal";
+import Badge from "@/app/components/Badge";
 import { UserActionButtons, UserEditForm } from "./UserActions";
 
 type Barbershop = {
@@ -51,20 +53,8 @@ export default function UsersTable({
             <td className="px-5 py-4 text-muted-foreground">{u.credential.email}</td>
             <td className="px-5 py-4">
               <div className="flex items-center gap-2">
-                <span
-                  className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                    u.role === "ADMIN"
-                      ? "bg-brand/15 text-brand"
-                      : "bg-muted-bg text-muted-foreground"
-                  }`}
-                >
-                  {u.role}
-                </span>
-                {u.deactivatedAt && (
-                  <span className="rounded-full bg-red-500/15 px-3 py-1 text-xs font-semibold text-red-500">
-                    Desativado
-                  </span>
-                )}
+                <Badge variant={u.role === "ADMIN" ? "info" : "neutral"}>{u.role}</Badge>
+                {u.deactivatedAt && <Badge variant="danger">Desativado</Badge>}
               </div>
             </td>
           </TableRow>
@@ -80,14 +70,29 @@ export default function UsersTable({
 
       {selected && (
         <DetailModal
-          title={selected.name}
+          title="Usuário"
+          titleIcon={UserIcon}
           onClose={() => setSelected(null)}
           fields={[
-            { label: "Nome", value: selected.name },
-            { label: "E-mail", value: selected.credential.email },
-            { label: "Cargo", value: selected.role },
-            { label: "Barbearia", value: barbershopName(selected) },
-            { label: "Status", value: selected.deactivatedAt ? "Desativado" : "Ativo" },
+            { label: "Nome", value: selected.name, icon: UserIcon },
+            { label: "E-mail", value: selected.credential.email, icon: Mail },
+            ...(selected.role !== "ADMIN"
+              ? [{ label: "Barbearia", value: barbershopName(selected), icon: Store }]
+              : []),
+            {
+              label: "Cargo",
+              value: <Badge variant={selected.role === "ADMIN" ? "info" : "neutral"}>{selected.role}</Badge>,
+              icon: Shield,
+            },
+            {
+              label: "Status",
+              value: (
+                <Badge variant={selected.deactivatedAt ? "danger" : "success"}>
+                  {selected.deactivatedAt ? "Desativado" : "Ativo"}
+                </Badge>
+              ),
+              icon: CircleCheck,
+            },
           ]}
           actions={(enterEdit) => (
             <UserActionButtons

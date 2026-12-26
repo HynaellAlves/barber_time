@@ -38,7 +38,7 @@ export function BarbershopActionButtons({
     const res = await apiFetch(`/api/barbershops/${barbershop.id}`, { method: "DELETE" });
 
     if (!res.ok) {
-      toast("Erro ao excluir barbershop.", "error");
+      toast("Erro ao excluir barbearia.", "error");
       setDeleting(false);
       return;
     }
@@ -67,7 +67,7 @@ export function BarbershopActionButtons({
 
       {confirmingDelete && (
         <ConfirmModal
-          title="Excluir barbershop"
+          title="Excluir barbearia"
           message={`Excluir definitivamente ${barbershop.name}? Essa ação não pode ser desfeita.`}
           icon={Trash2}
           loading={deleting}
@@ -107,7 +107,7 @@ export function BarbershopEditForm({
 
     if (!res.ok) {
       const body = await res.json().catch(() => null);
-      const message = body?.message ?? "Erro ao editar barbershop.";
+      const message = body?.message ?? "Erro ao editar barbearia.";
       setError(message);
       toast(message, "error");
       setSaving(false);

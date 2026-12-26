@@ -60,8 +60,8 @@ describe("ScheduleView", () => {
     clickOnTodayCell(container);
 
     expect(await screen.findByText("Hynaell Alves")).toBeInTheDocument();
-    expect(screen.getByText("11999999999")).toBeInTheDocument();
-    expect(screen.getByText("07:00 – 07:30")).toBeInTheDocument();
+    expect(screen.getByText("(11) 99999-9999")).toBeInTheDocument();
+    expect(screen.getByText("07:00")).toBeInTheDocument();
   }, 10000);
 
   it("agrupa agendamento de madrugada no dia certo, usando a data em UTC", async () => {
@@ -84,7 +84,7 @@ describe("ScheduleView", () => {
     await waitFor(() => expect(container.querySelector(".rbc-now")).not.toBeNull());
     clickOnTodayCell(container);
 
-    expect(await screen.findByText("00:30 – 01:00")).toBeInTheDocument();
+    expect(await screen.findByText("00:30")).toBeInTheDocument();
   }, 10000);
 
   it("alterna para a view de tabela e mostra a lista cronologica", async () => {
@@ -110,7 +110,7 @@ describe("ScheduleView", () => {
     fireEvent.click(screen.getByLabelText("Tabela"));
 
     expect(await screen.findByText("Hynaell Alves")).toBeInTheDocument();
-    expect(screen.getByText("11999999999")).toBeInTheDocument();
+    expect(screen.getByText("(11) 99999-9999")).toBeInTheDocument();
     expect(screen.getByText("AB12CD")).toBeInTheDocument();
     expect(screen.getByText("07:00 – 07:30")).toBeInTheDocument();
   }, 10000);

@@ -40,7 +40,7 @@ export const NAV_ITEMS: NavItem[] = [
   {
     href: "/admin/barbershops",
     label: "Barbearias",
-    description: "Cadastre e gerencie as barbershops do sistema.",
+    description: "Cadastre e gerencie as barbearias do sistema.",
     icon: Store,
     permission: "barbershops.read",
   },
@@ -54,7 +54,7 @@ export const NAV_ITEMS: NavItem[] = [
   {
     href: "/admin/profiles",
     label: "Perfis",
-    description: "Crie profiles de acesso personalizados.",
+    description: "Crie perfis de acesso personalizados.",
     icon: ShieldCheck,
     permission: "profiles.read",
   },

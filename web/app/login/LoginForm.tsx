@@ -70,7 +70,7 @@ export default function LoginForm() {
 
       <form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-4" autoComplete="off">
         <InputEmail
-          label="Email"
+          label="E-mail"
           value={email}
           onChange={setEmail}
           placeholder="voce@email.com"

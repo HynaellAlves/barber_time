@@ -232,3 +232,12 @@ O `DetailModal` compartilhado (usado em serviços, usuários, barbearias,
 perfis) tem um visual bem simples hoje. Vale revisar o estilo geral
 (espaçamento, tipografia, talvez um header mais trabalhado), de forma
 consistente com o resto do design system.
+
+## `Barbershop` sem campos de endereço
+
+Hoje `model Barbershop` só tem `id`, `name`, `createdAt`, `updatedAt` —
+sem endereço completo, cidade, estado nem CEP. Adicionar esses campos
+(todos opcionais/`String?`, já que barbearias existentes não têm esse
+dado preenchido) ao contrato, com a migração e os ajustes de
+formulário/exibição (`NewBarbershopModal`, `BarbershopActions`,
+`BarbershopsTable`) correspondentes. Fica para spec própria.

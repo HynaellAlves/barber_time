@@ -29,7 +29,7 @@ export default function NewBarbershopModal() {
 
     if (!res.ok) {
       const body = await res.json().catch(() => null);
-      const message = body?.message ?? "Erro ao criar barbershop.";
+      const message = body?.message ?? "Erro ao criar barbearia.";
       setError(message);
       toast(message, "error");
       setCreating(false);
@@ -46,7 +46,7 @@ export default function NewBarbershopModal() {
   return (
     <>
       <Button icon={Plus} onClick={() => setShowForm(true)} className="w-full sm:w-auto">
-        Nova barbershop
+        Nova barbearia
       </Button>
 
       {showForm && (
@@ -55,7 +55,7 @@ export default function NewBarbershopModal() {
             <div className="mb-4 flex items-center justify-between">
               <h2 className="flex items-center gap-2 text-lg font-bold text-foreground">
                 <Store size={20} className="text-brand" />
-                Nova barbershop
+                Nova barbearia
               </h2>
               <button
                 onClick={() => setShowForm(false)}
@@ -69,7 +69,7 @@ export default function NewBarbershopModal() {
             <form onSubmit={createBarbershop} className="flex flex-col gap-4">
               <InputTexto
                 label="Nome"
-                placeholder="Nome da barbershop"
+                placeholder="Nome da barbearia"
                 value={name}
                 onChange={setName}
                 required
@@ -78,7 +78,7 @@ export default function NewBarbershopModal() {
               {error && <p className="text-sm text-red-500">{error}</p>}
 
               <Button type="submit" icon={Check} loading={creating} className="mt-1 w-full py-2.5">
-                Criar barbershop
+                Criar barbearia
               </Button>
             </form>
           </div>
