@@ -2,11 +2,15 @@
 
 Itens identificados durante o desenvolvimento, fora do escopo da spec em que foram encontrados, a resolver em spec própria no futuro.
 
-## `Modal.Colunas` não empilha em 1 coluna no modo de edição (persiste mesmo com inline style)
+## `Modal.Colunas` não empilha em 1 coluna no modo de edição
 
-`Modal.Colunas` (`web/app/components/Modal.tsx`) tem uma prop `empilhar?: boolean` pra forçar 1 coluna (em vez de 2) no modo de edição, usada por `ServiceDetailModal.tsx` e `UserDetailModal.tsx` via `empilhar={editing}`. Já documentado antes como possível problema de cache (ver histórico), tentativa anterior usou classes Tailwind condicionais (`grid-cols-1`/`grid-cols-2` via ternário). Nesta sessão, trocada a implementação para `style={{ gridTemplateColumns: empilhar ? "1fr" : "repeat(2, minmax(0, 1fr))" }}` inline — o que deveria eliminar qualquer possibilidade de cache/scan do Tailwind, já que inline style tem prioridade sobre classes e não depende de geração de CSS. Mesmo assim, confirmado pelo usuário que o modo de edição de usuário (`UserDetailModal.tsx`) continua renderizando 2 colunas (Nome ao lado de Cargo) em vez de empilhar.
+`Modal.Colunas` (`web/app/components/Modal.tsx`) tem uma prop `empilhar?: boolean` pra forçar 1 coluna (em vez de 2) no modo de edição, evitando que inputs editáveis fiquem apertados lado a lado — usada por `ServiceDetailModal.tsx` (`empilhar={editing}`, Nome ao lado de Duração) e `UserDetailModal.tsx` (idem, Nome ao lado de Cargo). Confirmado por print do usuário, em sessões diferentes, que **nenhum dos dois modais** empilha: ambos continuam renderizando 2 colunas em modo de edição.
 
-Como uma mudança que deveria ser à prova de cache (inline style, sem CSS gerado envolvido) ainda não resolveu, a causa provavelmente não é cache de build/Tailwind como se suspeitava antes — precisa de investigação com o usuário observando o DOM real (DevTools) pra ver se a prop `empilhar`/`editing` está mesmo chegando como `true` no componente, ou se há algum outro elemento/CSS externo sobrepondo o `grid-template-columns` inline. Sem acesso a navegador neste ambiente para depurar visualmente.
+Duas implementações diferentes já foram tentadas e nenhuma resolveu:
+- Classes Tailwind condicionais via ternário, com duas classNames completas e literais (`grid-cols-1`/`grid-cols-2`, não template string interpolada) — suspeita inicial de cache do navegador/dev server (hard refresh/restart do `next dev` pedido, não confirmado).
+- `style={{ gridTemplateColumns: empilhar ? "1fr" : "repeat(2, minmax(0, 1fr))" }}` inline — deveria eliminar qualquer possibilidade de cache/scan do Tailwind, já que inline style tem prioridade sobre classes e não depende de geração de CSS. Mesmo assim, mesmo sintoma confirmado.
+
+Como até a versão à prova de cache (inline style) não resolveu, a causa provavelmente não é cache de build/Tailwind como se suspeitava antes — precisa de investigação com o usuário observando o DOM/CSS real (DevTools) na próxima sessão, pra ver se a prop `empilhar`/`editing` está mesmo chegando como `true` no componente, ou se há algum outro elemento/CSS externo sobrepondo o `grid-template-columns`. Sem acesso a navegador neste ambiente para depurar visualmente.
 
 ## Vulnerabilidade alta em `tar` (dependência transitiva de build do Prisma)
 
@@ -229,28 +233,6 @@ próprios botões de ação soltos no fim do formulário, fora de qualquer
 `Modal.Rodape`) para confirmar se seguem a mesma convenção ou se têm o
 mesmo tipo de inconsistência, decidindo então se vale formalizar e
 migrá-los também para o padrão `Modal`/`Modal.Rodape`.
-
-## `Modal.Colunas` não empilha em 1 coluna no modo de edição do Serviço
-
-`Modal.Colunas` (`web/app/components/Modal.tsx`) recebeu uma prop
-`empilhar?: boolean` pra forçar `grid-cols-1` (em vez de `grid-cols-2`)
-quando o modal está em edição, evitando que inputs editáveis (select,
-input numérico) fiquem apertados lado a lado. Implementada com um
-ternário retornando duas classNames completas e literais (não
-template string com variável interpolada, que é o jeito errado de
-fazer isso no Tailwind e foi descartado antes desta tentativa) —
-`ServiceDetailModal.tsx` já passa `empilhar={editing}`.
-
-Mesmo assim, confirmado por print do usuário que o modal de Serviço em
-modo de edição continua renderizando 2 colunas (Nome ao lado de
-Duração) em vez de empilhar. Revisão do código (`Modal.tsx` e
-`ServiceDetailModal.tsx`) não encontrou nada de errado na lógica React
-nem na className; suspeita é de cache do navegador/dev server (pedido
-hard refresh e restart do `next dev`, ainda não confirmado se resolve),
-mas pode ser algo mais sutil no Tailwind v4/Turbopack não coberto por
-essa hipótese. Sem acesso a navegador neste ambiente para depurar
-visualmente — precisa de investigação com o usuário observando o
-DOM/CSS real (DevTools) na próxima sessão.
 
 ## Checagem de conflito de horário em `Appointment` não é atômica (race condition aceita)
 
