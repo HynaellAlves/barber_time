@@ -1937,7 +1937,7 @@
                 "public"
               ],
               "tableName": "Service",
-              "using": "(\"deactivatedAt\" IS NULL)"
+              "using": "((\"deactivatedAt\" IS NULL) AND (current_setting('app.public_booking'::text, true) = 'true'::text))"
             },
             "service_update_all": {
               "kind": "policy",
@@ -3229,7 +3229,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "8d5b51e1c86f015cc44af2943a42d02ecbfc782f36f19dfbe9a01fba598a76aa"
+    "storageHash": "89c915b579178173fe21f77cd5566dfd95dd234e1edf0a9a91f86942f08f3705"
   },
   "execution": {
     "executionHash": "f44b254806b1ced832628fa87f9fd8ace521ac32c56eb32034f94d50944f8a4b",

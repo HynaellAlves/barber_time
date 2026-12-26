@@ -99,12 +99,28 @@ describe('AppointmentService.create', () => {
     expect(result).toEqual({ id: 'appt-1', lookupCode: 'ABCDEF' });
   });
 
+  it('valida os serviços dentro de uma transação com app.public_booking', async () => {
+    const { servico, mocks } = criarServico();
+
+    await servico.create(DADOS_VALIDOS);
+
+    expect(mocks.query).toHaveBeenCalledWith(
+      expect.objectContaining({
+        strings: expect.arrayContaining([expect.stringContaining("set_config('app.public_booking', ")]),
+        values: ['true'],
+      }),
+    );
+  });
+
   it('seta app.lookup_code com o mesmo codigo usado no insert', async () => {
     const { servico, mocks } = criarServico();
 
     await servico.create(DADOS_VALIDOS);
 
-    const codigoUsado = mocks.query.mock.calls[0][0].values[0] as string;
+    const chamadaLookupCode = mocks.query.mock.calls.find((call) =>
+      (call[0].strings as string[]).some((s) => s.includes("set_config('app.lookup_code', ")),
+    );
+    const codigoUsado = chamadaLookupCode?.[0].values[0] as string;
     expectSessionVar(mocks.query, 'app.lookup_code', codigoUsado);
 
     const dadosInsert = mocks.appointmentCreate.mock.calls[0][0];

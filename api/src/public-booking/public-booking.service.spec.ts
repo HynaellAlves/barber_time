@@ -95,6 +95,18 @@ describe('PublicBookingService', () => {
     expect(mocks.serviceSelect).toHaveBeenCalledWith('id', 'name', 'durationMinutes', 'price');
   });
 
+  it('findServices busca dentro de uma transação com app.public_booking', async () => {
+    const { servico, mocks } = criarServico();
+    await servico.findServices('barb-1');
+
+    expect(mocks.query).toHaveBeenCalledWith(
+      expect.objectContaining({
+        strings: expect.arrayContaining([expect.stringContaining("set_config('app.public_booking', ")]),
+        values: ['true'],
+      }),
+    );
+  });
+
   it('findAvailability gera horários livres dentro do expediente', async () => {
     const { servico } = criarServico();
     const resultado = await servico.findAvailability('barb-1', 'barber-1', FUTURO, 'SEG', 30);

@@ -1,5 +1,6 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { withPublicBooking } from '../public-booking/with-public-booking-context.js';
 import { generateLookupCode } from './lookup-code.js';
 import { withAppointmentContext, withLookupCode } from './with-appointment-context.js';
 
@@ -49,10 +50,12 @@ export class AppointmentService {
       throw new BadRequestException('O barbeiro informado não pertence a essa barbershop.');
     }
 
-    const services = await this.prisma.db.orm.public.Service
-      .where({ barbershopId: data.barbershopId, deactivatedAt: null })
-      .where((s) => s.id.in(data.serviceIds))
-      .all();
+    const services = await withPublicBooking(this.prisma, (tx) =>
+      tx.orm.public.Service
+        .where({ barbershopId: data.barbershopId, deactivatedAt: null })
+        .where((s) => s.id.in(data.serviceIds))
+        .all(),
+    );
     if (services.length !== data.serviceIds.length) {
       throw new BadRequestException(
         'Um ou mais serviços informados são inválidos para essa barbershop.',

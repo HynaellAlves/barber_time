@@ -408,7 +408,9 @@ namespace public {
   policy_select service_select_public {
     target = Service
     roles = [public]
-    using = sql`("deactivatedAt" IS NULL)`
+    using = sql`
+  (("deactivatedAt" IS NULL) AND (current_setting('app.public_booking'::text, true) = 'true'::text))
+  `
     @@map("service_select_public")
   }
 

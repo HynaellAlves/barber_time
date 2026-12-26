@@ -39,9 +39,11 @@ export class PublicBookingService {
   }
 
   findServices(barbershopId: string) {
-    return this.prisma.db.orm.public.Service.where({ barbershopId, deactivatedAt: null })
-      .select('id', 'name', 'durationMinutes', 'price')
-      .all();
+    return withPublicBooking(this.prisma, (tx) =>
+      tx.orm.public.Service.where({ barbershopId, deactivatedAt: null })
+        .select('id', 'name', 'durationMinutes', 'price')
+        .all(),
+    );
   }
 
   async findAvailability(
