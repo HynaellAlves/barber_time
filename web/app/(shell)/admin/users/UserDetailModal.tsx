@@ -137,7 +137,7 @@ export default function UserDetailModal({
               </Modal.Secao>
             )}
 
-            {(editing ? role : user.role) === "BARBER" && (
+            {editing && role === "BARBER" && (
               <div className="col-span-2">
                 <InputSelect
                   label="Barbearia"
