@@ -54,8 +54,24 @@ body {
   background-color: color-mix(in srgb, var(--color-brand) 12%, transparent);
 }
 
+.schedule-calendar .rbc-now .rbc-button-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.75rem;
+  height: 1.75rem;
+  padding: 0 0.25rem;
+  border-radius: 9999px;
+  background-color: var(--color-brand-stronger);
+  color: white;
+}
+
 .schedule-calendar .rbc-off-range-bg {
   background: var(--muted-bg);
+}
+
+.schedule-calendar .rbc-off-range {
+  color: color-mix(in srgb, var(--color-muted-foreground) 50%, transparent);
 }
 
 .schedule-calendar .rbc-event {
