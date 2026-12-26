@@ -123,8 +123,8 @@ function Colunas({
     <div
       className={
         empilhar
-          ? "grid grid-cols-1 items-start gap-x-4 gap-y-3 [&>*]:min-w-0"
-          : "grid grid-cols-2 items-start gap-x-4 gap-y-3 [&>*]:min-w-0"
+          ? "grid grid-cols-1 items-start gap-x-6 gap-y-5 [&>*]:min-w-0"
+          : "grid grid-cols-2 items-start gap-x-6 gap-y-5 [&>*]:min-w-0"
       }
     >
       {children}
