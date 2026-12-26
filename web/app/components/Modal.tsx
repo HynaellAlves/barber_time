@@ -121,11 +121,8 @@ function Colunas({
 }) {
   return (
     <div
-      className={
-        empilhar
-          ? "grid grid-cols-1 items-start gap-x-6 gap-y-5 [&>*]:min-w-0"
-          : "grid grid-cols-2 items-start gap-x-6 gap-y-5 [&>*]:min-w-0"
-      }
+      className="grid items-start gap-x-6 gap-y-5 [&>*]:min-w-0"
+      style={{ gridTemplateColumns: empilhar ? "1fr" : "repeat(2, minmax(0, 1fr))" }}
     >
       {children}
     </div>
