@@ -27,6 +27,7 @@ function criarServico() {
     appointmentIncludeBarbershop: vi.fn(),
     appointmentIncludeBarber: vi.fn(),
     appointmentIncludeServices: vi.fn(),
+    appointmentIncludeBarberForAll: vi.fn(),
     appointmentFirst: vi.fn().mockResolvedValue({ id: 'appt-1' }),
     appointmentOrderBy: vi.fn(),
     appointmentAll: vi.fn().mockResolvedValue([]),
@@ -63,7 +64,8 @@ function criarServico() {
   mocks.appointmentIncludeBarbershop.mockReturnValue({ include: mocks.appointmentIncludeBarber });
   mocks.appointmentIncludeBarber.mockReturnValue({ include: mocks.appointmentIncludeServices });
   mocks.appointmentIncludeServices.mockReturnValue({ first: mocks.appointmentFirst });
-  mocks.appointmentOrderBy.mockReturnValue({ all: mocks.appointmentAll });
+  mocks.appointmentOrderBy.mockReturnValue({ include: mocks.appointmentIncludeBarberForAll });
+  mocks.appointmentIncludeBarberForAll.mockReturnValue({ all: mocks.appointmentAll });
 
   const orm = {
     public: {
@@ -290,6 +292,7 @@ describe('AppointmentService.findAll', () => {
     expectSessionVar(mocks.query, 'app.user_id', 'user-1');
     expect(mocks.appointmentWhereLookup).not.toHaveBeenCalled();
     expect(mocks.appointmentOrderBy).toHaveBeenCalled();
+    expect(mocks.appointmentIncludeBarberForAll).toHaveBeenCalledWith('barber', expect.any(Function));
   });
 
   it('com schedule.read filtra explicitamente por barberId', async () => {
@@ -301,6 +304,7 @@ describe('AppointmentService.findAll', () => {
     expectSessionVar(mocks.query, 'app.user_id', 'user-1');
     expect(mocks.appointmentWhereLookup).toHaveBeenCalledWith({ barberId: 'user-1' });
     expect(mocks.appointmentOrderBy).toHaveBeenCalled();
+    expect(mocks.appointmentIncludeBarberForAll).toHaveBeenCalledWith('barber', expect.any(Function));
   });
 
   it('rejeita sem appointments.read nem schedule.read', async () => {

@@ -142,13 +142,17 @@ export class AppointmentService {
   findAll(permissions: string[], userId: string) {
     return withAppointmentContext(this.prisma, permissions, userId, (tx) => {
       if (permissions.includes('appointments.read')) {
-        return tx.orm.public.Appointment.orderBy((a) => a.startAt.asc()).all();
+        return tx.orm.public.Appointment
+          .orderBy((a) => a.startAt.asc())
+          .include('barber', (b) => b.select('name'))
+          .all();
       }
 
       if (permissions.includes('schedule.read')) {
         return tx.orm.public.Appointment
           .where({ barberId: userId })
           .orderBy((a) => a.startAt.asc())
+          .include('barber', (b) => b.select('name'))
           .all();
       }
 

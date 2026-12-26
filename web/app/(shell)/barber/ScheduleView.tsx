@@ -11,7 +11,7 @@ import {
 } from "react-big-calendar";
 import dayjs from "dayjs";
 import "dayjs/locale/pt-br";
-import { CalendarDays, Table2, Trash2, Pencil, Phone, User, Clock } from "lucide-react";
+import { CalendarDays, Table2, Trash2, Pencil, Phone, User, Clock, Scissors } from "lucide-react";
 import { apiFetch } from "@/app/lib/apiFetch";
 import Modal from "@/app/components/Modal";
 import ConfirmModal from "@/app/components/ConfirmModal";
@@ -30,6 +30,7 @@ type Appointment = {
   lookupCode: string;
   barbershopId: string;
   barberId: string;
+  barber?: { name: string } | null;
   startAt: string;
   endAt: string;
   clientName: string;
@@ -305,6 +306,12 @@ export default function ScheduleView() {
                       <Phone size={12} className="text-muted-foreground" />
                       {formatPhone(a.clientPhone)}
                     </span>
+                    {a.barber?.name && (
+                      <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                        <Scissors size={12} />
+                        {a.barber.name}
+                      </span>
+                    )}
                     <Badge variant="info" className="mt-1 w-fit font-mono">
                       {a.lookupCode}
                     </Badge>
@@ -374,6 +381,12 @@ export default function ScheduleView() {
                           <Phone size={12} className="text-muted-foreground" />
                           {formatPhone(a.clientPhone)}
                         </span>
+                        {a.barber?.name && (
+                          <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                            <Scissors size={12} />
+                            {a.barber.name}
+                          </span>
+                        )}
                       </div>
                       <span className="flex items-center gap-1 text-sm font-medium text-foreground">
                         <Clock size={12} className="text-muted-foreground" />
