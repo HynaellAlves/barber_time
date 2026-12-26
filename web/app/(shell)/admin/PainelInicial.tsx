@@ -21,7 +21,6 @@ export default function PainelInicial() {
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-6">
       <PageHeader
-        eyebrow="PAINEL ADMINISTRATIVO"
         title={`Bem-vindo${me ? `, ${me.name.split(" ")[0]}` : ""}`}
         description="Escolha uma tela para começar."
       />

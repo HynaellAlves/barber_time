@@ -1,4 +1,4 @@
-import { BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, NotFoundException } from '@nestjs/common';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppointmentService } from './appointment.service.js';
 import type { PrismaService } from '../prisma/prisma.service.js';
@@ -22,6 +22,8 @@ function criarServico() {
     appointmentServiceCreateAndCount: vi.fn().mockResolvedValue({ count: 2 }),
     appointmentWhereLookup: vi.fn(),
     appointmentSelect: vi.fn(),
+    appointmentOverlapSelect: vi.fn(),
+    appointmentOverlapAll: vi.fn().mockResolvedValue([]),
     appointmentIncludeBarbershop: vi.fn(),
     appointmentIncludeBarber: vi.fn(),
     appointmentIncludeServices: vi.fn(),
@@ -30,6 +32,9 @@ function criarServico() {
     appointmentAll: vi.fn().mockResolvedValue([]),
     appointmentWhereDelete: vi.fn(),
     appointmentDeleteFirst: vi.fn().mockResolvedValue({ id: 'appt-1' }),
+    appointmentSelectById: vi.fn(),
+    appointmentSelectByIdFirst: vi.fn().mockResolvedValue({ barberId: 'barber-1' }),
+    appointmentUpdateFirst: vi.fn().mockResolvedValue({ id: 'appt-1', barberId: 'barber-1' }),
     query,
   };
 
@@ -39,10 +44,21 @@ function criarServico() {
 
   mocks.appointmentWhereLookup.mockImplementation((arg: unknown) => {
     if (typeof arg === 'function') {
+      // hasOverlap usa (a, { fns }) => ...; findByLookupCode usa (a) => ...
+      if ((arg as (...args: unknown[]) => unknown).length >= 2) {
+        return { select: mocks.appointmentOverlapSelect };
+      }
       return { select: mocks.appointmentSelect };
     }
-    return { deleteFirst: mocks.appointmentDeleteFirst, orderBy: mocks.appointmentOrderBy };
+    return {
+      deleteFirst: mocks.appointmentDeleteFirst,
+      orderBy: mocks.appointmentOrderBy,
+      updateFirst: mocks.appointmentUpdateFirst,
+      select: mocks.appointmentSelectById,
+    };
   });
+  mocks.appointmentSelectById.mockReturnValue({ first: mocks.appointmentSelectByIdFirst });
+  mocks.appointmentOverlapSelect.mockReturnValue({ all: mocks.appointmentOverlapAll });
   mocks.appointmentSelect.mockReturnValue({ include: mocks.appointmentIncludeBarbershop });
   mocks.appointmentIncludeBarbershop.mockReturnValue({ include: mocks.appointmentIncludeBarber });
   mocks.appointmentIncludeBarber.mockReturnValue({ include: mocks.appointmentIncludeServices });
@@ -80,7 +96,7 @@ const DADOS_VALIDOS = {
   barbershopId: 'barb-1',
   barberId: 'barber-1',
   startAt: '2026-12-21T10:00:00.000Z',
-  endAt: '2026-12-21T10:30:00.000Z',
+  endAt: '2026-12-21T10:50:00.000Z',
   clientName: 'Cliente Teste',
   clientPhone: '11999999999',
   clientEmail: 'cliente@teste.com',
@@ -193,6 +209,31 @@ describe('AppointmentService.create', () => {
 
     await expect(servico.create(DADOS_VALIDOS)).rejects.toThrow(BadRequestException);
   });
+
+  it('rejeita quando a duracao informada nao bate com a soma dos servicos', async () => {
+    const { servico } = criarServico();
+
+    await expect(
+      servico.create({ ...DADOS_VALIDOS, endAt: '2026-12-21T10:30:00.000Z' }),
+    ).rejects.toThrow(BadRequestException);
+  });
+
+  it('rejeita com ConflictException quando ha sobreposicao de horario para o mesmo barbeiro', async () => {
+    const { servico, mocks } = criarServico();
+    mocks.appointmentOverlapAll.mockResolvedValueOnce([{ id: 'appt-existente' }]);
+
+    await expect(servico.create(DADOS_VALIDOS)).rejects.toThrow(ConflictException);
+  });
+
+  it('aceita quando nao ha sobreposicao de horario', async () => {
+    const { servico, mocks } = criarServico();
+    mocks.appointmentOverlapAll.mockResolvedValueOnce([]);
+
+    await expect(servico.create(DADOS_VALIDOS)).resolves.toEqual({
+      id: 'appt-1',
+      lookupCode: 'ABCDEF',
+    });
+  });
 });
 
 describe('AppointmentService.findByLookupCode', () => {
@@ -289,6 +330,110 @@ describe('AppointmentService.hardDelete', () => {
 
     await expect(
       servico.hardDelete('appt-inexistente', ['appointments.deleteown'], 'user-1'),
+    ).rejects.toThrow(NotFoundException);
+  });
+});
+
+describe('AppointmentService.update', () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it('seta o contexto e atualiza so os dados do cliente quando startAt/endAt nao mudam', async () => {
+    const { servico, mocks } = criarServico();
+
+    await servico.update('appt-1', { clientName: 'Novo Nome' }, ['appointments.editown'], 'user-1');
+
+    expectSessionVar(mocks.query, 'app.permissions', 'appointments.editown');
+    expectSessionVar(mocks.query, 'app.user_id', 'user-1');
+    expect(mocks.appointmentSelectById).not.toHaveBeenCalled();
+    expect(mocks.appointmentUpdateFirst).toHaveBeenCalledWith({ clientName: 'Novo Nome' });
+  });
+
+  it('rejeita quando so um de startAt/endAt e informado', async () => {
+    const { servico } = criarServico();
+
+    await expect(
+      servico.update('appt-1', { startAt: '2026-12-21T11:00:00.000Z' }, ['appointments.editown'], 'user-1'),
+    ).rejects.toThrow(BadRequestException);
+  });
+
+  it('rejeita quando startAt nao e anterior a endAt', async () => {
+    const { servico } = criarServico();
+
+    await expect(
+      servico.update(
+        'appt-1',
+        { startAt: '2026-12-21T11:00:00.000Z', endAt: '2026-12-21T10:00:00.000Z' },
+        ['appointments.editown'],
+        'user-1',
+      ),
+    ).rejects.toThrow(BadRequestException);
+  });
+
+  it('busca o barberId atual e checa sobreposicao quando reagenda, excluindo o proprio id', async () => {
+    const { servico, mocks } = criarServico();
+
+    await servico.update(
+      'appt-1',
+      { startAt: '2026-12-21T11:00:00.000Z', endAt: '2026-12-21T11:30:00.000Z' },
+      ['appointments.editown'],
+      'user-1',
+    );
+
+    expect(mocks.appointmentSelectById).toHaveBeenCalledWith('barberId');
+    expect(mocks.appointmentUpdateFirst).toHaveBeenCalledWith({
+      startAt: new Date('2026-12-21T11:00:00.000Z'),
+      endAt: new Date('2026-12-21T11:30:00.000Z'),
+    });
+  });
+
+  it('rejeita com ConflictException quando o reagendamento colide com outro agendamento', async () => {
+    const { servico, mocks } = criarServico();
+    mocks.appointmentOverlapAll.mockResolvedValueOnce([{ id: 'outro-appt' }]);
+
+    await expect(
+      servico.update(
+        'appt-1',
+        { startAt: '2026-12-21T11:00:00.000Z', endAt: '2026-12-21T11:30:00.000Z' },
+        ['appointments.editown'],
+        'user-1',
+      ),
+    ).rejects.toThrow(ConflictException);
+  });
+
+  it('nao conta o proprio agendamento como conflito consigo mesmo', async () => {
+    const { servico, mocks } = criarServico();
+    mocks.appointmentOverlapAll.mockResolvedValueOnce([{ id: 'appt-1' }]);
+
+    await expect(
+      servico.update(
+        'appt-1',
+        { startAt: '2026-12-21T11:00:00.000Z', endAt: '2026-12-21T11:30:00.000Z' },
+        ['appointments.editown'],
+        'user-1',
+      ),
+    ).resolves.toEqual({ id: 'appt-1', barberId: 'barber-1' });
+  });
+
+  it('rejeita quando o agendamento nao existe (busca do barberId)', async () => {
+    const { servico, mocks } = criarServico();
+    mocks.appointmentSelectByIdFirst.mockResolvedValueOnce(null);
+
+    await expect(
+      servico.update(
+        'appt-inexistente',
+        { startAt: '2026-12-21T11:00:00.000Z', endAt: '2026-12-21T11:30:00.000Z' },
+        ['appointments.editown'],
+        'user-1',
+      ),
+    ).rejects.toThrow(NotFoundException);
+  });
+
+  it('rejeita quando o update nao afeta nenhuma linha (RLS bloqueou)', async () => {
+    const { servico, mocks } = criarServico();
+    mocks.appointmentUpdateFirst.mockResolvedValueOnce(null);
+
+    await expect(
+      servico.update('appt-1', { clientName: 'Novo Nome' }, ['appointments.editown'], 'user-1'),
     ).rejects.toThrow(NotFoundException);
   });
 });

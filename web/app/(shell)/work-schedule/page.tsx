@@ -50,7 +50,6 @@ export default async function WorkSchedulePage() {
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-8">
       <PageHeader
-        eyebrow="EXPEDIENTE"
         title="Horário de trabalho"
         description="Defina os dias e horários de expediente dos barbeiros."
       />

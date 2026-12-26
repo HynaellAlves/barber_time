@@ -21,12 +21,14 @@ export default function PermissionDetailModal({
     <Modal variante="detalhe" onClose={onClose}>
       <Modal.Cabecalho title="Permissão" icon={KeyRound} />
       <Modal.Corpo>
-        <Modal.Secao label="Chave" icon={KeyRound}>
-          {permission.key}
-        </Modal.Secao>
-        <Modal.Secao label="Descrição" icon={FileText}>
-          {labelPermissao(permission.key, permission.description)}
-        </Modal.Secao>
+        <Modal.Colunas>
+          <Modal.Secao label="Chave" icon={KeyRound}>
+            {permission.key}
+          </Modal.Secao>
+          <Modal.Secao label="Descrição" icon={FileText}>
+            {labelPermissao(permission.key, permission.description)}
+          </Modal.Secao>
+        </Modal.Colunas>
       </Modal.Corpo>
     </Modal>
   );

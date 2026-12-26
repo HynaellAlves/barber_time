@@ -28,12 +28,21 @@ function useModalContext() {
   return ctx;
 }
 
+export type ModalTamanho = "compacta" | "larga";
+
+const LARGURA_POR_TAMANHO: Record<ModalTamanho, string> = {
+  compacta: "max-w-sm",
+  larga: "max-w-lg",
+};
+
 function Modal({
   variante,
+  tamanho = "compacta",
   onClose,
   children,
 }: {
   variante: ModalVariante;
+  tamanho?: ModalTamanho;
   onClose: () => void;
   children: React.ReactNode;
 }) {
@@ -44,7 +53,7 @@ function Modal({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-sm rounded-2xl border border-border-subtle bg-background p-6 shadow-xl"
+        className={`w-full rounded-2xl border border-border-subtle bg-background p-6 shadow-xl ${LARGURA_POR_TAMANHO[tamanho]}`}
       >
         <ModalContext.Provider value={{ variante, onClose }}>
           <SomenteLeituraContext.Provider
@@ -93,19 +102,41 @@ function Secao({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-0.5">
+    <div className="grid gap-0.5">
       <span className="flex items-center gap-1 text-xs font-medium text-muted-foreground">
         {Icon && <Icon size={12} />}
         {label}
       </span>
-      <div className="text-sm text-foreground">{children}</div>
+      <div className="flex text-sm text-foreground">{children}</div>
+    </div>
+  );
+}
+
+function Colunas({
+  empilhar,
+  children,
+}: {
+  empilhar?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <div
+      className={
+        empilhar
+          ? "grid grid-cols-1 items-start gap-x-4 gap-y-3 [&>*]:min-w-0"
+          : "grid grid-cols-2 items-start gap-x-4 gap-y-3 [&>*]:min-w-0"
+      }
+    >
+      {children}
     </div>
   );
 }
 
 function Rodape({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex justify-end gap-2 border-t border-border-subtle pt-4">{children}</div>
+    <div className="flex flex-wrap justify-end gap-2 border-t border-border-subtle pt-4">
+      {children}
+    </div>
   );
 }
 
@@ -129,6 +160,7 @@ function Avisos({ tipo, children }: { tipo: TipoAviso; children: React.ReactNode
 Modal.Cabecalho = Cabecalho;
 Modal.Corpo = Corpo;
 Modal.Secao = Secao;
+Modal.Colunas = Colunas;
 Modal.Rodape = Rodape;
 Modal.Avisos = Avisos;
 

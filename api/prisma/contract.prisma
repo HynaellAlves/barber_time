@@ -250,6 +250,22 @@ namespace public {
     @@map("appointment_delete_own")
   }
 
+  policy_update appointment_update_all {
+    target = Appointment
+    roles = [public]
+    using = sql`app_has_permission('appointments.editall'::text)`
+    withCheck = sql`app_has_permission('appointments.editall'::text)`
+    @@map("appointment_update_all")
+  }
+
+  policy_update appointment_update_own {
+    target = Appointment
+    roles = [public]
+    using = sql`(app_has_permission('appointments.editown'::text) AND ("barberId" = current_setting('app.user_id'::text, true)))`
+    withCheck = sql`(app_has_permission('appointments.editown'::text) AND ("barberId" = current_setting('app.user_id'::text, true)))`
+    @@map("appointment_update_own")
+  }
+
   policy_insert appointment_service_insert {
     target = AppointmentService
     roles = [public]

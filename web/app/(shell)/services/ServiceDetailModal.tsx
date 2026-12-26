@@ -87,39 +87,43 @@ export default function ServiceDetailModal({
   }
 
   return (
-    <Modal variante={editing ? "editContent" : "detalhe"} onClose={onClose}>
+    <Modal variante={editing ? "editContent" : "detalhe"} tamanho="larga" onClose={onClose}>
       <Modal.Cabecalho title="Serviço" icon={Scissors} />
 
       <form onSubmit={salvar} className="contents">
         <Modal.Corpo>
-          <InputTexto label="Nome" value={name} onChange={setName} required />
+          <Modal.Colunas empilhar={editing}>
+            <InputTexto label="Nome" value={name} onChange={setName} required />
 
-          <Modal.Secao label="Barbeiro" icon={User}>
-            {barberName()}
-          </Modal.Secao>
+            {editing ? (
+              <InputNumero
+                label="Duração (minutos)"
+                value={durationMinutes}
+                onChange={setDurationMinutes}
+                required
+              />
+            ) : (
+              <Modal.Secao label="Duração" icon={Clock}>
+                <Badge variant="neutral">{service.durationMinutes} min</Badge>
+              </Modal.Secao>
+            )}
 
-          {editing ? (
-            <InputNumero
-              label="Duração (minutos)"
-              value={durationMinutes}
-              onChange={setDurationMinutes}
-              required
-            />
-          ) : (
-            <Modal.Secao label="Duração" icon={Clock}>
-              <Badge variant="neutral">{service.durationMinutes} min</Badge>
+            <Modal.Secao label="Barbeiro" icon={User}>
+              {barberName()}
             </Modal.Secao>
-          )}
 
-          <InputMoeda label="Preço" value={price} onChange={setPrice} required />
+            {!editing && (
+              <Modal.Secao label="Status" icon={CircleCheck}>
+                <Badge variant={service.deactivatedAt ? "danger" : "success"}>
+                  {service.deactivatedAt ? "Desativado" : "Ativo"}
+                </Badge>
+              </Modal.Secao>
+            )}
 
-          {!editing && (
-            <Modal.Secao label="Status" icon={CircleCheck}>
-              <Badge variant={service.deactivatedAt ? "danger" : "success"}>
-                {service.deactivatedAt ? "Desativado" : "Ativo"}
-              </Badge>
-            </Modal.Secao>
-          )}
+            <div className="col-span-2">
+              <InputMoeda label="Preço" value={price} onChange={setPrice} required />
+            </div>
+          </Modal.Colunas>
 
           {editing && error && <p className="text-sm text-red-500">{error}</p>}
         </Modal.Corpo>

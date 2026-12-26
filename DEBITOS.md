@@ -207,3 +207,72 @@ sem endereço completo, cidade, estado nem CEP. Adicionar esses campos
 dado preenchido) ao contrato, com a migração e os ajustes de
 formulário/exibição (`NewBarbershopModal`, `BarbershopActions`,
 `BarbershopsTable`) correspondentes. Fica para spec própria.
+
+## Convenção de posicionamento de botões de ação (rodapé) não auditada no resto do app
+
+Ao migrar o `DetailModal` genérico para modais próprios por tela
+(`specs/spec_2026-12-26_modal-detalhe-componentizado/`), foi corrigido um
+caso em que os botões de ação (Cancelar/Salvar) ficavam embutidos dentro
+do corpo do modal (`EditPermissionsFields`), em vez de em `Modal.Rodape`
+como os demais. Esse achado foi pontual — só os 6 modais de detalhe
+tocados nessa spec foram revisados quanto a essa convenção.
+
+Esse débito é de natureza diferente dos outros já registrados aqui: não
+é uma lacuna de feature, nem um problema de segurança/integridade, é uma
+questão de **consistência de convenção de estrutura de componente** —
+mais difícil de avaliar objetivamente (depende de decidir, com calma, se
+vale a pena formalizar essa regra e auditar todo o app atrás dela, ou se
+é baixo risco o suficiente para corrigir caso a caso quando notado).
+
+Vale uma auditoria futura nos outros modais/formulários do app (modais
+de criação — `NewServiceModal`, `NewUserModal`, `NewBarbershopModal`,
+`NewProfileModal` —, que não usam o compound `Modal.tsx` e têm seus
+próprios botões de ação soltos no fim do formulário, fora de qualquer
+`Modal.Rodape`) para confirmar se seguem a mesma convenção ou se têm o
+mesmo tipo de inconsistência, decidindo então se vale formalizar e
+migrá-los também para o padrão `Modal`/`Modal.Rodape`.
+
+## `Modal.Colunas` não empilha em 1 coluna no modo de edição do Serviço
+
+`Modal.Colunas` (`web/app/components/Modal.tsx`) recebeu uma prop
+`empilhar?: boolean` pra forçar `grid-cols-1` (em vez de `grid-cols-2`)
+quando o modal está em edição, evitando que inputs editáveis (select,
+input numérico) fiquem apertados lado a lado. Implementada com um
+ternário retornando duas classNames completas e literais (não
+template string com variável interpolada, que é o jeito errado de
+fazer isso no Tailwind e foi descartado antes desta tentativa) —
+`ServiceDetailModal.tsx` já passa `empilhar={editing}`.
+
+Mesmo assim, confirmado por print do usuário que o modal de Serviço em
+modo de edição continua renderizando 2 colunas (Nome ao lado de
+Duração) em vez de empilhar. Revisão do código (`Modal.tsx` e
+`ServiceDetailModal.tsx`) não encontrou nada de errado na lógica React
+nem na className; suspeita é de cache do navegador/dev server (pedido
+hard refresh e restart do `next dev`, ainda não confirmado se resolve),
+mas pode ser algo mais sutil no Tailwind v4/Turbopack não coberto por
+essa hipótese. Sem acesso a navegador neste ambiente para depurar
+visualmente — precisa de investigação com o usuário observando o
+DOM/CSS real (DevTools) na próxima sessão.
+
+## Checagem de conflito de horário em `Appointment` não é atômica (race condition aceita)
+
+Na spec `specs/spec_2026-12-26_editar-agendamento/` (Frente 1), a
+checagem de sobreposição de horário entre agendamentos do mesmo
+barbeiro (`AppointmentService.hasOverlap`, usada em `create()` e depois
+em `update()`) roda como uma leitura separada, antes da transação que
+grava o agendamento — não é atômica com o insert/update. Duas
+requisições simultâneas pro mesmo barbeiro/horário, coincidindo no
+mesmo intervalo mínimo de tempo, podem as duas passar pela checagem
+antes de qualquer uma gravar, resultando em dois agendamentos
+sobrepostos.
+
+Decisão explícita do dono do projeto: aceitar esse risco por ora (janela
+muito pequena), em vez de fechar com uma exclusion constraint do
+Postgres (`EXCLUDE USING gist` sobre `barberId` + `tstzrange(startAt,
+endAt)`, com a extensão `btree_gist`) — que garantiria no nível do banco,
+mas exigiria um passo `rawSql` manual na migração, já que o
+`contract.prisma` declarativo não tem como expressar exclusion
+constraints. Mesmo nível de risco já aceito nas outras checagens de
+existência sem contexto RLS documentadas acima
+(`appointment.service.ts`). Reavaliar se algum dia virar problema real
+em produção.

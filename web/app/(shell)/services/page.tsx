@@ -79,7 +79,6 @@ export default function ServicesPage() {
     <div className="mx-auto flex max-w-5xl flex-col gap-8">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <PageHeader
-          eyebrow="CATÁLOGO"
           title="Serviços"
           description="Cadastre e gerencie os serviços oferecidos."
         />

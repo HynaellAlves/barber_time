@@ -1697,6 +1697,32 @@
               "tableName": "AppointmentService",
               "using": "(EXISTS ( SELECT 1\n   FROM \"Appointment\" a\n  WHERE ((a.id = \"AppointmentService\".\"appointmentId\") AND (a.\"lookupCode\" = current_setting('app.lookup_code'::text, true)))))"
             },
+            "appointment_update_all": {
+              "kind": "policy",
+              "name": "appointment_update_all",
+              "namespaceId": "public",
+              "operation": "update",
+              "permissive": true,
+              "roles": [
+                "public"
+              ],
+              "tableName": "Appointment",
+              "using": "app_has_permission('appointments.editall'::text)",
+              "withCheck": "app_has_permission('appointments.editall'::text)"
+            },
+            "appointment_update_own": {
+              "kind": "policy",
+              "name": "appointment_update_own",
+              "namespaceId": "public",
+              "operation": "update",
+              "permissive": true,
+              "roles": [
+                "public"
+              ],
+              "tableName": "Appointment",
+              "using": "(app_has_permission('appointments.editown'::text) AND (\"barberId\" = current_setting('app.user_id'::text, true)))",
+              "withCheck": "(app_has_permission('appointments.editown'::text) AND (\"barberId\" = current_setting('app.user_id'::text, true)))"
+            },
             "audit_log_insert": {
               "kind": "policy",
               "name": "audit_log_insert",
@@ -3229,7 +3255,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "3615f33e631fe604917d44b82ae54d1299167f5a0306fe2ed2fbafbca47d8aff"
+    "storageHash": "af7b29f412bfaa564df86d7dd1d0f669606b8a3231dd0f52f1a93dcaffc2235e"
   },
   "execution": {
     "executionHash": "f44b254806b1ced832628fa87f9fd8ace521ac32c56eb32034f94d50944f8a4b",

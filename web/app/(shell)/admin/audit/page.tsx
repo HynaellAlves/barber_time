@@ -30,8 +30,7 @@ async function PainelAuditoria() {
 export default function AuditoriaPage() {
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-8">
-      <PageHeader
-        eyebrow="REGISTROS"
+      <PageHeader
         title="Auditoria"
         description="Histórico de ações realizadas no sistema."
       />

@@ -46,4 +46,19 @@ describe('AppointmentPermissionGuard', () => {
     const ctx = contexto({ method: 'DELETE', user: { permissions: ['schedule.read'] } });
     expect(() => guard.canActivate(ctx)).toThrow(ForbiddenException);
   });
+
+  it('permite PATCH com appointments.editall', () => {
+    const ctx = contexto({ method: 'PATCH', user: { permissions: ['appointments.editall'] } });
+    expect(guard.canActivate(ctx)).toBe(true);
+  });
+
+  it('permite PATCH com appointments.editown', () => {
+    const ctx = contexto({ method: 'PATCH', user: { permissions: ['appointments.editown'] } });
+    expect(guard.canActivate(ctx)).toBe(true);
+  });
+
+  it('bloqueia PATCH sem nenhuma das duas permissoes', () => {
+    const ctx = contexto({ method: 'PATCH', user: { permissions: ['schedule.read'] } });
+    expect(() => guard.canActivate(ctx)).toThrow(ForbiddenException);
+  });
 });

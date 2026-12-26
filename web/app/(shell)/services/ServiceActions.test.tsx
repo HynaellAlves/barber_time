@@ -57,18 +57,18 @@ describe("ServiceActionButtons", () => {
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 
-  it("botão 'Excluir permanentemente' aparece só com services.deleteall/deleteown", async () => {
+  it("botão 'Excluir' aparece só com services.deleteall/deleteown", async () => {
     meMock.mockReturnValue({ permissions: ["services.deleteown"] });
     await renderButtons();
 
-    expect(screen.getByRole("button", { name: /Excluir permanentemente/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Excluir$/ })).toBeInTheDocument();
   });
 
   it("botão de exclusão aparece tanto para serviço ativo quanto desativado", async () => {
     meMock.mockReturnValue({ permissions: ["services.deleteall"] });
     await renderButtons(SERVICE_DESATIVADO);
 
-    expect(screen.getByRole("button", { name: /Excluir permanentemente/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Excluir$/ })).toBeInTheDocument();
   });
 
   it("abre o ConfirmModal e chama DELETE /api/services/:id ao confirmar", async () => {
@@ -76,7 +76,7 @@ describe("ServiceActionButtons", () => {
     const user = userEvent.setup();
     await renderButtons();
 
-    await user.click(screen.getByRole("button", { name: /Excluir permanentemente/ }));
+    await user.click(screen.getByRole("button", { name: /Excluir$/ }));
     expect(screen.getByText(/Excluir "Corte" para sempre/)).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Confirmar" }));

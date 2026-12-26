@@ -1,4 +1,10 @@
-import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { withPublicBooking } from '../public-booking/with-public-booking-context.js';
 import { generateLookupCode } from './lookup-code.js';
@@ -13,6 +19,14 @@ interface CreateAppointmentInput {
   clientPhone: string;
   clientEmail: string;
   serviceIds: string[];
+}
+
+interface UpdateAppointmentInput {
+  startAt?: string;
+  endAt?: string;
+  clientName?: string;
+  clientPhone?: string;
+  clientEmail?: string;
 }
 
 const MAX_LOOKUP_CODE_ATTEMPTS = 5;
@@ -60,6 +74,18 @@ export class AppointmentService {
       throw new BadRequestException(
         'Um ou mais serviços informados são inválidos para essa barbershop.',
       );
+    }
+
+    const duracaoEsperadaMin = services.reduce((soma, s) => soma + s.durationMinutes, 0);
+    const duracaoInformadaMin = (endAt.getTime() - startAt.getTime()) / 60000;
+    if (duracaoInformadaMin !== duracaoEsperadaMin) {
+      throw new BadRequestException(
+        'A duração informada não corresponde à soma dos serviços escolhidos.',
+      );
+    }
+
+    if (await this.hasOverlap(data.barberId, startAt, endAt)) {
+      throw new ConflictException('Esse barbeiro já tem um agendamento nesse horário.');
     }
 
     for (let attempt = 0; attempt < MAX_LOOKUP_CODE_ATTEMPTS; attempt++) {
@@ -138,5 +164,57 @@ export class AppointmentService {
       throw new NotFoundException('Agendamento não encontrado.');
     }
     return result;
+  }
+
+  async update(id: string, data: UpdateAppointmentInput, permissions: string[], userId: string) {
+    const { startAt: startAtInput, endAt: endAtInput, ...rest } = data;
+
+    if ((startAtInput === undefined) !== (endAtInput === undefined)) {
+      throw new BadRequestException('startAt e endAt devem ser informados juntos.');
+    }
+
+    const datas: { startAt?: Date; endAt?: Date } = {};
+    if (startAtInput !== undefined && endAtInput !== undefined) {
+      datas.startAt = new Date(startAtInput);
+      datas.endAt = new Date(endAtInput);
+
+      if (datas.startAt >= datas.endAt) {
+        throw new BadRequestException('startAt deve ser anterior a endAt.');
+      }
+
+      const atual = await withAppointmentContext(this.prisma, permissions, userId, (tx) =>
+        tx.orm.public.Appointment.where({ id }).select('barberId').first(),
+      );
+      if (!atual) {
+        throw new NotFoundException('Agendamento não encontrado.');
+      }
+
+      if (await this.hasOverlap(atual.barberId, datas.startAt, datas.endAt, id)) {
+        throw new ConflictException('Esse barbeiro já tem um agendamento nesse horário.');
+      }
+    }
+
+    const result = await withAppointmentContext(this.prisma, permissions, userId, (tx) =>
+      tx.orm.public.Appointment.where({ id }).updateFirst({ ...rest, ...datas }),
+    );
+    if (!result) {
+      throw new NotFoundException('Agendamento não encontrado.');
+    }
+    return result;
+  }
+
+  private async hasOverlap(
+    barberId: string,
+    startAt: Date,
+    endAt: Date,
+    excludeAppointmentId?: string,
+  ): Promise<boolean> {
+    const candidatos = await withPublicBooking(this.prisma, (tx) =>
+      tx.orm.public.Appointment
+        .where((a, { fns }) => fns.and(a.barberId.eq(barberId), a.startAt.lt(endAt), a.endAt.gt(startAt)))
+        .select('id')
+        .all(),
+    );
+    return candidatos.some((c) => c.id !== excludeAppointmentId);
   }
 }

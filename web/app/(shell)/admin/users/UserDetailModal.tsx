@@ -110,47 +110,54 @@ export default function UserDetailModal({
 
       <form onSubmit={salvar} className="contents">
         <Modal.Corpo>
-          <InputTexto label="Nome" value={name} onChange={setName} required />
-          <InputEmail label="E-mail" value={email} onChange={setEmail} required />
+          <Modal.Colunas empilhar={editing}>
+            <InputTexto label="Nome" value={name} onChange={setName} required />
 
-          {editing ? (
-            <InputSelect
-              label="Cargo"
-              value={role}
-              onChange={setRole}
-              opcoes={roleOptions}
-              required
-            />
-          ) : (
-            <Modal.Secao label="Cargo" icon={Shield}>
-              <Badge variant={user.role === "ADMIN" ? "info" : "neutral"}>{user.role}</Badge>
-            </Modal.Secao>
-          )}
+            {editing ? (
+              <InputSelect
+                label="Cargo"
+                value={role}
+                onChange={setRole}
+                opcoes={roleOptions}
+                required
+              />
+            ) : (
+              <Modal.Secao label="Cargo" icon={Shield}>
+                <Badge variant={user.role === "ADMIN" ? "info" : "neutral"}>{user.role}</Badge>
+              </Modal.Secao>
+            )}
 
-          {(editing ? role : user.role) === "BARBER" && (
-            <InputSelect
-              label="Barbearia"
-              placeholder="Selecione a barbearia"
-              value={barbershopId}
-              onChange={setBarbershopId}
-              opcoes={barbershops.map((b) => ({ value: b.id, label: b.name }))}
-              required
-            />
-          )}
+            <InputEmail label="E-mail" value={email} onChange={setEmail} required />
 
-          {!editing && user.role !== "ADMIN" && (
-            <Modal.Secao label="Barbearia" icon={Store}>
-              {barbershopName()}
-            </Modal.Secao>
-          )}
+            {!editing && (
+              <Modal.Secao label="Status" icon={CircleCheck}>
+                <Badge variant={user.deactivatedAt ? "danger" : "success"}>
+                  {user.deactivatedAt ? "Desativado" : "Ativo"}
+                </Badge>
+              </Modal.Secao>
+            )}
 
-          {!editing && (
-            <Modal.Secao label="Status" icon={CircleCheck}>
-              <Badge variant={user.deactivatedAt ? "danger" : "success"}>
-                {user.deactivatedAt ? "Desativado" : "Ativo"}
-              </Badge>
-            </Modal.Secao>
-          )}
+            {(editing ? role : user.role) === "BARBER" && (
+              <div className="col-span-2">
+                <InputSelect
+                  label="Barbearia"
+                  placeholder="Selecione a barbearia"
+                  value={barbershopId}
+                  onChange={setBarbershopId}
+                  opcoes={barbershops.map((b) => ({ value: b.id, label: b.name }))}
+                  required
+                />
+              </div>
+            )}
+
+            {!editing && user.role !== "ADMIN" && (
+              <div className="col-span-2">
+                <Modal.Secao label="Barbearia" icon={Store}>
+                  {barbershopName()}
+                </Modal.Secao>
+              </div>
+            )}
+          </Modal.Colunas>
 
           {editing && error && <p className="text-sm text-red-500">{error}</p>}
         </Modal.Corpo>

@@ -11,7 +11,7 @@ import {
 } from "react-big-calendar";
 import dayjs from "dayjs";
 import "dayjs/locale/pt-br";
-import { CalendarDays, Table2, Trash2, Phone, User, Clock } from "lucide-react";
+import { CalendarDays, Table2, Trash2, Pencil, Phone, User, Clock } from "lucide-react";
 import { apiFetch } from "@/app/lib/apiFetch";
 import Modal from "@/app/components/Modal";
 import ConfirmModal from "@/app/components/ConfirmModal";
@@ -19,6 +19,7 @@ import Badge from "@/app/components/Badge";
 import { useMe } from "@/app/(shell)/contexts/MeContext";
 import { useToast } from "@/app/components/ToastProvider";
 import { formatPhone } from "@/app/lib/formatters/number";
+import AppointmentDetailModal from "./AppointmentDetailModal";
 
 dayjs.locale("pt-br");
 
@@ -27,10 +28,13 @@ const localizer = dayjsLocalizer(dayjs);
 type Appointment = {
   id: string;
   lookupCode: string;
+  barbershopId: string;
+  barberId: string;
   startAt: string;
   endAt: string;
   clientName: string;
   clientPhone: string;
+  clientEmail: string;
 };
 
 type AppointmentEvent = CalendarEvent & {
@@ -75,6 +79,14 @@ function canDelete(permissions: string[] | undefined) {
   );
 }
 
+function canEdit(permissions: string[] | undefined) {
+  return (
+    (permissions?.includes("appointments.editall") ||
+      permissions?.includes("appointments.editown")) ??
+    false
+  );
+}
+
 const ACTIVE_CLASS =
   "flex cursor-pointer items-center justify-center rounded-lg bg-[var(--color-brand-stronger)] p-2 text-white";
 const INACTIVE_CLASS =
@@ -113,7 +125,9 @@ export default function ScheduleView() {
   const { toast } = useToast();
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [confirmingId, setConfirmingId] = useState<string | null>(null);
+  const [editingAppointment, setEditingAppointment] = useState<Appointment | null>(null);
   const canRemove = canDelete(me?.permissions);
+  const canModify = canEdit(me?.permissions);
 
   useEffect(() => {
     let cancelled = false;
@@ -305,6 +319,17 @@ export default function ScheduleView() {
                         {formatTime(toDisplayDate(a.startAt))} – {formatTime(toDisplayDate(a.endAt))}
                       </span>
                     </div>
+                    {canModify && (
+                      <button
+                        type="button"
+                        onClick={() => setEditingAppointment(a)}
+                        aria-label="Editar agendamento"
+                        title="Editar agendamento"
+                        className="cursor-pointer rounded-md p-1.5 text-muted-foreground hover:bg-border-subtle hover:text-brand"
+                      >
+                        <Pencil size={16} />
+                      </button>
+                    )}
                     {canRemove && (
                       <button
                         type="button"
@@ -359,17 +384,30 @@ export default function ScheduleView() {
                       <Badge variant="info" className="mt-1 w-fit font-mono">
                         {a.lookupCode}
                       </Badge>
-                      {canRemove && (
-                        <button
-                          type="button"
-                          onClick={() => setConfirmingId(a.id)}
-                          aria-label="Excluir agendamento"
-                          title="Excluir agendamento"
-                          className="cursor-pointer rounded-md p-1.5 text-muted-foreground hover:bg-border-subtle hover:text-red-500"
-                        >
-                          <Trash2 size={16} />
-                        </button>
-                      )}
+                      <div className="flex items-center gap-1">
+                        {canModify && (
+                          <button
+                            type="button"
+                            onClick={() => setEditingAppointment(a)}
+                            aria-label="Editar agendamento"
+                            title="Editar agendamento"
+                            className="cursor-pointer rounded-md p-1.5 text-muted-foreground hover:bg-border-subtle hover:text-brand"
+                          >
+                            <Pencil size={16} />
+                          </button>
+                        )}
+                        {canRemove && (
+                          <button
+                            type="button"
+                            onClick={() => setConfirmingId(a.id)}
+                            aria-label="Excluir agendamento"
+                            title="Excluir agendamento"
+                            className="cursor-pointer rounded-md p-1.5 text-muted-foreground hover:bg-border-subtle hover:text-red-500"
+                          >
+                            <Trash2 size={16} />
+                          </button>
+                        )}
+                      </div>
                     </div>
                   </div>
                 ))}
@@ -387,6 +425,18 @@ export default function ScheduleView() {
           loading={deletingId === confirmingId}
           onConfirm={() => hardDeleteAppointment(confirmingId)}
           onClose={() => setConfirmingId(null)}
+        />
+      )}
+
+      {editingAppointment && (
+        <AppointmentDetailModal
+          appointment={editingAppointment}
+          onClose={() => setEditingAppointment(null)}
+          onSaved={(updated) =>
+            setAppointments((prev) =>
+              prev.map((a) => (a.id === updated.id ? { ...a, ...updated } : a)),
+            )
+          }
         />
       )}
     </div>

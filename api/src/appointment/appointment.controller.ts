@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Post, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Req, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 import { AuditService } from '../audit/audit.service.js';
 import { AppointmentPermissionGuard } from './appointment-permission.guard.js';
@@ -15,6 +15,14 @@ interface CreateAppointmentBody {
   clientPhone: string;
   clientEmail: string;
   serviceIds: string[];
+}
+
+interface UpdateAppointmentBody {
+  startAt?: string;
+  endAt?: string;
+  clientName?: string;
+  clientPhone?: string;
+  clientEmail?: string;
 }
 
 @Controller('appointments')
@@ -38,6 +46,18 @@ export class AppointmentController {
   @UseGuards(JwtAuthGuard, AppointmentPermissionGuard)
   findAll(@Req() req: RequestWithUser) {
     return this.appointmentService.findAll(req.user.permissions, req.user.userId);
+  }
+
+  @Patch(':id')
+  @UseGuards(JwtAuthGuard, AppointmentPermissionGuard)
+  async update(
+    @Param('id') id: string,
+    @Body() body: UpdateAppointmentBody,
+    @Req() req: RequestWithUser,
+  ) {
+    const result = await this.appointmentService.update(id, body, req.user.permissions, req.user.userId);
+    await this.auditService.recordAppointment(req.user.userId, 'EDIT', result, req.user.permissions);
+    return result;
   }
 
   @Delete(':id')

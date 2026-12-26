@@ -1,0 +1,102 @@
+[
+  {
+    "id": "rlsPolicy.public.Appointment.appointment_update_all",
+    "label": "Create RLS policy \"appointment_update_all\" on \"Appointment\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "rlsPolicy",
+        "name": "appointment_update_all",
+        "table": "Appointment"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure RLS policy \"appointment_update_all\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_policies\" WHERE (\"schemaname\" = $1 AND \"tablename\" = $2 AND \"policyname\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Appointment",
+          "appointment_update_all"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "RLS policy \"appointment_update_all\" on \"Appointment\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create RLS policy \"appointment_update_all\"",
+        "sql": "CREATE POLICY \"appointment_update_all\" ON \"public\".\"Appointment\" AS PERMISSIVE FOR UPDATE TO public USING (app_has_permission('appointments.editall'::text)) WITH CHECK (app_has_permission('appointments.editall'::text))",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify RLS policy \"appointment_update_all\" exists with the planned command, roles and permissiveness",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_policies\" WHERE (\"schemaname\" = $1 AND \"tablename\" = $2 AND \"policyname\" = $3 AND \"cmd\" = $4 AND \"permissive\" = $5 AND (SELECT coalesce(jsonb_agg(role_name ORDER BY role_name), '[]'::jsonb) FROM (SELECT DISTINCT policy_role::text COLLATE \"C\" AS role_name FROM unnest(\"roles\") AS policy_role) AS actual_roles) = (SELECT coalesce(jsonb_agg(role_name ORDER BY role_name), '[]'::jsonb) FROM (SELECT DISTINCT (CASE expected_role WHEN 'current_user' THEN current_user::text WHEN 'current_role' THEN current_role::text WHEN 'session_user' THEN session_user::text ELSE expected_role END) COLLATE \"C\" AS role_name FROM jsonb_array_elements_text(($6)::jsonb) AS expected_role) AS expected_roles))) AS \"result\"",
+        "params": [
+          "public",
+          "Appointment",
+          "appointment_update_all",
+          "UPDATE",
+          "PERMISSIVE",
+          "[\"public\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rlsPolicy.public.Appointment.appointment_update_own",
+    "label": "Create RLS policy \"appointment_update_own\" on \"Appointment\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "rlsPolicy",
+        "name": "appointment_update_own",
+        "table": "Appointment"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure RLS policy \"appointment_update_own\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_policies\" WHERE (\"schemaname\" = $1 AND \"tablename\" = $2 AND \"policyname\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Appointment",
+          "appointment_update_own"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "RLS policy \"appointment_update_own\" on \"Appointment\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create RLS policy \"appointment_update_own\"",
+        "sql": "CREATE POLICY \"appointment_update_own\" ON \"public\".\"Appointment\" AS PERMISSIVE FOR UPDATE TO public USING ((app_has_permission('appointments.editown'::text) AND (\"barberId\" = current_setting('app.user_id'::text, true)))) WITH CHECK ((app_has_permission('appointments.editown'::text) AND (\"barberId\" = current_setting('app.user_id'::text, true))))",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify RLS policy \"appointment_update_own\" exists with the planned command, roles and permissiveness",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_policies\" WHERE (\"schemaname\" = $1 AND \"tablename\" = $2 AND \"policyname\" = $3 AND \"cmd\" = $4 AND \"permissive\" = $5 AND (SELECT coalesce(jsonb_agg(role_name ORDER BY role_name), '[]'::jsonb) FROM (SELECT DISTINCT policy_role::text COLLATE \"C\" AS role_name FROM unnest(\"roles\") AS policy_role) AS actual_roles) = (SELECT coalesce(jsonb_agg(role_name ORDER BY role_name), '[]'::jsonb) FROM (SELECT DISTINCT (CASE expected_role WHEN 'current_user' THEN current_user::text WHEN 'current_role' THEN current_role::text WHEN 'session_user' THEN session_user::text ELSE expected_role END) COLLATE \"C\" AS role_name FROM jsonb_array_elements_text(($6)::jsonb) AS expected_role) AS expected_roles))) AS \"result\"",
+        "params": [
+          "public",
+          "Appointment",
+          "appointment_update_own",
+          "UPDATE",
+          "PERMISSIVE",
+          "[\"public\"]"
+        ]
+      }
+    ]
+  }
+]

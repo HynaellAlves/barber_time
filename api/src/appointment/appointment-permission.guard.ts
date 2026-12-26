@@ -16,6 +16,16 @@ export class AppointmentPermissionGuard implements CanActivate {
       return true;
     }
 
+    if (request.method === 'PATCH') {
+      if (
+        !permissions.includes('appointments.editall') &&
+        !permissions.includes('appointments.editown')
+      ) {
+        throw new ForbiddenException('Permissão insuficiente.');
+      }
+      return true;
+    }
+
     if (!permissions.includes('schedule.read') && !permissions.includes('appointments.read')) {
       throw new ForbiddenException('Permissão insuficiente.');
     }

@@ -14,7 +14,7 @@ type InputBaseProps = {
 };
 
 const CLASSE_CAMPO =
-  "rounded-md border border-border-subtle bg-muted-bg px-3 py-2 text-sm text-foreground placeholder-muted-foreground outline-none focus:border-brand";
+  "w-full min-w-0 rounded-md border border-border-subtle bg-muted-bg px-3 py-2 text-sm text-foreground placeholder-muted-foreground outline-none focus:border-brand";
 
 function Rotulo({ htmlFor, children }: { htmlFor: string; children: React.ReactNode }) {
   return (
@@ -26,7 +26,7 @@ function Rotulo({ htmlFor, children }: { htmlFor: string; children: React.ReactN
 
 function ValorEstatico({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex flex-col gap-0.5">
+    <div className="grid gap-0.5">
       <span className="text-xs font-medium text-muted-foreground">{label}</span>
       <div className="text-sm text-foreground">{value || "—"}</div>
     </div>
@@ -39,7 +39,7 @@ export function InputTexto({ label, value, onChange, required, placeholder }: In
   if (somenteLeitura) return <ValorEstatico label={label} value={value} />;
 
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="grid gap-1.5">
       <Rotulo htmlFor={id}>{label}</Rotulo>
       <input
         id={id}
@@ -59,7 +59,7 @@ export function InputEmail({ label, value, onChange, required, placeholder }: In
   if (somenteLeitura) return <ValorEstatico label={label} value={value} />;
 
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="grid gap-1.5">
       <Rotulo htmlFor={id}>{label}</Rotulo>
       <input
         id={id}
@@ -83,7 +83,7 @@ export function InputSenha({ label, value, onChange, required, placeholder }: In
   if (somenteLeitura) return null;
 
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="grid gap-1.5">
       <Rotulo htmlFor={id}>{label}</Rotulo>
       <div className="relative">
         <input
@@ -124,7 +124,7 @@ export function InputSelect({
   }
 
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="grid gap-1.5">
       <Rotulo htmlFor={id}>{label}</Rotulo>
       <select
         id={id}
@@ -157,7 +157,7 @@ export function InputTelefone({ label, value, onChange, required, placeholder }:
   if (somenteLeitura) return <ValorEstatico label={label} value={exibicao} />;
 
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="grid gap-1.5">
       <Rotulo htmlFor={id}>{label}</Rotulo>
       <input
         id={id}
@@ -178,7 +178,7 @@ export function InputNumero({ label, value, onChange, required, placeholder }: I
   if (somenteLeitura) return <ValorEstatico label={label} value={value} />;
 
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="grid gap-1.5">
       <Rotulo htmlFor={id}>{label}</Rotulo>
       <input
         id={id}
@@ -199,7 +199,7 @@ export function InputMoeda({ label, value, onChange, required, placeholder }: In
   if (somenteLeitura) return <ValorEstatico label={label} value={formatCurrency(Number(value || "0"))} />;
 
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="grid gap-1.5">
       <Rotulo htmlFor={id}>{label}</Rotulo>
       <div className="flex items-center gap-2">
         <span className="text-sm text-muted-foreground">R$</span>
@@ -217,6 +217,52 @@ export function InputMoeda({ label, value, onChange, required, placeholder }: In
   );
 }
 
+export function InputData({ label, value, onChange, required, placeholder }: InputBaseProps) {
+  const somenteLeitura = useSomenteLeitura();
+  const id = useId();
+  if (somenteLeitura) {
+    const [ano, mes, dia] = value.split("-");
+    const exibicao = ano && mes && dia ? `${dia}/${mes}/${ano}` : value;
+    return <ValorEstatico label={label} value={exibicao} />;
+  }
+
+  return (
+    <div className="grid gap-1.5">
+      <Rotulo htmlFor={id}>{label}</Rotulo>
+      <input
+        id={id}
+        type="date"
+        className={CLASSE_CAMPO}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+        required={required}
+      />
+    </div>
+  );
+}
+
+export function InputHora({ label, value, onChange, required, placeholder }: InputBaseProps) {
+  const somenteLeitura = useSomenteLeitura();
+  const id = useId();
+  if (somenteLeitura) return <ValorEstatico label={label} value={value} />;
+
+  return (
+    <div className="grid gap-1.5">
+      <Rotulo htmlFor={id}>{label}</Rotulo>
+      <input
+        id={id}
+        type="time"
+        className={CLASSE_CAMPO}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+        required={required}
+      />
+    </div>
+  );
+}
+
 export function InputCpf({ label, value, onChange, required, placeholder }: InputBaseProps) {
   const somenteLeitura = useSomenteLeitura();
   const id = useId();
@@ -226,7 +272,7 @@ export function InputCpf({ label, value, onChange, required, placeholder }: Inpu
   if (somenteLeitura) return <ValorEstatico label={label} value={exibicao} />;
 
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="grid gap-1.5">
       <Rotulo htmlFor={id}>{label}</Rotulo>
       <input
         id={id}

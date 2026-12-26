@@ -155,6 +155,34 @@ describe('PublicBookingService', () => {
     ]);
   });
 
+  it('findAvailability nao descarta o proprio agendamento quando excludeAppointmentId é informado', async () => {
+    const { servico, mocks } = criarServico();
+    mocks.appointmentAll.mockResolvedValue([
+      {
+        id: 'appt-1',
+        startAt: new Date(`${FUTURO}T10:00:00.000Z`),
+        endAt: new Date(`${FUTURO}T10:30:00.000Z`),
+      },
+    ]);
+    const resultado = await servico.findAvailability(
+      'barb-1',
+      'barber-1',
+      FUTURO,
+      'SEG',
+      30,
+      'appt-1',
+    );
+
+    expect(resultado).toEqual([
+      { startAt: new Date(`${FUTURO}T09:00:00.000Z`), endAt: new Date(`${FUTURO}T09:30:00.000Z`) },
+      { startAt: new Date(`${FUTURO}T09:30:00.000Z`), endAt: new Date(`${FUTURO}T10:00:00.000Z`) },
+      { startAt: new Date(`${FUTURO}T10:00:00.000Z`), endAt: new Date(`${FUTURO}T10:30:00.000Z`) },
+      { startAt: new Date(`${FUTURO}T10:30:00.000Z`), endAt: new Date(`${FUTURO}T11:00:00.000Z`) },
+      { startAt: new Date(`${FUTURO}T11:00:00.000Z`), endAt: new Date(`${FUTURO}T11:30:00.000Z`) },
+      { startAt: new Date(`${FUTURO}T11:30:00.000Z`), endAt: new Date(`${FUTURO}T12:00:00.000Z`) },
+    ]);
+  });
+
   it('findAvailability busca os agendamentos dentro de uma transação com app.public_booking', async () => {
     const { servico, mocks } = criarServico();
     await servico.findAvailability('barb-1', 'barber-1', FUTURO, 'SEG', 30);

@@ -36,8 +36,7 @@ async function PainelPermissoes() {
 export default function PermissoesPage() {
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-8">
-      <PageHeader
-        eyebrow="CONTROLE DE ACESSO"
+      <PageHeader
         title="Permissões"
         description="Catálogo de permissões disponíveis no sistema."
       />

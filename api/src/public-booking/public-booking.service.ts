@@ -52,6 +52,7 @@ export class PublicBookingService {
     date: string,
     weekday: Weekday,
     durationMinutes: number,
+    excludeAppointmentId?: string,
   ) {
     if (!WEEKDAYS.includes(weekday)) {
       throw new BadRequestException('Dia da semana inválido.');
@@ -99,16 +100,19 @@ export class PublicBookingService {
       tx.orm.public.Appointment.where((a, { fns }) =>
         fns.and(a.barberId.eq(barberId), a.startAt.gte(dayStart), a.startAt.lte(dayEnd)),
       )
-        .select('startAt', 'endAt')
+        .select('id', 'startAt', 'endAt')
         .all(),
     );
+    const conflitos = excludeAppointmentId
+      ? appointments.filter((appointment) => appointment.id !== excludeAppointmentId)
+      : appointments;
 
     const now = new Date();
     return candidates.filter((candidate) => {
       if (candidate.startAt < now) {
         return false;
       }
-      return !appointments.some(
+      return !conflitos.some(
         (appointment) =>
           candidate.startAt < appointment.endAt && appointment.startAt < candidate.endAt,
       );

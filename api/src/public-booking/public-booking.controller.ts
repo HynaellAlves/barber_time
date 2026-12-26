@@ -28,6 +28,7 @@ export class PublicBookingController {
     @Query('date') date: string,
     @Query('weekday') weekday: string,
     @Query('durationMinutes') durationMinutes: string,
+    @Query('excludeAppointmentId') excludeAppointmentId?: string,
   ) {
     if (!date || !weekday || !durationMinutes) {
       throw new BadRequestException('date, weekday e durationMinutes são obrigatórios.');
@@ -38,6 +39,7 @@ export class PublicBookingController {
       date,
       weekday as Weekday,
       Number(durationMinutes),
+      excludeAppointmentId,
     );
   }
 }

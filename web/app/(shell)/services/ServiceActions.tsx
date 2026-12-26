@@ -129,7 +129,7 @@ export function ServiceActionButtons({
       )}
       {canRemove && (
         <Button variant="danger" icon={Trash2} onClick={() => setConfirmingDelete(true)}>
-          Excluir permanentemente
+          Excluir
         </Button>
       )}
 
