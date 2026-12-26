@@ -36,6 +36,8 @@ const PERMISSION_CATALOG = [
   { key: 'services.editown', description: 'Editar/desativar/reativar serviços das próprias barbearias.' },
   { key: 'services.deleteall', description: 'Excluir permanentemente serviços de qualquer barbearia.' },
   { key: 'services.deleteown', description: 'Excluir permanentemente serviços das próprias barbearias.' },
+  { key: 'appointments.deleteall', description: 'Excluir permanentemente agendamentos de qualquer barbearia.' },
+  { key: 'appointments.deleteown', description: 'Excluir permanentemente os próprios agendamentos.' },
   { key: 'schedules.readall', description: 'Ver o horário de trabalho de qualquer barbeiro.' },
   { key: 'schedules.readown', description: 'Ver o próprio horário de trabalho.' },
   { key: 'schedules.editall', description: 'Editar o horário de trabalho de qualquer barbeiro.' },
@@ -127,6 +129,7 @@ async function main() {
         'services.createown',
         'services.editown',
         'services.deleteown',
+        'appointments.deleteown',
         'schedules.readown',
         'schedules.editown',
       ];

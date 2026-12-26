@@ -11,9 +11,12 @@ import {
 } from "react-big-calendar";
 import dayjs from "dayjs";
 import "dayjs/locale/pt-br";
-import { CalendarDays, Table2 } from "lucide-react";
+import { CalendarDays, Table2, Trash2 } from "lucide-react";
 import { apiFetch } from "@/app/lib/apiFetch";
 import Modal from "@/app/components/Modal";
+import ConfirmModal from "@/app/components/ConfirmModal";
+import { useMe } from "@/app/(shell)/contexts/MeContext";
+import { useToast } from "@/app/components/ToastProvider";
 
 dayjs.locale("pt-br");
 
@@ -61,6 +64,14 @@ function isSameDay(a: Date, b: Date): boolean {
   );
 }
 
+function canDelete(permissions: string[] | undefined) {
+  return (
+    (permissions?.includes("appointments.deleteall") ||
+      permissions?.includes("appointments.deleteown")) ??
+    false
+  );
+}
+
 const ACTIVE_CLASS =
   "flex cursor-pointer items-center justify-center rounded-lg bg-[var(--color-brand-stronger)] p-2 text-white";
 const INACTIVE_CLASS =
@@ -95,6 +106,11 @@ export default function ScheduleView() {
   const [error, setError] = useState("");
   const [selectedDay, setSelectedDay] = useState<Date | null>(null);
   const [viewMode, setViewMode] = useState<"calendar" | "table">("calendar");
+  const me = useMe();
+  const { toast } = useToast();
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [confirmingId, setConfirmingId] = useState<string | null>(null);
+  const canRemove = canDelete(me?.permissions);
 
   useEffect(() => {
     let cancelled = false;
@@ -169,6 +185,25 @@ export default function ScheduleView() {
     [events],
   );
 
+  async function hardDeleteAppointment(id: string) {
+    setDeletingId(id);
+    const res = await apiFetch(`/api/appointments/${id}`, { method: "DELETE" });
+
+    if (!res.ok) {
+      toast("Erro ao excluir agendamento.", "error");
+      setDeletingId(null);
+      return;
+    }
+
+    setAppointments((prev) => prev.filter((a) => a.id !== id));
+    if (selectedDayAppointments.length === 1 && selectedDayAppointments[0].id === id) {
+      setSelectedDay(null);
+    }
+    setConfirmingId(null);
+    setDeletingId(null);
+    toast("Agendamento excluído com sucesso.", "success");
+  }
+
   return (
     <div className="flex flex-col gap-6">
       {loading ? (
@@ -242,19 +277,32 @@ export default function ScheduleView() {
               {sortedAppointments.map((a) => (
                 <div
                   key={a.id}
-                  className="flex items-center justify-between rounded-xl border border-border-subtle bg-muted-bg p-3"
+                  className="flex items-center justify-between gap-2 rounded-xl border border-border-subtle bg-muted-bg p-3"
                 >
                   <div className="flex flex-col">
                     <span className="text-sm font-bold text-foreground">{a.clientName}</span>
                     <span className="text-xs text-muted-foreground">{a.clientPhone}</span>
                   </div>
-                  <div className="flex flex-col items-end">
-                    <span className="text-xs text-muted-foreground">
-                      {dayjs(toDisplayDate(a.startAt)).format("DD/MM/YYYY")}
-                    </span>
-                    <span className="text-sm font-medium text-foreground">
-                      {formatTime(toDisplayDate(a.startAt))} – {formatTime(toDisplayDate(a.endAt))}
-                    </span>
+                  <div className="flex items-center gap-2">
+                    <div className="flex flex-col items-end">
+                      <span className="text-xs text-muted-foreground">
+                        {dayjs(toDisplayDate(a.startAt)).format("DD/MM/YYYY")}
+                      </span>
+                      <span className="text-sm font-medium text-foreground">
+                        {formatTime(toDisplayDate(a.startAt))} – {formatTime(toDisplayDate(a.endAt))}
+                      </span>
+                    </div>
+                    {canRemove && (
+                      <button
+                        type="button"
+                        onClick={() => setConfirmingId(a.id)}
+                        aria-label="Excluir agendamento"
+                        title="Excluir agendamento"
+                        className="cursor-pointer rounded-md p-1.5 text-muted-foreground hover:bg-border-subtle hover:text-red-500"
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    )}
                   </div>
                 </div>
               ))}
@@ -276,21 +324,45 @@ export default function ScheduleView() {
                 {selectedDayAppointments.map((a) => (
                   <div
                     key={a.id}
-                    className="flex items-center justify-between rounded-xl border border-border-subtle bg-muted-bg p-3"
+                    className="flex items-center justify-between gap-2 rounded-xl border border-border-subtle bg-muted-bg p-3"
                   >
                     <div className="flex flex-col">
                       <span className="text-sm font-bold text-foreground">{a.clientName}</span>
                       <span className="text-xs text-muted-foreground">{a.clientPhone}</span>
                     </div>
-                    <span className="text-sm font-medium text-foreground">
-                      {formatTime(toDisplayDate(a.startAt))} – {formatTime(toDisplayDate(a.endAt))}
-                    </span>
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-medium text-foreground">
+                        {formatTime(toDisplayDate(a.startAt))} – {formatTime(toDisplayDate(a.endAt))}
+                      </span>
+                      {canRemove && (
+                        <button
+                          type="button"
+                          onClick={() => setConfirmingId(a.id)}
+                          aria-label="Excluir agendamento"
+                          title="Excluir agendamento"
+                          className="cursor-pointer rounded-md p-1.5 text-muted-foreground hover:bg-border-subtle hover:text-red-500"
+                        >
+                          <Trash2 size={16} />
+                        </button>
+                      )}
+                    </div>
                   </div>
                 ))}
               </div>
             )}
           </Modal.Corpo>
         </Modal>
+      )}
+
+      {confirmingId && (
+        <ConfirmModal
+          title="Excluir agendamento"
+          message="Excluir este agendamento permanentemente? Essa ação não pode ser desfeita."
+          icon={Trash2}
+          loading={deletingId === confirmingId}
+          onConfirm={() => hardDeleteAppointment(confirmingId)}
+          onClose={() => setConfirmingId(null)}
+        />
       )}
     </div>
   );

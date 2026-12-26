@@ -234,6 +234,22 @@ namespace public {
     @@map("appointment_select_public_booking")
   }
 
+  policy_delete appointment_delete_all {
+    target = Appointment
+    roles = [public]
+    using = sql`app_has_permission('appointments.deleteall'::text)`
+    @@map("appointment_delete_all")
+  }
+
+  policy_delete appointment_delete_own {
+    target = Appointment
+    roles = [public]
+    using = sql`
+  (app_has_permission('appointments.deleteown'::text) AND ("barberId" = current_setting('app.user_id'::text, true)))
+  `
+    @@map("appointment_delete_own")
+  }
+
   policy_insert appointment_service_insert {
     target = AppointmentService
     roles = [public]

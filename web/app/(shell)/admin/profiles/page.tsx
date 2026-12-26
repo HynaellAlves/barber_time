@@ -13,7 +13,7 @@ type Perfil = {
   role: string;
   description: string;
   deactivatedAt: string | null;
-  permissions: { permission: { id: string; key: string } }[];
+  profilePermissions: { permission: { id: string; key: string } }[];
 };
 
 type Permission = {

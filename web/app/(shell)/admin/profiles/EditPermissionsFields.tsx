@@ -15,7 +15,7 @@ type Permission = {
 type Perfil = {
   id: string;
   role: string;
-  permissions: { permission: { id: string; key: string } }[];
+  profilePermissions: { permission: { id: string; key: string } }[];
 };
 
 export default function EditPermissionsFields({
@@ -30,7 +30,7 @@ export default function EditPermissionsFields({
   onCancelar: () => void;
 }) {
   const { toast } = useToast();
-  const originais = new Set(profile.permissions.map((p) => p.permission.id));
+  const originais = new Set(profile.profilePermissions.map((p) => p.permission.id));
   const [marcadas, setMarcadas] = useState<Set<string>>(new Set(originais));
   const [salvando, setSalvando] = useState(false);
 

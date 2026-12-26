@@ -1589,6 +1589,30 @@
             }
           },
           "policy": {
+            "appointment_delete_all": {
+              "kind": "policy",
+              "name": "appointment_delete_all",
+              "namespaceId": "public",
+              "operation": "delete",
+              "permissive": true,
+              "roles": [
+                "public"
+              ],
+              "tableName": "Appointment",
+              "using": "app_has_permission('appointments.deleteall'::text)"
+            },
+            "appointment_delete_own": {
+              "kind": "policy",
+              "name": "appointment_delete_own",
+              "namespaceId": "public",
+              "operation": "delete",
+              "permissive": true,
+              "roles": [
+                "public"
+              ],
+              "tableName": "Appointment",
+              "using": "(app_has_permission('appointments.deleteown'::text) AND (\"barberId\" = current_setting('app.user_id'::text, true)))"
+            },
             "appointment_insert": {
               "kind": "policy",
               "name": "appointment_insert",
@@ -3205,7 +3229,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "a8337b0811fa273590301a8391eac8346f3d70c52053a566df86f0318dafa84b"
+    "storageHash": "8d5b51e1c86f015cc44af2943a42d02ecbfc782f36f19dfbe9a01fba598a76aa"
   },
   "execution": {
     "executionHash": "f44b254806b1ced832628fa87f9fd8ace521ac32c56eb32034f94d50944f8a4b",

@@ -15,7 +15,7 @@ type Perfil = {
   role: string;
   description: string;
   deactivatedAt: string | null;
-  permissions: { permission: { id: string; key: string } }[];
+  profilePermissions: { permission: { id: string; key: string } }[];
 };
 
 type Permission = {
@@ -44,7 +44,7 @@ export default function ProfilesTable({
           <TableRow key={profile.id} onClick={() => setSelected(profile)}>
             <td className="px-5 py-4 font-medium text-foreground">{profile.role}</td>
             <td className="px-5 py-4 text-muted-foreground">{profile.description}</td>
-            <td className="px-5 py-4 text-muted-foreground">{profile.permissions.length}</td>
+            <td className="px-5 py-4 text-muted-foreground">{profile.profilePermissions.length}</td>
             <td className="px-5 py-4">
               <span
                 className={`rounded-full px-3 py-1 text-xs font-semibold ${
@@ -76,8 +76,8 @@ export default function ProfilesTable({
             {
               label: "Permissões",
               value:
-                selected.permissions.length > 0
-                  ? selected.permissions.map((p) => p.permission.key).join(", ")
+                selected.profilePermissions.length > 0
+                  ? selected.profilePermissions.map((p) => p.permission.key).join(", ")
                   : "Nenhuma",
             },
           ]}

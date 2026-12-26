@@ -101,6 +101,18 @@ describe('AuditService', () => {
     ]);
   });
 
+  it('recordAppointment grava entity Appointment', async () => {
+    const { servico, mocks } = criarServico();
+
+    await servico.recordAppointment('user-1', 'DELETE', { id: 'appt-1' }, [
+      'appointments.deleteown',
+    ]);
+
+    expect(mocks.auditLogCreateAndCount).toHaveBeenCalledWith([
+      expect.objectContaining({ entity: 'Appointment', action: 'DELETE' }),
+    ]);
+  });
+
   it('usa "unknown" quando o autor nao tem credential', async () => {
     const { servico, mocks } = criarServico();
     mocks.credentialFirst.mockResolvedValue(null);

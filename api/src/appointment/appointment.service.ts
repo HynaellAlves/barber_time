@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { generateLookupCode } from './lookup-code.js';
 import { withAppointmentContext, withLookupCode } from './with-appointment-context.js';
@@ -114,5 +114,15 @@ export class AppointmentService {
     return withAppointmentContext(this.prisma, permissions, userId, (tx) =>
       tx.orm.public.Appointment.orderBy((a) => a.startAt.asc()).all(),
     );
+  }
+
+  async hardDelete(id: string, permissions: string[], userId: string) {
+    const result = await withAppointmentContext(this.prisma, permissions, userId, (tx) =>
+      tx.orm.public.Appointment.where({ id }).deleteFirst(),
+    );
+    if (!result) {
+      throw new NotFoundException('Agendamento não encontrado.');
+    }
+    return result;
   }
 }

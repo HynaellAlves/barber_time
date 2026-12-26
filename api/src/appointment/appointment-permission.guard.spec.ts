@@ -31,4 +31,19 @@ describe('AppointmentPermissionGuard', () => {
     const ctx = contexto({});
     expect(() => guard.canActivate(ctx)).toThrow(ForbiddenException);
   });
+
+  it('permite DELETE com appointments.deleteall', () => {
+    const ctx = contexto({ method: 'DELETE', user: { permissions: ['appointments.deleteall'] } });
+    expect(guard.canActivate(ctx)).toBe(true);
+  });
+
+  it('permite DELETE com appointments.deleteown', () => {
+    const ctx = contexto({ method: 'DELETE', user: { permissions: ['appointments.deleteown'] } });
+    expect(guard.canActivate(ctx)).toBe(true);
+  });
+
+  it('bloqueia DELETE sem nenhuma das duas permissoes', () => {
+    const ctx = contexto({ method: 'DELETE', user: { permissions: ['schedule.read'] } });
+    expect(() => guard.canActivate(ctx)).toThrow(ForbiddenException);
+  });
 });

@@ -50,6 +50,7 @@ AS $function$
     WHEN 'Service:DEACTIVATE' THEN ARRAY['services.editall', 'services.editown']
     WHEN 'Service:REACTIVATE' THEN ARRAY['services.editall', 'services.editown']
     WHEN 'Service:DELETE' THEN ARRAY['services.deleteall', 'services.deleteown']
+    WHEN 'Appointment:DELETE' THEN ARRAY['appointments.deleteall', 'appointments.deleteown']
     WHEN 'WorkSchedule:EDIT' THEN ARRAY['schedules.editall', 'schedules.editown']
     ELSE ARRAY[]::text[]
   END;

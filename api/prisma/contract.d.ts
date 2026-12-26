@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'a8337b0811fa273590301a8391eac8346f3d70c52053a566df86f0318dafa84b'>;
+  StorageHashBase<'8d5b51e1c86f015cc44af2943a42d02ecbfc782f36f19dfbe9a01fba598a76aa'>;
 export type ExecutionHash =
   ExecutionHashBase<'f44b254806b1ced832628fa87f9fd8ace521ac32c56eb32034f94d50944f8a4b'>;
 export type ProfileHash =

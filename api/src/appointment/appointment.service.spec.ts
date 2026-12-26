@@ -1,4 +1,4 @@
-import { BadRequestException } from '@nestjs/common';
+import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppointmentService } from './appointment.service.js';
 import type { PrismaService } from '../prisma/prisma.service.js';
@@ -28,6 +28,8 @@ function criarServico() {
     appointmentFirst: vi.fn().mockResolvedValue({ id: 'appt-1' }),
     appointmentOrderBy: vi.fn(),
     appointmentAll: vi.fn().mockResolvedValue([]),
+    appointmentWhereDelete: vi.fn(),
+    appointmentDeleteFirst: vi.fn().mockResolvedValue({ id: 'appt-1' }),
     query,
   };
 
@@ -35,7 +37,12 @@ function criarServico() {
   mocks.serviceWhere1.mockReturnValue({ where: mocks.serviceWhere2 });
   mocks.serviceWhere2.mockReturnValue({ all: mocks.serviceAll });
 
-  mocks.appointmentWhereLookup.mockReturnValue({ select: mocks.appointmentSelect });
+  mocks.appointmentWhereLookup.mockImplementation((arg: unknown) => {
+    if (typeof arg === 'function') {
+      return { select: mocks.appointmentSelect };
+    }
+    return { deleteFirst: mocks.appointmentDeleteFirst };
+  });
   mocks.appointmentSelect.mockReturnValue({ include: mocks.appointmentIncludeBarbershop });
   mocks.appointmentIncludeBarbershop.mockReturnValue({ include: mocks.appointmentIncludeBarber });
   mocks.appointmentIncludeBarber.mockReturnValue({ include: mocks.appointmentIncludeServices });
@@ -225,5 +232,29 @@ describe('AppointmentService.findAll', () => {
     expectSessionVar(mocks.query, 'app.permissions', 'schedule.read');
     expectSessionVar(mocks.query, 'app.user_id', 'user-1');
     expect(mocks.appointmentOrderBy).toHaveBeenCalled();
+  });
+});
+
+describe('AppointmentService.hardDelete', () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it('seta o contexto e exclui o agendamento', async () => {
+    const { servico, mocks } = criarServico();
+
+    await servico.hardDelete('appt-1', ['appointments.deleteown'], 'user-1');
+
+    expectSessionVar(mocks.query, 'app.permissions', 'appointments.deleteown');
+    expectSessionVar(mocks.query, 'app.user_id', 'user-1');
+    expect(mocks.appointmentWhereLookup).toHaveBeenCalledWith({ id: 'appt-1' });
+    expect(mocks.appointmentDeleteFirst).toHaveBeenCalled();
+  });
+
+  it('rejeita quando o agendamento nao existe', async () => {
+    const { servico, mocks } = criarServico();
+    mocks.appointmentDeleteFirst.mockResolvedValueOnce(null);
+
+    await expect(
+      servico.hardDelete('appt-inexistente', ['appointments.deleteown'], 'user-1'),
+    ).rejects.toThrow(NotFoundException);
   });
 });

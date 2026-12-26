@@ -54,6 +54,15 @@ export class AuditService {
     return this.save('WorkSchedule', action, userId, schedule, permissions);
   }
 
+  recordAppointment(
+    userId: string,
+    action: AuditAction,
+    appointment: RecordWithId,
+    permissions: string[],
+  ) {
+    return this.save('Appointment', action, userId, appointment, permissions);
+  }
+
   private async save(
     entity: string,
     action: AuditAction,
