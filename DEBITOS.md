@@ -133,6 +133,18 @@ onde deveria virar checagem de permissão, pra não quebrar se um
 profile customizado assumir o papel de barbeiro sem se chamar
 literalmente `BARBER`.
 
+## Navegação principal só com ícone, sem rótulo visível
+
+`ShellChrome.tsx`/`NavButton` mostra só o ícone de cada item de
+`navItems.ts` (o `label` vira `title`/`aria-label`, não aparece na
+tela). Com poucas opções era aceitável, mas conforme a navegação
+cresce (hoje já são 8 itens) fica difícil lembrar qual ícone é qual
+tela, especialmente pra quem usa o sistema esporadicamente. Vale
+pensar numa forma de expor o rótulo (texto ao lado do ícone no
+desktop, tooltip mais persistente, ou um modo lista) sem perder o
+visual compacto atual. Fica para spec própria, pensando em mobile e
+desktop juntos.
+
 ## Modal (`DetailModal`) pouco estilizado
 
 O `DetailModal` compartilhado (usado em serviços, usuários, barbearias,
