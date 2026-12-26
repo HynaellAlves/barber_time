@@ -83,7 +83,7 @@ export default function ServiceDetailModal({
     setSaving(false);
     toast("Serviço atualizado com sucesso.", "success");
     router.refresh();
-    setEditing(false);
+    onClose();
   }
 
   return (

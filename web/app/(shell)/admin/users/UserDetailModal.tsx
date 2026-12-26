@@ -94,7 +94,7 @@ export default function UserDetailModal({
     setSaving(false);
     toast("Usuário atualizado com sucesso.", "success");
     router.refresh();
-    setEditing(false);
+    onClose();
   }
 
   const roleOptions = [

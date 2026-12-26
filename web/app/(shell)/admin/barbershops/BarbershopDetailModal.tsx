@@ -61,7 +61,7 @@ export default function BarbershopDetailModal({
     toast("Barbearia atualizada com sucesso.", "success");
     invalidate();
     router.refresh();
-    setEditing(false);
+    onClose();
   }
 
   return (
