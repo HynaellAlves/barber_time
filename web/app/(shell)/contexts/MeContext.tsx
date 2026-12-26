@@ -7,7 +7,7 @@ export type Me = {
   name: string;
   email: string;
   permissions: string[];
-  barbershopLinks: { barbershopId: string }[];
+  barbershopId: string | null;
 };
 
 async function fetchMe(): Promise<Me | null> {

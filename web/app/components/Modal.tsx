@@ -53,7 +53,7 @@ function Modal({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className={`w-full rounded-2xl border border-border-subtle bg-background p-6 shadow-xl ${LARGURA_POR_TAMANHO[tamanho]}`}
+        className={`max-h-[90vh] w-full overflow-y-auto rounded-2xl border border-border-subtle bg-background p-6 shadow-xl ${LARGURA_POR_TAMANHO[tamanho]}`}
       >
         <ModalContext.Provider value={{ variante, onClose }}>
           <SomenteLeituraContext.Provider

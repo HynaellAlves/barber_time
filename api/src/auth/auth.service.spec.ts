@@ -25,9 +25,6 @@ function criarServico() {
     userWhere: vi.fn(),
     userInclude: vi.fn(),
     userFirst: vi.fn(),
-    barbershopUserWhere: vi.fn(),
-    barbershopUserSelect: vi.fn(),
-    barbershopUserAll: vi.fn().mockResolvedValue([]),
     query,
   };
 
@@ -35,15 +32,12 @@ function criarServico() {
   mocks.credentialInclude.mockReturnValue({ first: mocks.credentialFirst });
   mocks.userWhere.mockReturnValue({ include: mocks.userInclude });
   mocks.userInclude.mockReturnValue({ first: mocks.userFirst });
-  mocks.barbershopUserWhere.mockReturnValue({ select: mocks.barbershopUserSelect });
-  mocks.barbershopUserSelect.mockReturnValue({ all: mocks.barbershopUserAll });
 
   const orm = {
     public: {
       Credential: { where: mocks.credentialWhere },
       Session: { create: mocks.sessionCreate },
       User: { where: mocks.userWhere },
-      BarbershopUser: { where: mocks.barbershopUserWhere },
     },
   };
 
@@ -131,31 +125,23 @@ describe('AuthService.login', () => {
 });
 
 describe('AuthService.me', () => {
-  it('devolve o perfil com barbershopLinks do proprio usuario, via app.user_id', async () => {
+  it('devolve o perfil com o barbershopId direto do proprio usuario', async () => {
     const { servico, mocks } = criarServico();
     mocks.userFirst.mockResolvedValue({
       name: 'Ana',
       role: 'BARBER',
+      barbershopId: 'barb-1',
       credential: { email: 'ana@exemplo.com' },
     });
-    mocks.barbershopUserAll.mockResolvedValue([{ barbershopId: 'barb-1' }]);
 
     const result = await servico.me('user-1', ['schedule.read']);
 
-    expect(mocks.query).toHaveBeenCalledWith(
-      expect.objectContaining({
-        strings: expect.arrayContaining([expect.stringContaining("set_config('app.user_id', ")]),
-        values: ['user-1'],
-      }),
-    );
-    expect(mocks.barbershopUserWhere).toHaveBeenCalledWith({ userId: 'user-1' });
-    expect(mocks.barbershopUserSelect).toHaveBeenCalledWith('barbershopId');
     expect(result).toEqual({
       name: 'Ana',
       email: 'ana@exemplo.com',
       role: 'BARBER',
       permissions: ['schedule.read'],
-      barbershopLinks: [{ barbershopId: 'barb-1' }],
+      barbershopId: 'barb-1',
     });
   });
 
@@ -164,6 +150,5 @@ describe('AuthService.me', () => {
     mocks.userFirst.mockResolvedValue(null);
 
     await expect(servico.me('inexistente', [])).rejects.toThrow(UnauthorizedException);
-    expect(mocks.barbershopUserAll).not.toHaveBeenCalled();
   });
 });

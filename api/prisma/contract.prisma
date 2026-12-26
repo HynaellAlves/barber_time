@@ -8,30 +8,31 @@ capabilities {
 
 namespace public {
   model Barbershop {
-    id              String                       @id(map: "Barbershop_pkey") @onCreate(uuid(7))
-    name            String
-    createdAt       DateTime(storage: timestamp) @default(now())
-    updatedAt       DateTime(storage: timestamp) @onCreate(now()) @onUpdate(now())
-    appointments    Appointment[]
-    barbershopUsers BarbershopUser[]
-    workSchedules   WorkSchedule[]
+    id            String                       @id(map: "Barbershop_pkey") @onCreate(uuid(7))
+    name          String
+    createdAt     DateTime(storage: timestamp) @default(now())
+    updatedAt     DateTime(storage: timestamp) @onCreate(now()) @onUpdate(now())
+    appointments  Appointment[]
+    barbers       User[]
+    workSchedules WorkSchedule[]
 
     @@rls
   }
 
   model User {
-    id              String                        @id(map: "User_pkey") @onCreate(uuid(7))
-    name            String
-    role            String
-    createdAt       DateTime(storage: timestamp)  @default(now())
-    updatedAt       DateTime(storage: timestamp) @onCreate(now()) @onUpdate(now())
-    deactivatedAt   DateTime(storage: timestamp)?
-    appointments    Appointment[]
-    barbershopUsers BarbershopUser[]
-    credential      Credential?
-    sessions        Session[]
-    workSchedules   WorkSchedule[]
-    services        Service[]
+    id            String                        @id(map: "User_pkey") @onCreate(uuid(7))
+    name          String
+    role          String
+    barbershopId  String?
+    createdAt     DateTime(storage: timestamp)  @default(now())
+    updatedAt     DateTime(storage: timestamp) @onCreate(now()) @onUpdate(now())
+    deactivatedAt DateTime(storage: timestamp)?
+    appointments  Appointment[]
+    barbershop    Barbershop?                   @relation(fields: [barbershopId], references: [id], onDelete: SetNull, onUpdate: Cascade, map: "User_barbershopId_fkey")
+    credential    Credential?
+    sessions      Session[]
+    workSchedules WorkSchedule[]
+    services      Service[]
   }
 
   model Appointment {
@@ -97,19 +98,6 @@ namespace public {
     @@index([createdAt], map: "AuditLog_createdAt_idx")
     @@index([entity, entityId], map: "AuditLog_entity_entityId_idx")
     @@index([userEmail], map: "AuditLog_userEmail_idx")
-    @@rls
-  }
-
-  model BarbershopUser {
-    id           String                       @id(map: "BarbershopUser_pkey") @onCreate(uuid(7))
-    barbershopId String
-    userId       String
-    createdAt    DateTime(storage: timestamp) @default(now())
-    updatedAt    DateTime(storage: timestamp) @onCreate(now()) @onUpdate(now())
-    barbershop   Barbershop                   @relation(fields: [barbershopId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "BarbershopUser_barbershopId_fkey", index: "BarbershopUser_barbershopId_userId_key")
-    user         User                         @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade, map: "BarbershopUser_userId_fkey", index: false)
-
-    @@index([barbershopId, userId], map: "BarbershopUser_barbershopId_userId_key", unique: true)
     @@rls
   }
 
@@ -340,49 +328,6 @@ namespace public {
     using = sql`app_has_permission('barbershops.edit'::text)`
     withCheck = sql`app_has_permission('barbershops.edit'::text)`
     @@map("barbershop_update")
-  }
-
-  policy_delete barbershop_user_delete {
-    target = BarbershopUser
-    roles = [public]
-    using = sql`app_has_permission('users.edit'::text)`
-    @@map("barbershop_user_delete")
-  }
-
-  policy_insert barbershop_user_insert {
-    target = BarbershopUser
-    roles = [public]
-    withCheck = sql`app_has_permission('users.create'::text)`
-    @@map("barbershop_user_insert")
-  }
-
-  policy_select barbershop_user_select {
-    target = BarbershopUser
-    roles = [public]
-    using = sql`(app_has_permission('users.read'::text) OR app_has_permission('barbershops.read'::text))`
-    @@map("barbershop_user_select")
-  }
-
-  policy_select barbershop_user_select_own {
-    target = BarbershopUser
-    roles = [public]
-    using = sql`("userId" = current_setting('app.user_id'::text, true))`
-    @@map("barbershop_user_select_own")
-  }
-
-  policy_select barbershop_user_select_public {
-    target = BarbershopUser
-    roles = [public]
-    using = sql`true`
-    @@map("barbershop_user_select_public")
-  }
-
-  policy_update barbershop_user_update {
-    target = BarbershopUser
-    roles = [public]
-    using = sql`app_has_permission('users.edit'::text)`
-    withCheck = sql`app_has_permission('users.edit'::text)`
-    @@map("barbershop_user_update")
   }
 
   policy_insert service_insert_all {

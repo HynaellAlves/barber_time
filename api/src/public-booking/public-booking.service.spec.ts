@@ -10,9 +10,9 @@ function criarServico() {
   const mocks = {
     barbershopSelect: vi.fn(),
     barbershopAll: vi.fn().mockResolvedValue([{ id: 'barb-1', name: 'Barbearia 1' }]),
-    barbershopUserWhere: vi.fn(),
-    barbershopUserInclude: vi.fn(),
-    barbershopUserAll: vi.fn().mockResolvedValue([{ user: { id: 'barber-1', name: 'Barbeiro 1' } }]),
+    userWhere: vi.fn(),
+    userSelect: vi.fn(),
+    userAll: vi.fn().mockResolvedValue([{ id: 'barber-1', name: 'Barbeiro 1' }]),
     serviceWhere: vi.fn(),
     serviceSelect: vi.fn(),
     serviceAll: vi.fn().mockResolvedValue([
@@ -33,8 +33,8 @@ function criarServico() {
   };
 
   mocks.barbershopSelect.mockReturnValue({ all: mocks.barbershopAll });
-  mocks.barbershopUserWhere.mockReturnValue({ include: mocks.barbershopUserInclude });
-  mocks.barbershopUserInclude.mockReturnValue({ all: mocks.barbershopUserAll });
+  mocks.userWhere.mockReturnValue({ select: mocks.userSelect });
+  mocks.userSelect.mockReturnValue({ all: mocks.userAll });
   mocks.serviceWhere.mockReturnValue({ select: mocks.serviceSelect });
   mocks.serviceSelect.mockReturnValue({ all: mocks.serviceAll });
   mocks.workScheduleWhere.mockReturnValue({ first: mocks.workScheduleFirst });
@@ -44,7 +44,7 @@ function criarServico() {
   const orm = {
     public: {
       Barbershop: { select: mocks.barbershopSelect },
-      BarbershopUser: { where: mocks.barbershopUserWhere },
+      User: { where: mocks.userWhere },
       Service: { where: mocks.serviceWhere },
       WorkSchedule: { where: mocks.workScheduleWhere },
       Appointment: { where: mocks.appointmentWhere },
@@ -81,8 +81,12 @@ describe('PublicBookingService', () => {
     const { servico, mocks } = criarServico();
     const resultado = await servico.findBarbers('barb-1');
     expect(resultado).toEqual([{ id: 'barber-1', name: 'Barbeiro 1' }]);
-    expect(mocks.barbershopUserWhere).toHaveBeenCalled();
-    expect(mocks.barbershopUserInclude).toHaveBeenCalledWith('user', expect.any(Function));
+    expect(mocks.userWhere).toHaveBeenCalledWith({
+      barbershopId: 'barb-1',
+      role: 'BARBER',
+      deactivatedAt: null,
+    });
+    expect(mocks.userSelect).toHaveBeenCalledWith('id', 'name');
   });
 
   it('findServices lista serviços ativos do barbeiro', async () => {

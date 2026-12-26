@@ -15,7 +15,7 @@ type User = {
   role: string;
   deactivatedAt: string | null;
   credential: { email: string };
-  barbershopUsers: { barbershopId: string }[];
+  barbershopId: string | null;
 };
 
 export function UserActionButtons({

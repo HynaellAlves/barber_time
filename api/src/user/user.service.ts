@@ -41,14 +41,11 @@ export class UserService {
         const user = await tx.orm.public.User.create({
           name: data.name,
           role: data.role,
+          barbershopId: data.role === 'BARBER' ? data.barbershopId : undefined,
           credential: (credential) => credential.create({ email: data.email, password: passwordHash }),
         });
 
         if (data.role === 'BARBER' && data.barbershopId) {
-          await tx.orm.public.BarbershopUser.create({
-            userId: user.id,
-            barbershopId: data.barbershopId,
-          });
           await seedWorkSchedules(tx, user.id, data.barbershopId);
         }
 
@@ -58,9 +55,8 @@ export class UserService {
         }
 
         return tx.orm.public.User.where({ id: user.id })
-          .select('id', 'name', 'role', 'createdAt')
+          .select('id', 'name', 'role', 'barbershopId', 'createdAt')
           .include('credential', (c) => c.select('email'))
-          .include('barbershopUsers', (b) => b.select('barbershopId'))
           .firstOrThrow();
       });
     } catch (err) {
@@ -72,22 +68,26 @@ export class UserService {
   }
 
   findAll() {
-    return this.prisma.db.orm.public.User.select('id', 'name', 'role', 'createdAt', 'deactivatedAt')
+    return this.prisma.db.orm.public.User.select(
+      'id',
+      'name',
+      'role',
+      'barbershopId',
+      'createdAt',
+      'deactivatedAt',
+    )
       .include('credential', (c) => c.select('email'))
-      .include('barbershopUsers', (b) => b.select('barbershopId'))
       .all();
   }
 
   async update(id: string, data: UpdateUserInput, permissions: string[]) {
-    const user = await this.prisma.db.orm.public.User.where({ id })
-      .include('barbershopUsers')
-      .first();
+    const user = await this.prisma.db.orm.public.User.where({ id }).first();
     if (!user) {
       throw new BadRequestException('Usuário não encontrado.');
     }
 
     const roleFinal = data.role ?? user.role;
-    const temVinculoExistente = user.barbershopUsers.length > 0;
+    const temVinculoExistente = user.barbershopId != null;
 
     if (roleFinal === 'ADMIN' && data.barbershopId) {
       throw new BadRequestException('Usuários ADMIN não podem ser vinculados a uma barbershop.');
@@ -115,22 +115,17 @@ export class UserService {
         }
 
         if (data.role && roleFinal !== 'BARBER') {
-          await tx.orm.public.BarbershopUser.where({ userId: id }).deleteAll();
+          await tx.orm.public.User.where({ id }).updateFirst({ barbershopId: null });
         }
 
         if (data.barbershopId) {
-          await tx.orm.public.BarbershopUser.upsert({
-            create: { barbershopId: data.barbershopId, userId: id },
-            update: {},
-            conflictOn: ['barbershopId', 'userId'],
-          });
+          await tx.orm.public.User.where({ id }).updateFirst({ barbershopId: data.barbershopId });
           await seedWorkSchedules(tx, id, data.barbershopId);
         }
 
         return tx.orm.public.User.where({ id })
-          .select('id', 'name', 'role', 'createdAt', 'deactivatedAt')
+          .select('id', 'name', 'role', 'barbershopId', 'createdAt', 'deactivatedAt')
           .include('credential', (c) => c.select('email'))
-          .include('barbershopUsers', (b) => b.select('barbershopId'))
           .firstOrThrow();
       });
     } catch (err) {
@@ -149,9 +144,8 @@ export class UserService {
 
     await this.prisma.db.orm.public.User.where({ id }).updateFirst({ deactivatedAt: new Date() });
     const usuarioDesativado = await this.prisma.db.orm.public.User.where({ id })
-      .select('id', 'name', 'role', 'createdAt', 'deactivatedAt')
+      .select('id', 'name', 'role', 'barbershopId', 'createdAt', 'deactivatedAt')
       .include('credential', (c) => c.select('email'))
-      .include('barbershopUsers', (b) => b.select('barbershopId'))
       .firstOrThrow();
 
     const mostRecentSession = await this.prisma.db.orm.public.Session.where({ userId: id, deletedAt: null })
@@ -175,9 +169,8 @@ export class UserService {
 
     await this.prisma.db.orm.public.User.where({ id }).updateFirst({ deactivatedAt: null });
     return this.prisma.db.orm.public.User.where({ id })
-      .select('id', 'name', 'role', 'createdAt', 'deactivatedAt')
+      .select('id', 'name', 'role', 'barbershopId', 'createdAt', 'deactivatedAt')
       .include('credential', (c) => c.select('email'))
-      .include('barbershopUsers', (b) => b.select('barbershopId'))
       .firstOrThrow();
   }
 }

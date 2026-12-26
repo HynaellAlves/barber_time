@@ -3,7 +3,6 @@ import { JwtService } from '@nestjs/jwt';
 import * as argon2 from 'argon2';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { jwtExpiresInSeconds } from './jwt-expiration.js';
-import { withAuthContext } from './with-auth-context.js';
 
 @Injectable()
 export class AuthService {
@@ -59,17 +58,13 @@ export class AuthService {
       throw new UnauthorizedException('Usuário não encontrado.');
     }
 
-    const barbershopLinks = await withAuthContext(this.prisma, userId, (tx) =>
-      tx.orm.public.BarbershopUser.where({ userId }).select('barbershopId').all(),
-    );
-
     return {
       userId: user.id,
       name: user.name,
       email: user.credential?.email,
       role: user.role,
       permissions,
-      barbershopLinks,
+      barbershopId: user.barbershopId,
     };
   }
 }

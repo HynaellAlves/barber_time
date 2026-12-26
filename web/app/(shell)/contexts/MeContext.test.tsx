@@ -6,7 +6,7 @@ const meInicial: Me = {
   name: "Ana Souza",
   email: "ana@exemplo.com",
   permissions: ["barbershops.read"],
-  barbershopLinks: [],
+  barbershopId: null,
 };
 
 function Leitor() {
@@ -35,7 +35,7 @@ describe("useMe / MeProvider", () => {
   });
 
   it("busca em /api/auth/me quando o cache esta ausente e atualiza o value", async () => {
-    const newMe: Me = { name: "Bruno Lima", email: "bruno@exemplo.com", permissions: [], barbershopLinks: [] };
+    const newMe: Me = { name: "Bruno Lima", email: "bruno@exemplo.com", permissions: [], barbershopId: null };
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,
       json: async () => newMe,

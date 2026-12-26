@@ -46,7 +46,7 @@ beforeEach(() => {
     name: "Ana",
     email: "ana@exemplo.com",
     permissions: [],
-    barbershopLinks: [],
+    barbershopId: null,
   });
 });
 

@@ -9,9 +9,7 @@ function criarServico() {
 
   const mocks = {
     barbershopFirst: vi.fn().mockResolvedValue({ id: 'barb-1' }),
-    userFirst: vi.fn().mockResolvedValue({ id: 'barber-1', role: 'BARBER' }),
-    barbershopUserWhere: vi.fn(),
-    barbershopUserFirst: vi.fn().mockResolvedValue({ id: 'link-1' }),
+    userFirst: vi.fn().mockResolvedValue({ id: 'barber-1', role: 'BARBER', barbershopId: 'barb-1' }),
     serviceWhere1: vi.fn(),
     serviceWhere2: vi.fn(),
     serviceAll: vi.fn().mockResolvedValue([
@@ -39,7 +37,6 @@ function criarServico() {
     query,
   };
 
-  mocks.barbershopUserWhere.mockReturnValue({ first: mocks.barbershopUserFirst });
   mocks.serviceWhere1.mockReturnValue({ where: mocks.serviceWhere2 });
   mocks.serviceWhere2.mockReturnValue({ all: mocks.serviceAll });
 
@@ -71,7 +68,6 @@ function criarServico() {
     public: {
       Barbershop: { first: mocks.barbershopFirst },
       User: { first: mocks.userFirst },
-      BarbershopUser: { where: mocks.barbershopUserWhere },
       Service: { where: mocks.serviceWhere1 },
       Appointment: {
         create: mocks.appointmentCreate,
@@ -207,7 +203,7 @@ describe('AppointmentService.create', () => {
 
   it('rejeita quando o barbeiro nao pertence a barbershop informada', async () => {
     const { servico, mocks } = criarServico();
-    mocks.barbershopUserFirst.mockResolvedValueOnce(null);
+    mocks.userFirst.mockResolvedValueOnce({ id: 'barber-1', role: 'BARBER', barbershopId: 'outra-barb' });
 
     await expect(servico.create(DADOS_VALIDOS)).rejects.toThrow(BadRequestException);
   });

@@ -57,10 +57,7 @@ export class AppointmentService {
       throw new BadRequestException('barberId informado não é um barbeiro.');
     }
 
-    const vinculo = await this.prisma.db.orm.public.BarbershopUser
-      .where({ barbershopId: data.barbershopId, userId: data.barberId })
-      .first();
-    if (!vinculo) {
+    if (barber.barbershopId !== data.barbershopId) {
       throw new BadRequestException('O barbeiro informado não pertence a essa barbershop.');
     }
 

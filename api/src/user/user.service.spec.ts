@@ -15,46 +15,33 @@ function criarServico() {
 
   const mocks = {
     userWhereTop: vi.fn(),
-    userIncludeTop: vi.fn(),
     userFirstTop: vi.fn(),
     userWhereTx: vi.fn(),
     userUpdateFirstTx: vi.fn().mockResolvedValue({}),
     userSelectTx: vi.fn(),
     userIncludeCredentialTx: vi.fn(),
-    userIncludeLinksTx: vi.fn(),
     userFirstOrThrowTx: vi.fn().mockResolvedValue({ id: 'user-1', role: 'ADMIN' }),
     credentialWhereTx: vi.fn(),
     credentialUpdateFirstTx: vi.fn().mockResolvedValue({}),
-    barbershopUserWhereTx: vi.fn(),
-    barbershopUserDeleteAllTx: vi.fn().mockResolvedValue({ count: 1 }),
-    barbershopUserUpsertTx: vi.fn().mockResolvedValue({}),
     workScheduleCreateAllTx: vi.fn().mockResolvedValue({ count: 7 }),
     query,
   };
 
-  mocks.userWhereTop.mockReturnValue({ include: mocks.userIncludeTop });
-  mocks.userIncludeTop.mockReturnValue({ first: mocks.userFirstTop });
+  mocks.userWhereTop.mockReturnValue({ first: mocks.userFirstTop });
 
   mocks.userWhereTx.mockReturnValue({
     updateFirst: mocks.userUpdateFirstTx,
     select: mocks.userSelectTx,
   });
   mocks.userSelectTx.mockReturnValue({ include: mocks.userIncludeCredentialTx });
-  mocks.userIncludeCredentialTx.mockReturnValue({ include: mocks.userIncludeLinksTx });
-  mocks.userIncludeLinksTx.mockReturnValue({ firstOrThrow: mocks.userFirstOrThrowTx });
+  mocks.userIncludeCredentialTx.mockReturnValue({ firstOrThrow: mocks.userFirstOrThrowTx });
 
   mocks.credentialWhereTx.mockReturnValue({ updateFirst: mocks.credentialUpdateFirstTx });
-  mocks.barbershopUserWhereTx.mockReturnValue({ deleteAll: mocks.barbershopUserDeleteAllTx });
 
   const orm = {
     public: {
       User: { where: mocks.userWhereTx },
       Credential: { where: mocks.credentialWhereTx },
-      BarbershopUser: {
-        where: mocks.barbershopUserWhereTx,
-        upsert: mocks.barbershopUserUpsertTx,
-        createAll: mocks.workScheduleCreateAllTx,
-      },
       WorkSchedule: { createAll: mocks.workScheduleCreateAllTx },
     },
   };
@@ -74,24 +61,20 @@ function criarServico() {
 describe('UserService.update — troca de cargo', () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it('BARBER -> ADMIN remove o link existente de barbershop', async () => {
+  it('BARBER -> ADMIN remove o vinculo de barbershop existente', async () => {
     const { servico, mocks } = criarServico();
-    mocks.userFirstTop.mockResolvedValue({
-      id: 'user-1',
-      role: 'BARBER',
-      barbershopUsers: [{ barbershopId: 'barb-1' }],
-    });
+    mocks.userFirstTop.mockResolvedValue({ id: 'user-1', role: 'BARBER', barbershopId: 'barb-1' });
 
     await servico.update('user-1', { role: 'ADMIN' }, ['users.edit']);
 
-    expect(mocks.barbershopUserWhereTx).toHaveBeenCalledWith({ userId: 'user-1' });
-    expect(mocks.barbershopUserDeleteAllTx).toHaveBeenCalled();
-    expect(mocks.barbershopUserUpsertTx).not.toHaveBeenCalled();
+    expect(mocks.userUpdateFirstTx).toHaveBeenCalledWith(
+      expect.objectContaining({ barbershopId: null }),
+    );
   });
 
-  it('ADMIN -> BARBER exige barbershopId quando nao ha link existente', async () => {
+  it('ADMIN -> BARBER exige barbershopId quando nao ha vinculo existente', async () => {
     const { servico, mocks } = criarServico();
-    mocks.userFirstTop.mockResolvedValue({ id: 'user-1', role: 'ADMIN', barbershopUsers: [] });
+    mocks.userFirstTop.mockResolvedValue({ id: 'user-1', role: 'ADMIN', barbershopId: null });
 
     await expect(servico.update('user-1', { role: 'BARBER' }, ['users.edit'])).rejects.toThrow(
       BadRequestException,
@@ -100,53 +83,44 @@ describe('UserService.update — troca de cargo', () => {
 
   it('ADMIN -> BARBER funciona quando barbershopId e informado', async () => {
     const { servico, mocks } = criarServico();
-    mocks.userFirstTop.mockResolvedValue({ id: 'user-1', role: 'ADMIN', barbershopUsers: [] });
+    mocks.userFirstTop.mockResolvedValue({ id: 'user-1', role: 'ADMIN', barbershopId: null });
 
     await servico.update('user-1', { role: 'BARBER', barbershopId: 'barb-1' }, ['users.edit']);
 
-    expect(mocks.barbershopUserUpsertTx).toHaveBeenCalledWith({
-      create: { barbershopId: 'barb-1', userId: 'user-1' },
-      update: {},
-      conflictOn: ['barbershopId', 'userId'],
-    });
-    expect(mocks.barbershopUserDeleteAllTx).not.toHaveBeenCalled();
+    expect(mocks.userUpdateFirstTx).toHaveBeenCalledWith(
+      expect.objectContaining({ barbershopId: 'barb-1' }),
+    );
     expect(mocks.workScheduleCreateAllTx).toHaveBeenCalledWith(
       expect.any(Array),
       expect.objectContaining({ onConflict: 'skip' }),
     );
   });
 
-  it('BARBER -> BARBER so troca a barbershop, sem remover o link antes', async () => {
+  it('BARBER -> BARBER so troca a barbershop, sobrescrevendo o vinculo antigo', async () => {
     const { servico, mocks } = criarServico();
-    mocks.userFirstTop.mockResolvedValue({
-      id: 'user-1',
-      role: 'BARBER',
-      barbershopUsers: [{ barbershopId: 'barb-antiga' }],
-    });
+    mocks.userFirstTop.mockResolvedValue({ id: 'user-1', role: 'BARBER', barbershopId: 'barb-antiga' });
 
     await servico.update('user-1', { role: 'BARBER', barbershopId: 'barb-1' }, ['users.edit']);
 
-    expect(mocks.barbershopUserDeleteAllTx).not.toHaveBeenCalled();
-    expect(mocks.barbershopUserUpsertTx).toHaveBeenCalled();
+    expect(mocks.userUpdateFirstTx).toHaveBeenCalledWith(
+      expect.objectContaining({ barbershopId: 'barb-1' }),
+    );
   });
 
-  it('sem mudanca de role nao mexe no link', async () => {
+  it('sem mudanca de role nao mexe no vinculo', async () => {
     const { servico, mocks } = criarServico();
-    mocks.userFirstTop.mockResolvedValue({
-      id: 'user-1',
-      role: 'ADMIN',
-      barbershopUsers: [],
-    });
+    mocks.userFirstTop.mockResolvedValue({ id: 'user-1', role: 'ADMIN', barbershopId: null });
 
     await servico.update('user-1', { name: 'Novo Nome' }, ['users.edit']);
 
-    expect(mocks.barbershopUserDeleteAllTx).not.toHaveBeenCalled();
-    expect(mocks.barbershopUserUpsertTx).not.toHaveBeenCalled();
+    expect(mocks.userUpdateFirstTx).not.toHaveBeenCalledWith(
+      expect.objectContaining({ barbershopId: expect.anything() }),
+    );
   });
 
   it('rejeita ADMIN com barbershopId informado', async () => {
     const { servico, mocks } = criarServico();
-    mocks.userFirstTop.mockResolvedValue({ id: 'user-1', role: 'ADMIN', barbershopUsers: [] });
+    mocks.userFirstTop.mockResolvedValue({ id: 'user-1', role: 'ADMIN', barbershopId: null });
 
     await expect(
       servico.update('user-1', { role: 'ADMIN', barbershopId: 'barb-1' }, ['users.edit']),
@@ -155,8 +129,8 @@ describe('UserService.update — troca de cargo', () => {
 
   it('rejeita barbershopId inexistente (violação de FK)', async () => {
     const { servico, mocks } = criarServico();
-    mocks.userFirstTop.mockResolvedValue({ id: 'user-1', role: 'ADMIN', barbershopUsers: [] });
-    mocks.barbershopUserUpsertTx.mockRejectedValueOnce(criarErroFk());
+    mocks.userFirstTop.mockResolvedValue({ id: 'user-1', role: 'ADMIN', barbershopId: null });
+    mocks.userUpdateFirstTx.mockRejectedValueOnce(criarErroFk());
 
     await expect(
       servico.update('user-1', { role: 'BARBER', barbershopId: 'inexistente' }, ['users.edit']),

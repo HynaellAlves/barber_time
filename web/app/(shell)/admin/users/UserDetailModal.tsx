@@ -27,7 +27,7 @@ type User = {
   role: string;
   deactivatedAt: string | null;
   credential: { email: string };
-  barbershopUsers: { barbershopId: string }[];
+  barbershopId: string | null;
 };
 
 export default function UserDetailModal({
@@ -47,13 +47,13 @@ export default function UserDetailModal({
   const [name, setName] = useState(user.name);
   const [email, setEmail] = useState(user.credential.email);
   const [role, setRole] = useState(user.role);
-  const [barbershopId, setBarbershopId] = useState(user.barbershopUsers[0]?.barbershopId ?? "");
+  const [barbershopId, setBarbershopId] = useState(user.barbershopId ?? "");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
   function barbershopName() {
-    return user.barbershopUsers.length > 0
-      ? barbershops.find((b) => b.id === user.barbershopUsers[0].barbershopId)?.name
+    return user.barbershopId
+      ? (barbershops.find((b) => b.id === user.barbershopId)?.name ?? "—")
       : "—";
   }
 
@@ -61,7 +61,7 @@ export default function UserDetailModal({
     setName(user.name);
     setEmail(user.credential.email);
     setRole(user.role);
-    setBarbershopId(user.barbershopUsers[0]?.barbershopId ?? "");
+    setBarbershopId(user.barbershopId ?? "");
     setError("");
     setEditing(false);
   }

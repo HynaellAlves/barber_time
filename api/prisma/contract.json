@@ -20,10 +20,6 @@
       "model": "Barbershop",
       "namespace": "public"
     },
-    "BarbershopUser": {
-      "model": "BarbershopUser",
-      "namespace": "public"
-    },
     "Credential": {
       "model": "Credential",
       "namespace": "public"
@@ -510,7 +506,7 @@
                   "namespace": "public"
                 }
               },
-              "barbershopUsers": {
+              "barbers": {
                 "cardinality": "1:N",
                 "on": {
                   "localFields": [
@@ -521,7 +517,7 @@
                   ]
                 },
                 "to": {
-                  "model": "BarbershopUser",
+                  "model": "User",
                   "namespace": "public"
                 }
               },
@@ -558,106 +554,6 @@
               },
               "namespaceId": "public",
               "table": "Barbershop"
-            }
-          },
-          "BarbershopUser": {
-            "fields": {
-              "barbershopId": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "createdAt": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/timestamp-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
-                }
-              },
-              "id": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "updatedAt": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/timestamp-date@1",
-                  "kind": "scalar",
-                  "typeParams": {
-                    "precision": 3
-                  }
-                }
-              },
-              "userId": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              }
-            },
-            "relations": {
-              "barbershop": {
-                "cardinality": "N:1",
-                "nullable": false,
-                "on": {
-                  "localFields": [
-                    "barbershopId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
-                },
-                "to": {
-                  "model": "Barbershop",
-                  "namespace": "public"
-                }
-              },
-              "user": {
-                "cardinality": "N:1",
-                "nullable": false,
-                "on": {
-                  "localFields": [
-                    "userId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
-                },
-                "to": {
-                  "model": "User",
-                  "namespace": "public"
-                }
-              }
-            },
-            "storage": {
-              "fields": {
-                "barbershopId": {
-                  "column": "barbershopId"
-                },
-                "createdAt": {
-                  "column": "createdAt"
-                },
-                "id": {
-                  "column": "id"
-                },
-                "updatedAt": {
-                  "column": "updatedAt"
-                },
-                "userId": {
-                  "column": "userId"
-                }
-              },
-              "namespaceId": "public",
-              "table": "BarbershopUser"
             }
           },
           "Credential": {
@@ -1242,6 +1138,13 @@
           },
           "User": {
             "fields": {
+              "barbershopId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "createdAt": {
                 "nullable": false,
                 "type": {
@@ -1310,18 +1213,19 @@
                   "namespace": "public"
                 }
               },
-              "barbershopUsers": {
-                "cardinality": "1:N",
+              "barbershop": {
+                "cardinality": "N:1",
+                "nullable": true,
                 "on": {
                   "localFields": [
-                    "id"
+                    "barbershopId"
                   ],
                   "targetFields": [
-                    "userId"
+                    "id"
                   ]
                 },
                 "to": {
-                  "model": "BarbershopUser",
+                  "model": "Barbershop",
                   "namespace": "public"
                 }
               },
@@ -1389,6 +1293,9 @@
             },
             "storage": {
               "fields": {
+                "barbershopId": {
+                  "column": "barbershopId"
+                },
                 "createdAt": {
                   "column": "createdAt"
                 },
@@ -1808,79 +1715,6 @@
               "using": "app_has_permission('barbershops.edit'::text)",
               "withCheck": "app_has_permission('barbershops.edit'::text)"
             },
-            "barbershop_user_delete": {
-              "kind": "policy",
-              "name": "barbershop_user_delete",
-              "namespaceId": "public",
-              "operation": "delete",
-              "permissive": true,
-              "roles": [
-                "public"
-              ],
-              "tableName": "BarbershopUser",
-              "using": "app_has_permission('users.edit'::text)"
-            },
-            "barbershop_user_insert": {
-              "kind": "policy",
-              "name": "barbershop_user_insert",
-              "namespaceId": "public",
-              "operation": "insert",
-              "permissive": true,
-              "roles": [
-                "public"
-              ],
-              "tableName": "BarbershopUser",
-              "withCheck": "app_has_permission('users.create'::text)"
-            },
-            "barbershop_user_select": {
-              "kind": "policy",
-              "name": "barbershop_user_select",
-              "namespaceId": "public",
-              "operation": "select",
-              "permissive": true,
-              "roles": [
-                "public"
-              ],
-              "tableName": "BarbershopUser",
-              "using": "(app_has_permission('users.read'::text) OR app_has_permission('barbershops.read'::text))"
-            },
-            "barbershop_user_select_own": {
-              "kind": "policy",
-              "name": "barbershop_user_select_own",
-              "namespaceId": "public",
-              "operation": "select",
-              "permissive": true,
-              "roles": [
-                "public"
-              ],
-              "tableName": "BarbershopUser",
-              "using": "(\"userId\" = current_setting('app.user_id'::text, true))"
-            },
-            "barbershop_user_select_public": {
-              "kind": "policy",
-              "name": "barbershop_user_select_public",
-              "namespaceId": "public",
-              "operation": "select",
-              "permissive": true,
-              "roles": [
-                "public"
-              ],
-              "tableName": "BarbershopUser",
-              "using": "true"
-            },
-            "barbershop_user_update": {
-              "kind": "policy",
-              "name": "barbershop_user_update",
-              "namespaceId": "public",
-              "operation": "update",
-              "permissive": true,
-              "roles": [
-                "public"
-              ],
-              "tableName": "BarbershopUser",
-              "using": "app_has_permission('users.edit'::text)",
-              "withCheck": "app_has_permission('users.edit'::text)"
-            },
             "service_delete_all": {
               "kind": "policy",
               "name": "service_delete_all",
@@ -2086,11 +1920,6 @@
               "kind": "rls",
               "namespaceId": "public",
               "tableName": "Barbershop"
-            },
-            "BarbershopUser": {
-              "kind": "rls",
-              "namespaceId": "public",
-              "tableName": "BarbershopUser"
             },
             "Service": {
               "kind": "rls",
@@ -2468,105 +2297,6 @@
                   "id"
                 ],
                 "name": "Barbershop_pkey"
-              },
-              "uniques": []
-            },
-            "BarbershopUser": {
-              "columns": {
-                "barbershopId": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": false
-                },
-                "createdAt": {
-                  "codecId": "pg/timestamp-date@1",
-                  "dataType": "pg/timestamp",
-                  "default": {
-                    "expression": "now()",
-                    "kind": "function"
-                  },
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
-                },
-                "id": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": false
-                },
-                "updatedAt": {
-                  "codecId": "pg/timestamp-date@1",
-                  "dataType": "pg/timestamp",
-                  "nullable": false,
-                  "typeParams": {
-                    "precision": 3
-                  }
-                },
-                "userId": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": false
-                }
-              },
-              "foreignKeys": [
-                {
-                  "index": {
-                    "name": "BarbershopUser_barbershopId_userId_key"
-                  },
-                  "name": "BarbershopUser_barbershopId_fkey",
-                  "onDelete": "cascade",
-                  "onUpdate": "cascade",
-                  "source": {
-                    "columns": [
-                      "barbershopId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "BarbershopUser"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "Barbershop"
-                  }
-                },
-                {
-                  "name": "BarbershopUser_userId_fkey",
-                  "onDelete": "restrict",
-                  "onUpdate": "cascade",
-                  "source": {
-                    "columns": [
-                      "userId"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "BarbershopUser"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "User"
-                  }
-                }
-              ],
-              "indexes": [
-                {
-                  "columns": [
-                    "barbershopId",
-                    "userId"
-                  ],
-                  "name": "BarbershopUser_barbershopId_userId_key",
-                  "unique": true
-                }
-              ],
-              "primaryKey": {
-                "columns": [
-                  "id"
-                ],
-                "name": "BarbershopUser_pkey"
               },
               "uniques": []
             },
@@ -3040,6 +2770,11 @@
             },
             "User": {
               "columns": {
+                "barbershopId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "createdAt": {
                   "codecId": "pg/timestamp-date@1",
                   "dataType": "pg/timestamp",
@@ -3084,8 +2819,40 @@
                   }
                 }
               },
-              "foreignKeys": [],
-              "indexes": [],
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "User_barbershopId_idx_a24954f2"
+                  },
+                  "name": "User_barbershopId_fkey",
+                  "onDelete": "setNull",
+                  "onUpdate": "cascade",
+                  "source": {
+                    "columns": [
+                      "barbershopId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Barbershop"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "barbershopId"
+                  ],
+                  "name": "User_barbershopId_idx_a24954f2",
+                  "prefix": "User_barbershopId_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -3255,10 +3022,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "af7b29f412bfaa564df86d7dd1d0f669606b8a3231dd0f52f1a93dcaffc2235e"
+    "storageHash": "be745242e915c56d40744aae251ffd6ead922af86173516d4c2dc0ce381e9900"
   },
   "execution": {
-    "executionHash": "f44b254806b1ced832628fa87f9fd8ace521ac32c56eb32034f94d50944f8a4b",
+    "executionHash": "53408235b6a4e80ef3c87e072950e5e5ebcd86d9b9beeb68240ae16de9aa146a",
     "mutations": {
       "defaults": [
         {
@@ -3343,38 +3110,6 @@
           },
           "ref": {
             "entry": "Barbershop",
-            "field": "updatedAt",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "uuidv7",
-            "kind": "generator"
-          },
-          "ref": {
-            "entry": "BarbershopUser",
-            "field": "id",
-            "namespace": "public"
-          }
-        },
-        {
-          "onCreate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "onUpdate": {
-            "id": "timestampNow",
-            "kind": "generator",
-            "params": {
-              "precision": 3
-            }
-          },
-          "ref": {
-            "entry": "BarbershopUser",
             "field": "updatedAt",
             "namespace": "public"
           }

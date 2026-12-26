@@ -24,18 +24,14 @@ export class PublicBookingService {
     return this.prisma.db.orm.public.Barbershop.select('id', 'name').all();
   }
 
-  async findBarbers(barbershopId: string) {
-    const links = await this.prisma.db.orm.public.BarbershopUser.where((bu, { fns }) =>
-      fns.and(
-        bu.barbershopId.eq(barbershopId),
-        bu.user.some((u, { fns: userFns }) =>
-          userFns.and(u.role.eq('BARBER'), u.deactivatedAt.isNull()),
-        ),
-      ),
-    )
-      .include('user', (u) => u.select('id', 'name'))
+  findBarbers(barbershopId: string) {
+    return this.prisma.db.orm.public.User.where({
+      barbershopId,
+      role: 'BARBER',
+      deactivatedAt: null,
+    })
+      .select('id', 'name')
       .all();
-    return links.map((link) => link.user);
   }
 
   findServices(barberId: string) {

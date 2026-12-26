@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'af7b29f412bfaa564df86d7dd1d0f669606b8a3231dd0f52f1a93dcaffc2235e'>;
+  StorageHashBase<'be745242e915c56d40744aae251ffd6ead922af86173516d4c2dc0ce381e9900'>;
 export type ExecutionHash =
-  ExecutionHashBase<'f44b254806b1ced832628fa87f9fd8ace521ac32c56eb32034f94d50944f8a4b'>;
+  ExecutionHashBase<'53408235b6a4e80ef3c87e072950e5e5ebcd86d9b9beeb68240ae16de9aa146a'>;
 export type ProfileHash =
   ProfileHashBase<'920532fde7341fbe4f5288c999ab3fa01252b7c83634ff4234ad3e8c751e2cc7'>;
 
@@ -390,19 +390,9 @@ export namespace Models {
     name: FieldOutputTypes['public']['Barbershop']['name'];
     updatedAt: FieldOutputTypes['public']['Barbershop']['updatedAt'];
     appointments: public_Appointment[];
-    barbershopUsers: public_BarbershopUser[];
+    barbers: public_User[];
     workSchedules: public_WorkSchedule[];
-    readonly [RelationKeys]?: 'appointments' | 'barbershopUsers' | 'workSchedules';
-  };
-  export type public_BarbershopUser = {
-    barbershopId: FieldOutputTypes['public']['BarbershopUser']['barbershopId'];
-    createdAt: FieldOutputTypes['public']['BarbershopUser']['createdAt'];
-    id: FieldOutputTypes['public']['BarbershopUser']['id'];
-    updatedAt: FieldOutputTypes['public']['BarbershopUser']['updatedAt'];
-    userId: FieldOutputTypes['public']['BarbershopUser']['userId'];
-    barbershop: public_Barbershop;
-    user: public_User;
-    readonly [RelationKeys]?: 'barbershop' | 'user';
+    readonly [RelationKeys]?: 'appointments' | 'barbers' | 'workSchedules';
   };
   export type public_Credential = {
     createdAt: FieldOutputTypes['public']['Credential']['createdAt'];
@@ -465,6 +455,7 @@ export namespace Models {
     readonly [RelationKeys]?: 'user';
   };
   export type public_User = {
+    barbershopId: FieldOutputTypes['public']['User']['barbershopId'];
     createdAt: FieldOutputTypes['public']['User']['createdAt'];
     deactivatedAt: FieldOutputTypes['public']['User']['deactivatedAt'];
     id: FieldOutputTypes['public']['User']['id'];
@@ -472,13 +463,13 @@ export namespace Models {
     role: FieldOutputTypes['public']['User']['role'];
     updatedAt: FieldOutputTypes['public']['User']['updatedAt'];
     appointments: public_Appointment[];
-    barbershopUsers: public_BarbershopUser[];
+    barbershop: public_Barbershop | null;
     credential: public_Credential | null;
     services: public_Service[];
     sessions: public_Session[];
     workSchedules: public_WorkSchedule[];
     readonly [RelationKeys]?:
-      'appointments' | 'barbershopUsers' | 'credential' | 'services' | 'sessions' | 'workSchedules';
+      'appointments' | 'barbershop' | 'credential' | 'services' | 'sessions' | 'workSchedules';
   };
   export type public_WorkSchedule = {
     barbershopId: FieldOutputTypes['public']['WorkSchedule']['barbershopId'];
@@ -503,7 +494,6 @@ export declare const models: {
     AppointmentService: Models.public_AppointmentService;
     AuditLog: Models.public_AuditLog;
     Barbershop: Models.public_Barbershop;
-    BarbershopUser: Models.public_BarbershopUser;
     Credential: Models.public_Credential;
     Permission: Models.public_Permission;
     Profile: Models.public_Profile;
@@ -842,83 +832,6 @@ type ContractBase = Omit<
               uniques: readonly [];
               indexes: readonly [];
               foreignKeys: readonly [];
-            };
-            readonly BarbershopUser: {
-              columns: {
-                readonly barbershopId: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-                readonly createdAt: {
-                  readonly dataType: 'pg/timestamp';
-                  readonly codecId: 'pg/timestamp-date@1';
-                  readonly nullable: false;
-                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
-                  readonly typeParams: { readonly precision: 3 };
-                  readonly many: false;
-                };
-                readonly id: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-                readonly updatedAt: {
-                  readonly dataType: 'pg/timestamp';
-                  readonly codecId: 'pg/timestamp-date@1';
-                  readonly nullable: false;
-                  readonly typeParams: { readonly precision: 3 };
-                  readonly many: false;
-                };
-                readonly userId: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-              };
-              primaryKey: {
-                readonly columns: readonly ['id'];
-                readonly name: 'BarbershopUser_pkey';
-              };
-              uniques: readonly [];
-              indexes: readonly [
-                {
-                  readonly name: 'BarbershopUser_barbershopId_userId_key';
-                  readonly columns: readonly ['barbershopId', 'userId'];
-                  readonly unique: true;
-                },
-              ];
-              foreignKeys: readonly [
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'BarbershopUser';
-                    readonly columns: readonly ['barbershopId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Barbershop';
-                    readonly columns: readonly ['id'];
-                  };
-                  readonly name: 'BarbershopUser_barbershopId_fkey';
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'BarbershopUser';
-                    readonly columns: readonly ['userId'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'User';
-                    readonly columns: readonly ['id'];
-                  };
-                  readonly name: 'BarbershopUser_userId_fkey';
-                },
-              ];
             };
             readonly Credential: {
               columns: {
@@ -1301,6 +1214,12 @@ type ContractBase = Omit<
             };
             readonly User: {
               columns: {
+                readonly barbershopId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly createdAt: {
                   readonly dataType: 'pg/timestamp';
                   readonly codecId: 'pg/timestamp-date@1';
@@ -1344,8 +1263,29 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id']; readonly name: 'User_pkey' };
               uniques: readonly [];
-              indexes: readonly [];
-              foreignKeys: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'User_barbershopId_idx_a24954f2';
+                  readonly prefix: 'User_barbershopId_idx';
+                  readonly columns: readonly ['barbershopId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['barbershopId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Barbershop';
+                    readonly columns: readonly ['id'];
+                  };
+                  readonly name: 'User_barbershopId_fkey';
+                },
+              ];
             };
             readonly WorkSchedule: {
               columns: {
@@ -1489,10 +1429,6 @@ type ContractBase = Omit<
     readonly Barbershop: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'Barbershop';
-    };
-    readonly BarbershopUser: {
-      readonly namespace: 'public' & NamespaceId;
-      readonly model: 'BarbershopUser';
     };
     readonly Credential: {
       readonly namespace: 'public' & NamespaceId;
@@ -1807,11 +1743,8 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['barbershopId'];
                 };
               };
-              readonly barbershopUsers: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'BarbershopUser';
-                };
+              readonly barbers: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
                 readonly cardinality: '1:N';
                 readonly on: {
                   readonly localFields: readonly ['id'];
@@ -1838,72 +1771,6 @@ type ContractBase = Omit<
                 readonly id: { readonly column: 'id' };
                 readonly name: { readonly column: 'name' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
-              };
-            };
-          };
-          readonly BarbershopUser: {
-            readonly fields: {
-              readonly barbershopId: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly createdAt: {
-                readonly nullable: false;
-                readonly type: {
-                  readonly kind: 'scalar';
-                  readonly codecId: 'pg/timestamp-date@1';
-                  readonly typeParams: { readonly precision: 3 };
-                };
-              };
-              readonly id: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly updatedAt: {
-                readonly nullable: false;
-                readonly type: {
-                  readonly kind: 'scalar';
-                  readonly codecId: 'pg/timestamp-date@1';
-                  readonly typeParams: { readonly precision: 3 };
-                };
-              };
-              readonly userId: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-            };
-            readonly relations: {
-              readonly barbershop: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'Barbershop';
-                };
-                readonly cardinality: 'N:1';
-                readonly nullable: false;
-                readonly on: {
-                  readonly localFields: readonly ['barbershopId'];
-                  readonly targetFields: readonly ['id'];
-                };
-              };
-              readonly user: {
-                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
-                readonly cardinality: 'N:1';
-                readonly nullable: false;
-                readonly on: {
-                  readonly localFields: readonly ['userId'];
-                  readonly targetFields: readonly ['id'];
-                };
-              };
-            };
-            readonly storage: {
-              readonly table: 'BarbershopUser';
-              readonly namespaceId: 'public';
-              readonly fields: {
-                readonly barbershopId: { readonly column: 'barbershopId' };
-                readonly createdAt: { readonly column: 'createdAt' };
-                readonly id: { readonly column: 'id' };
-                readonly updatedAt: { readonly column: 'updatedAt' };
-                readonly userId: { readonly column: 'userId' };
               };
             };
           };
@@ -2291,6 +2158,10 @@ type ContractBase = Omit<
           };
           readonly User: {
             readonly fields: {
+              readonly barbershopId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly createdAt: {
                 readonly nullable: false;
                 readonly type: {
@@ -2340,15 +2211,16 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['barberId'];
                 };
               };
-              readonly barbershopUsers: {
+              readonly barbershop: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'BarbershopUser';
+                  readonly model: 'Barbershop';
                 };
-                readonly cardinality: '1:N';
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
                 readonly on: {
-                  readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['userId'];
+                  readonly localFields: readonly ['barbershopId'];
+                  readonly targetFields: readonly ['id'];
                 };
               };
               readonly credential: {
@@ -2401,6 +2273,7 @@ type ContractBase = Omit<
               readonly table: 'User';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly barbershopId: { readonly column: 'barbershopId' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly deactivatedAt: { readonly column: 'deactivatedAt' };
                 readonly id: { readonly column: 'id' };
@@ -2601,31 +2474,6 @@ type ContractBase = Omit<
           };
           readonly ref: {
             readonly entry: 'Barbershop';
-            readonly field: 'updatedAt';
-            readonly namespace: 'public';
-          };
-        },
-        {
-          readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
-          readonly ref: {
-            readonly entry: 'BarbershopUser';
-            readonly field: 'id';
-            readonly namespace: 'public';
-          };
-        },
-        {
-          readonly onCreate: {
-            readonly id: 'timestampNow';
-            readonly kind: 'generator';
-            readonly params: { readonly precision: 3 };
-          };
-          readonly onUpdate: {
-            readonly id: 'timestampNow';
-            readonly kind: 'generator';
-            readonly params: { readonly precision: 3 };
-          };
-          readonly ref: {
-            readonly entry: 'BarbershopUser';
             readonly field: 'updatedAt';
             readonly namespace: 'public';
           };
