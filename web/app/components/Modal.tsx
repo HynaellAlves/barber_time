@@ -4,7 +4,7 @@ import { createContext, useContext } from "react";
 import { X, Plus, Pencil, AlertCircle, Info, type LucideIcon } from "lucide-react";
 import { SomenteLeituraContext } from "./readOnlyModalContext";
 
-export type ModalVariante = "criacao" | "editContent" | "visualizacao";
+export type ModalVariante = "criacao" | "editContent" | "visualizacao" | "detalhe";
 
 type ModalContextValue = {
   variante: ModalVariante;
@@ -17,6 +17,7 @@ const ICONE_POR_VARIANTE: Record<ModalVariante, LucideIcon | undefined> = {
   criacao: Plus,
   editContent: Pencil,
   visualizacao: undefined,
+  detalhe: undefined,
 };
 
 function useModalContext() {
@@ -46,7 +47,9 @@ function Modal({
         className="w-full max-w-sm rounded-2xl border border-border-subtle bg-background p-6 shadow-xl"
       >
         <ModalContext.Provider value={{ variante, onClose }}>
-          <SomenteLeituraContext.Provider value={variante === "visualizacao"}>
+          <SomenteLeituraContext.Provider
+            value={variante === "visualizacao" || variante === "detalhe"}
+          >
             <div className="flex flex-col gap-4">{children}</div>
           </SomenteLeituraContext.Provider>
         </ModalContext.Provider>
@@ -55,9 +58,9 @@ function Modal({
   );
 }
 
-function Cabecalho({ title }: { title: string }) {
+function Cabecalho({ title, icon }: { title: string; icon?: LucideIcon }) {
   const { variante, onClose } = useModalContext();
-  const Icon = ICONE_POR_VARIANTE[variante];
+  const Icon = icon ?? ICONE_POR_VARIANTE[variante];
 
   return (
     <div className="flex items-center justify-between">
@@ -78,6 +81,26 @@ function Cabecalho({ title }: { title: string }) {
 
 function Corpo({ children }: { children: React.ReactNode }) {
   return <div className="flex flex-col gap-4">{children}</div>;
+}
+
+function Secao({
+  label,
+  icon: Icon,
+  children,
+}: {
+  label: string;
+  icon?: LucideIcon;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="flex flex-col gap-0.5">
+      <span className="flex items-center gap-1 text-xs font-medium text-muted-foreground">
+        {Icon && <Icon size={12} />}
+        {label}
+      </span>
+      <div className="text-sm text-foreground">{children}</div>
+    </div>
+  );
 }
 
 function Rodape({ children }: { children: React.ReactNode }) {
@@ -105,6 +128,7 @@ function Avisos({ tipo, children }: { tipo: TipoAviso; children: React.ReactNode
 
 Modal.Cabecalho = Cabecalho;
 Modal.Corpo = Corpo;
+Modal.Secao = Secao;
 Modal.Rodape = Rodape;
 Modal.Avisos = Avisos;
 

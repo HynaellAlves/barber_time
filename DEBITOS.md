@@ -36,17 +36,6 @@ Não é um bug: é a arquitetura atual (dados dependem da sessão/token de quem 
 
 Decisão de qual caminho seguir fica pra uma spec própria.
 
-## Não dá pra escolher quais barbeiros realizam cada serviço
-
-Hoje `Service` pertence só à barbearia (`barbershopId`), sem nenhum vínculo
-com barbeiros específicos. Na prática, a tela `/agendar` assume que
-qualquer barbeiro da barbearia pode realizar qualquer serviço dela — não
-existe como, por exemplo, cadastrar que só um barbeiro específico faz
-"corte", e outro não. Precisaria de uma tabela de relação nova (tipo
-`ServiceBarber`, N:N entre `Service` e `User`) e de uma tela de
-configuração pra isso, hoje inexistente. Fica registrado para avaliar em
-spec própria.
-
 ## Web — fundo decorativo (`BACKGROUND_ICONS`) duplicado em três páginas públicas
 
 `/login`, `/consulta` e, agora, `/agendar` repetem o mesmo array de 35+ ícones
@@ -94,15 +83,6 @@ pra disparar no momento certo, e o que acontece se o cliente não
 confirmar (cancela automaticamente? só fica marcado como pendente?).
 Fica para spec própria.
 
-## Badges inconsistentes (status, cargo, etc.)
-
-Hoje cada tela que mostra um badge de status (`Ativo`/`Desativado` em
-serviços e usuários, `ADMIN`/`BARBER` no cargo do usuário, etc.) define
-suas próprias classes Tailwind inline, repetidas em cada tabela/modal.
-Vale extrair um componente `Badge` único e padronizado (variantes de
-cor por significado: sucesso, neutro, perigo), em vez de cada tela
-reinventar o próprio estilo.
-
 ## Visualização de tabela (listagens) pouco estilizada
 
 As tabelas atuais (`Table`/`TableRow`, usadas em serviços, usuários,
@@ -144,20 +124,6 @@ pensar numa forma de expor o rótulo (texto ao lado do ícone no
 desktop, tooltip mais persistente, ou um modo lista) sem perder o
 visual compacto atual. Fica para spec própria, pensando em mobile e
 desktop juntos.
-
-## Inputs de modal/formulário duplicados, sem componente compartilhado
-
-Pelo menos 9 arquivos (`ServiceEditForm`, `UserActions.tsx`,
-`WorkScheduleView.tsx`, `AgendarForm.tsx`, `NewServiceModal.tsx`,
-`NewBarbershopModal.tsx`, `BarbershopActions.tsx`, `NewUserModal.tsx`,
-`NewProfileModal.tsx`) repetem a mesma classe Tailwind de `<input>`
-cru, em vez de usar um componente comum — existe `InputTexto` em
-`app/components/Input.tsx`, mas nem todo formulário o usa, e ele não
-cobre todos os tipos (número, senha, select, textarea). Vale segregar
-os inputs de modal/formulário num conjunto de componentes
-compartilhados, com variantes tipadas por tipo de campo (texto,
-número, senha, select, etc.), formatação visual consistente, em vez de
-cada tela reimplementar o próprio `<input>` estilizado.
 
 ## Sem validação estruturada de entrada (Zod)
 
@@ -228,10 +194,10 @@ aplicar direto no banco + atualizar `manual-functions.sql`.
 
 ## Modal (`DetailModal`) pouco estilizado
 
-O `DetailModal` compartilhado (usado em serviços, usuários, barbearias,
-perfis) tem um visual bem simples hoje. Vale revisar o estilo geral
-(espaçamento, tipografia, talvez um header mais trabalhado), de forma
-consistente com o resto do design system.
+Já ganhou ícone por campo (`Field.icon`) e no título (`titleIcon`), e os
+campos de status/cargo/ação viraram `Badge`. Ainda falta revisar o
+estilo geral do container (espaçamento, tipografia, um header mais
+trabalhado), de forma consistente com o resto do design system.
 
 ## `Barbershop` sem campos de endereço
 

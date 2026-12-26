@@ -1,16 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { Pencil, Shield, FileText, CircleCheck, KeyRound } from "lucide-react";
 import Table from "@/app/components/Table";
 import TableRow from "@/app/components/TableRow";
-import DetailModal from "@/app/components/DetailModal";
-import Button from "@/app/components/Button";
 import Badge from "@/app/components/Badge";
-import { labelPermissao } from "@/app/lib/permissionLabels";
-import EditPermissionsFields from "./EditPermissionsFields";
-import { useMe } from "@/app/(shell)/contexts/MeContext";
+import ProfileDetailModal from "./ProfileDetailModal";
 
 type Perfil = {
   id: string;
@@ -33,16 +27,7 @@ export default function ProfilesTable({
   profiles: Perfil[];
   catalog: Permission[];
 }) {
-  const me = useMe();
-  const router = useRouter();
   const [selected, setSelected] = useState<Perfil | null>(null);
-
-  const podeEditar = me?.permissions.includes("profiles.edit") ?? false;
-
-  function descricaoPermissao(permissionId: string, fallbackKey: string) {
-    const key = catalog.find((p) => p.id === permissionId)?.key ?? fallbackKey;
-    return labelPermissao(key, fallbackKey);
-  }
 
   return (
     <>
@@ -69,57 +54,10 @@ export default function ProfilesTable({
       </Table>
 
       {selected && (
-        <DetailModal
-          title="Perfil"
-          titleIcon={Shield}
+        <ProfileDetailModal
+          profile={selected}
+          catalog={catalog}
           onClose={() => setSelected(null)}
-          fields={[
-            { label: "Perfil", value: selected.role, icon: Shield },
-            { label: "Descrição", value: selected.description, icon: FileText },
-            {
-              label: "Status",
-              value: (
-                <Badge variant={selected.deactivatedAt ? "danger" : "success"}>
-                  {selected.deactivatedAt ? "Desativado" : "Ativo"}
-                </Badge>
-              ),
-              icon: CircleCheck,
-            },
-            {
-              label: "Permissões",
-              value:
-                selected.profilePermissions.length > 0 ? (
-                  <div className="flex max-h-48 flex-wrap gap-1.5 overflow-y-auto pr-1">
-                    {selected.profilePermissions.map((p) => (
-                      <Badge key={p.permission.id} variant="neutral">
-                        {descricaoPermissao(p.permission.id, p.permission.key)}
-                      </Badge>
-                    ))}
-                  </div>
-                ) : (
-                  "Nenhuma"
-                ),
-              icon: KeyRound,
-            },
-          ]}
-          actions={(enterEdit) =>
-            podeEditar && (
-              <Button variant="ghost" icon={Pencil} onClick={enterEdit}>
-                Editar permissões
-              </Button>
-            )
-          }
-          editContent={(exitEdit) => (
-            <EditPermissionsFields
-              profile={selected}
-              catalog={catalog}
-              onSalvo={() => {
-                setSelected(null);
-                router.refresh();
-              }}
-              onCancelar={exitEdit}
-            />
-          )}
         />
       )}
     </>

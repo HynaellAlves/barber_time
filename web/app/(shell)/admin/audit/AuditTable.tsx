@@ -1,11 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Clock, Mail, Database, Hash, Zap, Code2, History } from "lucide-react";
 import Table from "@/app/components/Table";
 import TableRow from "@/app/components/TableRow";
-import DetailModal from "@/app/components/DetailModal";
 import Badge from "@/app/components/Badge";
+import AuditDetailModal from "./AuditDetailModal";
 
 export type AuditRecord = {
   id: string;
@@ -17,11 +16,11 @@ export type AuditRecord = {
   createdAt: string;
 };
 
-function formatDate(iso: string) {
+export function formatDate(iso: string) {
   return new Date(iso).toLocaleString("pt-BR");
 }
 
-function actionVariant(action: string): "success" | "info" | "danger" | "neutral" {
+export function actionVariant(action: string): "success" | "info" | "danger" | "neutral" {
   if (action === "CREATE") return "success";
   if (action === "UPDATE") return "info";
   if (action === "DELETE") return "danger";
@@ -53,33 +52,7 @@ export default function AuditTable({ records }: { records: AuditRecord[] }) {
         )}
       </Table>
 
-      {selected && (
-        <DetailModal
-          title="Registro de auditoria"
-          titleIcon={History}
-          onClose={() => setSelected(null)}
-          fields={[
-            { label: "Id da entidade", value: selected.entityId, icon: Hash },
-            { label: "Entidade", value: selected.entity, icon: Database },
-            { label: "Usuário", value: selected.userEmail, icon: Mail },
-            { label: "Data/Hora", value: formatDate(selected.createdAt), icon: Clock },
-            {
-              label: "Ação",
-              value: <Badge variant={actionVariant(selected.action)}>{selected.action}</Badge>,
-              icon: Zap,
-            },
-            {
-              label: "Dados",
-              value: (
-                <pre className="max-h-64 overflow-auto whitespace-pre-wrap break-all rounded-md bg-muted-bg p-3 text-xs">
-                  {JSON.stringify(selected.payload, null, 2)}
-                </pre>
-              ),
-              icon: Code2,
-            },
-          ]}
-        />
-      )}
+      {selected && <AuditDetailModal record={selected} onClose={() => setSelected(null)} />}
     </>
   );
 }

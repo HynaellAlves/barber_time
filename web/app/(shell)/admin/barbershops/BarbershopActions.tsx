@@ -1,13 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { Pencil, X, Check, Trash2 } from "lucide-react";
+import { Pencil, Trash2 } from "lucide-react";
 import { useMe } from "@/app/(shell)/contexts/MeContext";
 import { useBarbershops } from "@/app/(shell)/contexts/BarbershopsContext";
 import { useToast } from "@/app/components/ToastProvider";
 import Button from "@/app/components/Button";
 import ConfirmModal from "@/app/components/ConfirmModal";
-import { InputTexto } from "@/app/components/Input";
 import { apiFetch } from "@/app/lib/apiFetch";
 
 type Barbershop = {
@@ -79,67 +78,3 @@ export function BarbershopActionButtons({
   );
 }
 
-export function BarbershopEditForm({
-  barbershop,
-  onSaved,
-  onCancel,
-}: {
-  barbershop: Barbershop;
-  onSaved: () => void;
-  onCancel: () => void;
-}) {
-  const { invalidate } = useBarbershops();
-  const { toast } = useToast();
-  const [name, setName] = useState(barbershop.name);
-  const [error, setError] = useState("");
-  const [saving, setSaving] = useState(false);
-
-  async function saveEdit(e: React.FormEvent) {
-    e.preventDefault();
-    setError("");
-    setSaving(true);
-
-    const res = await apiFetch(`/api/barbershops/${barbershop.id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name }),
-    });
-
-    if (!res.ok) {
-      const body = await res.json().catch(() => null);
-      const message = body?.message ?? "Erro ao editar barbearia.";
-      setError(message);
-      toast(message, "error");
-      setSaving(false);
-      return;
-    }
-
-    setSaving(false);
-    toast("Barbearia atualizada com sucesso.", "success");
-    invalidate();
-    onSaved();
-  }
-
-  return (
-    <form onSubmit={saveEdit} className="flex flex-col gap-4">
-      <InputTexto label="Nome" value={name} onChange={setName} required />
-
-      {error && <p className="text-sm text-red-500">{error}</p>}
-
-      <div className="mt-1 flex justify-end gap-2">
-        <Button
-          variant="ghost"
-          icon={X}
-          onClick={onCancel}
-          disabled={saving}
-          className="font-semibold"
-        >
-          Cancelar
-        </Button>
-        <Button type="submit" icon={Check} loading={saving}>
-          Salvar
-        </Button>
-      </div>
-    </form>
-  );
-}

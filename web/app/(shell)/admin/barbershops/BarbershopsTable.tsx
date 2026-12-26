@@ -1,11 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Store } from "lucide-react";
 import Table from "@/app/components/Table";
 import TableRow from "@/app/components/TableRow";
-import DetailModal from "@/app/components/DetailModal";
-import { BarbershopActionButtons, BarbershopEditForm } from "./BarbershopActions";
+import BarbershopDetailModal from "./BarbershopDetailModal";
 
 type Barbershop = {
   id: string;
@@ -33,26 +31,7 @@ export default function BarbershopsTable({ barbershops }: { barbershops: Barbers
       </Table>
 
       {selected && (
-        <DetailModal
-          title="Barbearia"
-          titleIcon={Store}
-          onClose={() => setSelected(null)}
-          fields={[{ label: "Nome", value: selected.name, icon: Store }]}
-          actions={(enterEdit) => (
-            <BarbershopActionButtons
-              barbershop={selected}
-              onEdit={enterEdit}
-              onClose={() => setSelected(null)}
-            />
-          )}
-          editContent={(exitEdit) => (
-            <BarbershopEditForm
-              barbershop={selected}
-              onSaved={exitEdit}
-              onCancel={exitEdit}
-            />
-          )}
-        />
+        <BarbershopDetailModal barbershop={selected} onClose={() => setSelected(null)} />
       )}
     </>
   );

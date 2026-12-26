@@ -1,13 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { Scissors, User, Clock, DollarSign, CircleCheck } from "lucide-react";
 import Table from "@/app/components/Table";
 import TableRow from "@/app/components/TableRow";
-import DetailModal from "@/app/components/DetailModal";
 import Badge from "@/app/components/Badge";
 import { formatCurrency } from "@/app/lib/formatters/number";
-import { ServiceActionButtons, ServiceEditForm } from "./ServiceActions";
+import ServiceDetailModal from "./ServiceDetailModal";
 
 type Barber = {
   id: string;
@@ -62,44 +60,7 @@ export default function ServicesTable({
       </Table>
 
       {selected && (
-        <DetailModal
-          title="Serviço"
-          titleIcon={Scissors}
-          onClose={() => setSelected(null)}
-          fields={[
-            { label: "Nome", value: selected.name, icon: Scissors },
-            { label: "Barbeiro", value: barberName(selected), icon: User },
-            {
-              label: "Duração",
-              value: <Badge variant="neutral">{selected.durationMinutes} min</Badge>,
-              icon: Clock,
-            },
-            { label: "Preço", value: formatCurrency(Number(selected.price)), icon: DollarSign },
-            {
-              label: "Status",
-              value: (
-                <Badge variant={selected.deactivatedAt ? "danger" : "success"}>
-                  {selected.deactivatedAt ? "Desativado" : "Ativo"}
-                </Badge>
-              ),
-              icon: CircleCheck,
-            },
-          ]}
-          actions={(enterEdit) => (
-            <ServiceActionButtons
-              service={selected}
-              onEdit={enterEdit}
-              onClose={() => setSelected(null)}
-            />
-          )}
-          editContent={(exitEdit) => (
-            <ServiceEditForm
-              service={selected}
-              onSaved={exitEdit}
-              onCancel={exitEdit}
-            />
-          )}
-        />
+        <ServiceDetailModal service={selected} barbers={barbers} onClose={() => setSelected(null)} />
       )}
     </>
   );

@@ -1,12 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { User as UserIcon, Mail, Shield, Store, CircleCheck } from "lucide-react";
 import Table from "@/app/components/Table";
 import TableRow from "@/app/components/TableRow";
-import DetailModal from "@/app/components/DetailModal";
 import Badge from "@/app/components/Badge";
-import { UserActionButtons, UserEditForm } from "./UserActions";
+import UserDetailModal from "./UserDetailModal";
 
 type Barbershop = {
   id: string;
@@ -38,12 +36,6 @@ export default function UsersTable({
 }) {
   const [selected, setSelected] = useState<User | null>(null);
 
-  function barbershopName(u: User) {
-    return u.barbershopUsers.length > 0
-      ? barbershops.find((b) => b.id === u.barbershopUsers[0].barbershopId)?.name
-      : "—";
-  }
-
   return (
     <>
       <Table headers={["Nome", "E-mail", "Cargo"]}>
@@ -69,47 +61,11 @@ export default function UsersTable({
       </Table>
 
       {selected && (
-        <DetailModal
-          title="Usuário"
-          titleIcon={UserIcon}
+        <UserDetailModal
+          user={selected}
+          barbershops={barbershops}
+          profiles={profiles}
           onClose={() => setSelected(null)}
-          fields={[
-            { label: "Nome", value: selected.name, icon: UserIcon },
-            { label: "E-mail", value: selected.credential.email, icon: Mail },
-            ...(selected.role !== "ADMIN"
-              ? [{ label: "Barbearia", value: barbershopName(selected), icon: Store }]
-              : []),
-            {
-              label: "Cargo",
-              value: <Badge variant={selected.role === "ADMIN" ? "info" : "neutral"}>{selected.role}</Badge>,
-              icon: Shield,
-            },
-            {
-              label: "Status",
-              value: (
-                <Badge variant={selected.deactivatedAt ? "danger" : "success"}>
-                  {selected.deactivatedAt ? "Desativado" : "Ativo"}
-                </Badge>
-              ),
-              icon: CircleCheck,
-            },
-          ]}
-          actions={(enterEdit) => (
-            <UserActionButtons
-              user={selected}
-              onEdit={enterEdit}
-              onClose={() => setSelected(null)}
-            />
-          )}
-          editContent={(exitEdit) => (
-            <UserEditForm
-              user={selected}
-              barbershops={barbershops}
-              profiles={profiles}
-              onSaved={exitEdit}
-              onCancel={exitEdit}
-            />
-          )}
         />
       )}
     </>

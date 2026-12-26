@@ -1,11 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { KeyRound, FileText } from "lucide-react";
 import Table from "@/app/components/Table";
 import TableRow from "@/app/components/TableRow";
-import DetailModal from "@/app/components/DetailModal";
 import { labelPermissao } from "@/app/lib/permissionLabels";
+import PermissionDetailModal from "./PermissionDetailModal";
 
 type Permission = {
   id: string;
@@ -37,19 +36,7 @@ export default function PermissionsTable({ catalog }: { catalog: Permission[] })
       </Table>
 
       {selected && (
-        <DetailModal
-          title="Permissão"
-          titleIcon={KeyRound}
-          onClose={() => setSelected(null)}
-          fields={[
-            { label: "Chave", value: selected.key, icon: KeyRound },
-            {
-              label: "Descrição",
-              value: labelPermissao(selected.key, selected.description),
-              icon: FileText,
-            },
-          ]}
-        />
+        <PermissionDetailModal permission={selected} onClose={() => setSelected(null)} />
       )}
     </>
   );
