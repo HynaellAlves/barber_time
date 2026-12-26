@@ -93,6 +93,7 @@ describe("ScheduleView", () => {
       json: async () => [
         {
           id: "a1",
+          lookupCode: "AB12CD",
           startAt: hojeISO("07:00"),
           endAt: hojeISO("07:30"),
           clientName: "Hynaell Alves",
@@ -110,6 +111,7 @@ describe("ScheduleView", () => {
 
     expect(await screen.findByText("Hynaell Alves")).toBeInTheDocument();
     expect(screen.getByText("11999999999")).toBeInTheDocument();
+    expect(screen.getByText("AB12CD")).toBeInTheDocument();
     expect(screen.getByText("07:00 – 07:30")).toBeInTheDocument();
   }, 10000);
 

@@ -15,6 +15,7 @@ import { CalendarDays, Table2, Trash2 } from "lucide-react";
 import { apiFetch } from "@/app/lib/apiFetch";
 import Modal from "@/app/components/Modal";
 import ConfirmModal from "@/app/components/ConfirmModal";
+import Badge from "@/app/components/Badge";
 import { useMe } from "@/app/(shell)/contexts/MeContext";
 import { useToast } from "@/app/components/ToastProvider";
 
@@ -24,6 +25,7 @@ const localizer = dayjsLocalizer(dayjs);
 
 type Appointment = {
   id: string;
+  lookupCode: string;
   startAt: string;
   endAt: string;
   clientName: string;
@@ -282,6 +284,9 @@ export default function ScheduleView() {
                   <div className="flex flex-col">
                     <span className="text-sm font-bold text-foreground">{a.clientName}</span>
                     <span className="text-xs text-muted-foreground">{a.clientPhone}</span>
+                    <Badge variant="info" className="mt-1 w-fit font-mono">
+                      {a.lookupCode}
+                    </Badge>
                   </div>
                   <div className="flex items-center gap-2">
                     <div className="flex flex-col items-end">
@@ -329,6 +334,9 @@ export default function ScheduleView() {
                     <div className="flex flex-col">
                       <span className="text-sm font-bold text-foreground">{a.clientName}</span>
                       <span className="text-xs text-muted-foreground">{a.clientPhone}</span>
+                      <Badge variant="info" className="mt-1 w-fit font-mono">
+                        {a.lookupCode}
+                      </Badge>
                     </div>
                     <div className="flex items-center gap-2">
                       <span className="text-sm font-medium text-foreground">
