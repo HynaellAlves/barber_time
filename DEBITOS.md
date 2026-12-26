@@ -172,6 +172,27 @@ substituindo as checagens manuais por schemas declarativos,
 consistentes entre os controllers. Fica para spec própria — decidir
 escopo (todos os endpoints de uma vez, ou módulo por módulo) com calma.
 
+## Salvar edição num modal não fecha o modal, só volta pra visualização
+
+Em todos os formulários de edição dentro de `DetailModal`
+(`ServiceEditForm`, `UserEditForm`, `BarbershopEditForm`,
+`ProfileEditForm`), `onSaved` está ligado a `exitEdit` — ao salvar, o
+modal só sai do modo edição e volta pra tela de detalhes do mesmo
+registro, em vez de fechar completamente. O esperado é que salvar
+feche o modal (mesmo comportamento de `onClose`), não deixe o usuário
+precisando fechar manualmente depois. Afeta as 4 telas que usam esse
+padrão (`ServicesTable`, `UsersTable`, `BarbershopsTable`,
+`ProfilesTable`) — ajustar de um jeito só, via `DetailModal`, em vez de
+corrigir tela por tela.
+
+## Horário de trabalho salva dia por dia, sem um botão único
+
+`WorkScheduleView.tsx` (`/work-schedule`) tem um botão de salvar por
+linha/dia da semana, exigindo uma ação separada pra cada um dos 7
+dias. Vale trocar por um único botão de salvamento que grava todas as
+alterações pendentes de uma vez, reduzindo o atrito de configurar o
+expediente completo.
+
 ## Modal (`DetailModal`) pouco estilizado
 
 O `DetailModal` compartilhado (usado em serviços, usuários, barbearias,
