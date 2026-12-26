@@ -7,7 +7,7 @@ import { ServiceService } from './service.service.js';
 type RequestWithUser = { user: { userId: string; permissions: string[] } };
 
 interface CreateServiceBody {
-  barbershopId: string;
+  barberId: string;
   name: string;
   durationMinutes: number;
   price: number;

@@ -24,7 +24,7 @@ vi.mock("next/navigation", () => ({
 
 const SERVICE_ATIVO = {
   id: "svc-1",
-  barbershopId: "barb-1",
+  barberId: "barbeiro-1",
   name: "Corte",
   durationMinutes: 30,
   price: "50.00",

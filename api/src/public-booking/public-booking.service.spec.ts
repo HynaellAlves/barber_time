@@ -85,19 +85,19 @@ describe('PublicBookingService', () => {
     expect(mocks.barbershopUserInclude).toHaveBeenCalledWith('user', expect.any(Function));
   });
 
-  it('findServices lista serviços ativos da barbearia', async () => {
+  it('findServices lista serviços ativos do barbeiro', async () => {
     const { servico, mocks } = criarServico();
-    const resultado = await servico.findServices('barb-1');
+    const resultado = await servico.findServices('barbeiro-1');
     expect(resultado).toEqual([
       { id: 'servico-1', name: 'Corte', durationMinutes: 30, price: 30 },
     ]);
-    expect(mocks.serviceWhere).toHaveBeenCalledWith({ barbershopId: 'barb-1', deactivatedAt: null });
+    expect(mocks.serviceWhere).toHaveBeenCalledWith({ barberId: 'barbeiro-1', deactivatedAt: null });
     expect(mocks.serviceSelect).toHaveBeenCalledWith('id', 'name', 'durationMinutes', 'price');
   });
 
   it('findServices busca dentro de uma transação com app.public_booking', async () => {
     const { servico, mocks } = criarServico();
-    await servico.findServices('barb-1');
+    await servico.findServices('barbeiro-1');
 
     expect(mocks.query).toHaveBeenCalledWith(
       expect.objectContaining({

@@ -5,7 +5,7 @@ import { setSessionVar, withPermissions } from '../prisma/with-permissions.js';
 /**
  * Ponto de entrada do módulo de serviços pro contexto de RLS: abre a
  * transação via withPermissions e seta app.user_id, exigido pelas policies
- * *_own (escopo "só as próprias barbearias" do barbeiro).
+ * *_own (escopo "só os próprios serviços" do barbeiro).
  */
 export function withServiceContext<T>(
   prisma: PrismaService,

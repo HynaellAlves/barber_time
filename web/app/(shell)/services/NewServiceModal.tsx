@@ -8,17 +8,17 @@ import { useToast } from "@/app/components/ToastProvider";
 import Button from "@/app/components/Button";
 import { apiFetch } from "@/app/lib/apiFetch";
 
-type Barbershop = {
+type Barber = {
   id: string;
   name: string;
 };
 
 export default function NewServiceModal({
-  barbershops,
-  ownBarbershopIds,
+  barbers,
+  ownBarberId,
 }: {
-  barbershops: Barbershop[];
-  ownBarbershopIds: string[];
+  barbers: Barber[];
+  ownBarberId: string;
 }) {
   const me = useMe();
   const router = useRouter();
@@ -30,15 +30,12 @@ export default function NewServiceModal({
     me?.permissions.includes("services.createown") ||
     false;
 
-  const hasFullList = barbershops.length > 0;
-  const singleOwnBarbershopId = !hasFullList && ownBarbershopIds.length === 1
-    ? ownBarbershopIds[0]
-    : "";
+  const hasFullList = barbers.length > 0;
 
   const [name, setName] = useState("");
   const [durationMinutes, setDurationMinutes] = useState("");
   const [price, setPrice] = useState("");
-  const [barbershopId, setBarbershopId] = useState(singleOwnBarbershopId);
+  const [barberId, setBarberId] = useState(hasFullList ? "" : ownBarberId);
   const [error, setError] = useState("");
   const [creating, setCreating] = useState(false);
 
@@ -51,7 +48,7 @@ export default function NewServiceModal({
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        barbershopId,
+        barberId,
         name,
         durationMinutes: Number(durationMinutes),
         price: Number(price),
@@ -70,7 +67,7 @@ export default function NewServiceModal({
     setName("");
     setDurationMinutes("");
     setPrice("");
-    setBarbershopId(singleOwnBarbershopId);
+    setBarberId(hasFullList ? "" : ownBarberId);
     setCreating(false);
     setShowForm(false);
     toast("Serviço criado com sucesso.", "success");
@@ -80,10 +77,6 @@ export default function NewServiceModal({
   if (!canCreate) {
     return null;
   }
-
-  const barbershopOptions = hasFullList
-    ? barbershops
-    : ownBarbershopIds.map((id) => ({ id, name: id }));
 
   return (
     <>
@@ -120,17 +113,17 @@ export default function NewServiceModal({
                 />
               </div>
 
-              {(barbershopOptions.length > 1 || hasFullList) && (
+              {hasFullList && (
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-xs font-medium text-muted-foreground">Barbearia</label>
+                  <label className="text-xs font-medium text-muted-foreground">Barbeiro</label>
                   <select
                     className="rounded-md border border-border-subtle bg-muted-bg px-3 py-2 text-sm text-foreground outline-none focus:border-brand"
-                    value={barbershopId}
-                    onChange={(e) => setBarbershopId(e.target.value)}
+                    value={barberId}
+                    onChange={(e) => setBarberId(e.target.value)}
                     required
                   >
-                    <option value="">Selecione a barbershop</option>
-                    {barbershopOptions.map((b) => (
+                    <option value="">Selecione o barbeiro</option>
+                    {barbers.map((b) => (
                       <option key={b.id} value={b.id}>
                         {b.name}
                       </option>

@@ -19,8 +19,6 @@ function criarServico() {
     serviceWhere: vi.fn(),
     serviceUpdateFirst: vi.fn().mockResolvedValue({ id: 'svc-1' }),
     serviceDeleteFirst: vi.fn().mockResolvedValue({ id: 'svc-1' }),
-    barbershopUserWhere: vi.fn(),
-    barbershopUserAll: vi.fn().mockResolvedValue([{ barbershopId: 'barb-1' }]),
     query,
   };
 
@@ -30,7 +28,6 @@ function criarServico() {
     deleteFirst: mocks.serviceDeleteFirst,
     orderBy: mocks.serviceOrderBy,
   });
-  mocks.barbershopUserWhere.mockReturnValue({ all: mocks.barbershopUserAll });
 
   const orm = {
     public: {
@@ -39,7 +36,6 @@ function criarServico() {
         orderBy: mocks.serviceOrderBy,
         where: mocks.serviceWhere,
       },
-      BarbershopUser: { where: mocks.barbershopUserWhere },
     },
   };
 
@@ -59,7 +55,7 @@ describe('ServiceService', () => {
     const { servico, mocks } = criarServico();
 
     await servico.create(
-      { barbershopId: 'barb-1', name: 'Corte', durationMinutes: 30, price: 50 },
+      { barberId: 'user-1', name: 'Corte', durationMinutes: 30, price: 50 },
       ['services.createown'],
       'user-1',
     );
@@ -67,54 +63,44 @@ describe('ServiceService', () => {
     expectSessionVar(mocks.query, 'app.permissions', 'services.createown');
     expectSessionVar(mocks.query, 'app.user_id', 'user-1');
     expect(mocks.serviceCreate).toHaveBeenCalledWith({
-      barbershopId: 'barb-1',
+      barberId: 'user-1',
       name: 'Corte',
       durationMinutes: 30,
       price: expect.any(BigNumber),
     });
   });
 
-  it('create rejeita quando a barbershop não existe (violação de FK)', async () => {
+  it('create rejeita quando o barbeiro não existe (violação de FK)', async () => {
     const { servico, mocks } = criarServico();
     mocks.serviceCreate.mockRejectedValueOnce(criarErroFk());
 
     await expect(
       servico.create(
-        { barbershopId: 'inexistente', name: 'Corte', durationMinutes: 30, price: 50 },
+        { barberId: 'inexistente', name: 'Corte', durationMinutes: 30, price: 50 },
         ['services.createown'],
         'user-1',
       ),
     ).rejects.toThrow(BadRequestException);
   });
 
-  it('findAll com services.readall lista sem filtro de barbershop', async () => {
+  it('findAll com services.readall lista sem filtro por barbeiro', async () => {
     const { servico, mocks } = criarServico();
 
     await servico.findAll(['services.readall'], 'user-1');
 
     expectSessionVar(mocks.query, 'app.permissions', 'services.readall');
-    expect(mocks.barbershopUserWhere).not.toHaveBeenCalled();
+    expect(mocks.serviceWhere).not.toHaveBeenCalled();
     expect(mocks.serviceOrderBy).toHaveBeenCalled();
   });
 
-  it('findAll com services.readown filtra explicitamente pelas barbearias vinculadas ao chamador', async () => {
+  it('findAll com services.readown filtra diretamente pelo barberId do chamador', async () => {
     const { servico, mocks } = criarServico();
 
     await servico.findAll(['services.readown'], 'user-1');
 
     expectSessionVar(mocks.query, 'app.permissions', 'services.readown');
-    expect(mocks.barbershopUserWhere).toHaveBeenCalledWith({ userId: 'user-1' });
-    expect(mocks.serviceWhere).toHaveBeenCalledWith(expect.any(Function));
-  });
-
-  it('findAll com services.readown e sem vínculo nenhum retorna lista vazia sem consultar Service', async () => {
-    const { servico, mocks } = criarServico();
-    mocks.barbershopUserAll.mockResolvedValueOnce([]);
-
-    const resultado = await servico.findAll(['services.readown'], 'user-1');
-
-    expect(resultado).toEqual([]);
-    expect(mocks.serviceWhere).not.toHaveBeenCalled();
+    expect(mocks.serviceWhere).toHaveBeenCalledWith({ barberId: 'user-1' });
+    expect(mocks.serviceOrderBy).toHaveBeenCalled();
   });
 
   it('findAll rejeita sem services.readall nem services.readown', async () => {

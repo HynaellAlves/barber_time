@@ -11,7 +11,7 @@ import { apiFetch } from "@/app/lib/apiFetch";
 
 type Service = {
   id: string;
-  barbershopId: string;
+  barberId: string;
   name: string;
   durationMinutes: number;
   price: string;

@@ -1,0 +1,565 @@
+[
+  {
+    "id": "dropConstraint.Service.Service_barbershopId_fkey",
+    "label": "Drop constraint \"Service_barbershopId_fkey\" on \"Service\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Service_barbershopId_fkey",
+        "table": "Service"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Service_barbershopId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Service_barbershopId_fkey",
+          "public",
+          "\"public\".\"Service\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"Service_barbershopId_fkey\" on \"Service\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop constraint \"Service_barbershopId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Service\" DROP CONSTRAINT \"Service_barbershopId_fkey\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"Service_barbershopId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Service_barbershopId_fkey",
+          "public",
+          "\"public\".\"Service\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Service_barbershopId_fkey\" on \"Service\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "rlsPolicy.public.Service.service_delete_own.drop",
+    "label": "Drop RLS policy \"service_delete_own\" on \"Service\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "rlsPolicy",
+        "name": "service_delete_own",
+        "table": "Service"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure RLS policy \"service_delete_own\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_policies\" WHERE (\"schemaname\" = $1 AND \"tablename\" = $2 AND \"policyname\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Service",
+          "service_delete_own"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "RLS policy \"service_delete_own\" on \"Service\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop RLS policy \"service_delete_own\"",
+        "sql": "DROP POLICY \"service_delete_own\" ON \"public\".\"Service\"",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify RLS policy \"service_delete_own\" is absent",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_policies\" WHERE (\"schemaname\" = $1 AND \"tablename\" = $2 AND \"policyname\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Service",
+          "service_delete_own"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "RLS policy \"service_delete_own\" on \"Service\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "rlsPolicy.public.Service.service_insert_own.drop",
+    "label": "Drop RLS policy \"service_insert_own\" on \"Service\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "rlsPolicy",
+        "name": "service_insert_own",
+        "table": "Service"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure RLS policy \"service_insert_own\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_policies\" WHERE (\"schemaname\" = $1 AND \"tablename\" = $2 AND \"policyname\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Service",
+          "service_insert_own"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "RLS policy \"service_insert_own\" on \"Service\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop RLS policy \"service_insert_own\"",
+        "sql": "DROP POLICY \"service_insert_own\" ON \"public\".\"Service\"",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify RLS policy \"service_insert_own\" is absent",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_policies\" WHERE (\"schemaname\" = $1 AND \"tablename\" = $2 AND \"policyname\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Service",
+          "service_insert_own"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "RLS policy \"service_insert_own\" on \"Service\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "rlsPolicy.public.Service.service_select_own.drop",
+    "label": "Drop RLS policy \"service_select_own\" on \"Service\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "rlsPolicy",
+        "name": "service_select_own",
+        "table": "Service"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure RLS policy \"service_select_own\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_policies\" WHERE (\"schemaname\" = $1 AND \"tablename\" = $2 AND \"policyname\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Service",
+          "service_select_own"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "RLS policy \"service_select_own\" on \"Service\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop RLS policy \"service_select_own\"",
+        "sql": "DROP POLICY \"service_select_own\" ON \"public\".\"Service\"",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify RLS policy \"service_select_own\" is absent",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_policies\" WHERE (\"schemaname\" = $1 AND \"tablename\" = $2 AND \"policyname\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Service",
+          "service_select_own"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "RLS policy \"service_select_own\" on \"Service\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "rlsPolicy.public.Service.service_update_own.drop",
+    "label": "Drop RLS policy \"service_update_own\" on \"Service\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "rlsPolicy",
+        "name": "service_update_own",
+        "table": "Service"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure RLS policy \"service_update_own\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_policies\" WHERE (\"schemaname\" = $1 AND \"tablename\" = $2 AND \"policyname\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Service",
+          "service_update_own"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "RLS policy \"service_update_own\" on \"Service\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop RLS policy \"service_update_own\"",
+        "sql": "DROP POLICY \"service_update_own\" ON \"public\".\"Service\"",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify RLS policy \"service_update_own\" is absent",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_policies\" WHERE (\"schemaname\" = $1 AND \"tablename\" = $2 AND \"policyname\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Service",
+          "service_update_own"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "RLS policy \"service_update_own\" on \"Service\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropColumn.Service.barbershopId",
+    "label": "Drop column \"barbershopId\" from \"Service\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "barbershopId",
+        "table": "Service"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"barbershopId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Service",
+          "barbershopId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"barbershopId\" on \"Service\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"barbershopId\"",
+        "sql": "ALTER TABLE \"public\".\"Service\" DROP COLUMN \"barbershopId\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"barbershopId\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Service",
+          "barbershopId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"barbershopId\" on \"Service\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "alterNullability.setNotNull.Service.barberId",
+    "label": "Set NOT NULL on \"Service\".\"barberId\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "barberId",
+        "table": "Service"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"barberId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Service",
+          "barberId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"barberId\" on \"Service\""
+        }
+      },
+      {
+        "description": "ensure no NULL values in \"barberId\"",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"public\".\"Service\" WHERE \"barberId\" IS NULL) AS \"result\"",
+        "params": [],
+        "meta": {
+          "requiredColumn": {
+            "table": "Service",
+            "column": "barberId",
+            "reason": "nullValues"
+          }
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "set NOT NULL on \"barberId\"",
+        "sql": "ALTER TABLE \"public\".\"Service\" ALTER COLUMN \"barberId\" SET NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"barberId\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "Service",
+          "barberId",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rlsPolicy.public.Service.service_delete_own",
+    "label": "Create RLS policy \"service_delete_own\" on \"Service\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "rlsPolicy",
+        "name": "service_delete_own",
+        "table": "Service"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure RLS policy \"service_delete_own\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_policies\" WHERE (\"schemaname\" = $1 AND \"tablename\" = $2 AND \"policyname\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Service",
+          "service_delete_own"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "RLS policy \"service_delete_own\" on \"Service\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create RLS policy \"service_delete_own\"",
+        "sql": "CREATE POLICY \"service_delete_own\" ON \"public\".\"Service\" AS PERMISSIVE FOR DELETE TO public USING ((app_has_permission('services.deleteown'::text) AND (\"barberId\" = current_setting('app.user_id'::text, true))))",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify RLS policy \"service_delete_own\" exists with the planned command, roles and permissiveness",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_policies\" WHERE (\"schemaname\" = $1 AND \"tablename\" = $2 AND \"policyname\" = $3 AND \"cmd\" = $4 AND \"permissive\" = $5 AND (SELECT coalesce(jsonb_agg(role_name ORDER BY role_name), '[]'::jsonb) FROM (SELECT DISTINCT policy_role::text COLLATE \"C\" AS role_name FROM unnest(\"roles\") AS policy_role) AS actual_roles) = (SELECT coalesce(jsonb_agg(role_name ORDER BY role_name), '[]'::jsonb) FROM (SELECT DISTINCT (CASE expected_role WHEN 'current_user' THEN current_user::text WHEN 'current_role' THEN current_role::text WHEN 'session_user' THEN session_user::text ELSE expected_role END) COLLATE \"C\" AS role_name FROM jsonb_array_elements_text(($6)::jsonb) AS expected_role) AS expected_roles))) AS \"result\"",
+        "params": [
+          "public",
+          "Service",
+          "service_delete_own",
+          "DELETE",
+          "PERMISSIVE",
+          "[\"public\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rlsPolicy.public.Service.service_insert_own",
+    "label": "Create RLS policy \"service_insert_own\" on \"Service\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "rlsPolicy",
+        "name": "service_insert_own",
+        "table": "Service"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure RLS policy \"service_insert_own\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_policies\" WHERE (\"schemaname\" = $1 AND \"tablename\" = $2 AND \"policyname\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Service",
+          "service_insert_own"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "RLS policy \"service_insert_own\" on \"Service\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create RLS policy \"service_insert_own\"",
+        "sql": "CREATE POLICY \"service_insert_own\" ON \"public\".\"Service\" AS PERMISSIVE FOR INSERT TO public WITH CHECK ((app_has_permission('services.createown'::text) AND (\"barberId\" = current_setting('app.user_id'::text, true))))",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify RLS policy \"service_insert_own\" exists with the planned command, roles and permissiveness",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_policies\" WHERE (\"schemaname\" = $1 AND \"tablename\" = $2 AND \"policyname\" = $3 AND \"cmd\" = $4 AND \"permissive\" = $5 AND (SELECT coalesce(jsonb_agg(role_name ORDER BY role_name), '[]'::jsonb) FROM (SELECT DISTINCT policy_role::text COLLATE \"C\" AS role_name FROM unnest(\"roles\") AS policy_role) AS actual_roles) = (SELECT coalesce(jsonb_agg(role_name ORDER BY role_name), '[]'::jsonb) FROM (SELECT DISTINCT (CASE expected_role WHEN 'current_user' THEN current_user::text WHEN 'current_role' THEN current_role::text WHEN 'session_user' THEN session_user::text ELSE expected_role END) COLLATE \"C\" AS role_name FROM jsonb_array_elements_text(($6)::jsonb) AS expected_role) AS expected_roles))) AS \"result\"",
+        "params": [
+          "public",
+          "Service",
+          "service_insert_own",
+          "INSERT",
+          "PERMISSIVE",
+          "[\"public\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rlsPolicy.public.Service.service_select_own",
+    "label": "Create RLS policy \"service_select_own\" on \"Service\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "rlsPolicy",
+        "name": "service_select_own",
+        "table": "Service"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure RLS policy \"service_select_own\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_policies\" WHERE (\"schemaname\" = $1 AND \"tablename\" = $2 AND \"policyname\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Service",
+          "service_select_own"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "RLS policy \"service_select_own\" on \"Service\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create RLS policy \"service_select_own\"",
+        "sql": "CREATE POLICY \"service_select_own\" ON \"public\".\"Service\" AS PERMISSIVE FOR SELECT TO public USING ((app_has_permission('services.readown'::text) AND (\"barberId\" = current_setting('app.user_id'::text, true))))",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify RLS policy \"service_select_own\" exists with the planned command, roles and permissiveness",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_policies\" WHERE (\"schemaname\" = $1 AND \"tablename\" = $2 AND \"policyname\" = $3 AND \"cmd\" = $4 AND \"permissive\" = $5 AND (SELECT coalesce(jsonb_agg(role_name ORDER BY role_name), '[]'::jsonb) FROM (SELECT DISTINCT policy_role::text COLLATE \"C\" AS role_name FROM unnest(\"roles\") AS policy_role) AS actual_roles) = (SELECT coalesce(jsonb_agg(role_name ORDER BY role_name), '[]'::jsonb) FROM (SELECT DISTINCT (CASE expected_role WHEN 'current_user' THEN current_user::text WHEN 'current_role' THEN current_role::text WHEN 'session_user' THEN session_user::text ELSE expected_role END) COLLATE \"C\" AS role_name FROM jsonb_array_elements_text(($6)::jsonb) AS expected_role) AS expected_roles))) AS \"result\"",
+        "params": [
+          "public",
+          "Service",
+          "service_select_own",
+          "SELECT",
+          "PERMISSIVE",
+          "[\"public\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rlsPolicy.public.Service.service_update_own",
+    "label": "Create RLS policy \"service_update_own\" on \"Service\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "rlsPolicy",
+        "name": "service_update_own",
+        "table": "Service"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure RLS policy \"service_update_own\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_policies\" WHERE (\"schemaname\" = $1 AND \"tablename\" = $2 AND \"policyname\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Service",
+          "service_update_own"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "RLS policy \"service_update_own\" on \"Service\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create RLS policy \"service_update_own\"",
+        "sql": "CREATE POLICY \"service_update_own\" ON \"public\".\"Service\" AS PERMISSIVE FOR UPDATE TO public USING ((app_has_permission('services.editown'::text) AND (\"barberId\" = current_setting('app.user_id'::text, true)))) WITH CHECK ((app_has_permission('services.editown'::text) AND (\"barberId\" = current_setting('app.user_id'::text, true))))",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify RLS policy \"service_update_own\" exists with the planned command, roles and permissiveness",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_policies\" WHERE (\"schemaname\" = $1 AND \"tablename\" = $2 AND \"policyname\" = $3 AND \"cmd\" = $4 AND \"permissive\" = $5 AND (SELECT coalesce(jsonb_agg(role_name ORDER BY role_name), '[]'::jsonb) FROM (SELECT DISTINCT policy_role::text COLLATE \"C\" AS role_name FROM unnest(\"roles\") AS policy_role) AS actual_roles) = (SELECT coalesce(jsonb_agg(role_name ORDER BY role_name), '[]'::jsonb) FROM (SELECT DISTINCT (CASE expected_role WHEN 'current_user' THEN current_user::text WHEN 'current_role' THEN current_role::text WHEN 'session_user' THEN session_user::text ELSE expected_role END) COLLATE \"C\" AS role_name FROM jsonb_array_elements_text(($6)::jsonb) AS expected_role) AS expected_roles))) AS \"result\"",
+        "params": [
+          "public",
+          "Service",
+          "service_update_own",
+          "UPDATE",
+          "PERMISSIVE",
+          "[\"public\"]"
+        ]
+      }
+    ]
+  }
+]

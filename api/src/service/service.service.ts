@@ -5,7 +5,7 @@ import { isForeignKeyViolation } from '../prisma/foreign-key-violation.js';
 import { withServiceContext } from './with-service-context.js';
 
 interface CreateServiceInput {
-  barbershopId: string;
+  barberId: string;
   name: string;
   durationMinutes: number;
   price: number;
@@ -28,7 +28,7 @@ export class ServiceService {
       );
     } catch (err) {
       if (isForeignKeyViolation(err)) {
-        throw new BadRequestException('Barbershop informada não existe.');
+        throw new BadRequestException('Barbeiro informado não existe.');
       }
       throw err;
     }
@@ -41,15 +41,7 @@ export class ServiceService {
       }
 
       if (permissions.includes('services.readown')) {
-        const vinculos = await tx.orm.public.BarbershopUser.where({ userId }).all();
-        const barbershopIds = vinculos.map((v) => v.barbershopId);
-        if (barbershopIds.length === 0) {
-          return [];
-        }
-        return tx.orm.public.Service
-          .where((s) => s.barbershopId.in(barbershopIds))
-          .orderBy((s) => s.createdAt.asc())
-          .all();
+        return tx.orm.public.Service.where({ barberId: userId }).orderBy((s) => s.createdAt.asc()).all();
       }
 
       throw new ForbiddenException('Permissão insuficiente.');

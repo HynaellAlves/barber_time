@@ -38,9 +38,9 @@ export class PublicBookingService {
     return links.map((link) => link.user);
   }
 
-  findServices(barbershopId: string) {
+  findServices(barberId: string) {
     return withPublicBooking(this.prisma, (tx) =>
-      tx.orm.public.Service.where({ barbershopId, deactivatedAt: null })
+      tx.orm.public.Service.where({ barberId, deactivatedAt: null })
         .select('id', 'name', 'durationMinutes', 'price')
         .all(),
     );

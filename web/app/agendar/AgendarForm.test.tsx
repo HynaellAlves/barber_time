@@ -112,9 +112,8 @@ describe("AgendarForm", () => {
     expect(screen.getByRole("button", { name: /Continuar/ })).toBeEnabled();
   });
 
-  it("mostra o overlay de carregamento em bloco ao buscar barbeiros e servicos", async () => {
+  it("mostra o overlay de carregamento em bloco ao buscar barbeiros", async () => {
     let resolverBarbers: (value: Response) => void = () => {};
-    let resolverServices: (value: Response) => void = () => {};
     vi.stubGlobal(
       "fetch",
       vi.fn((input: RequestInfo | URL) => {
@@ -122,11 +121,6 @@ describe("AgendarForm", () => {
         if (url.endsWith("/barbers")) {
           return new Promise<Response>((resolve) => {
             resolverBarbers = resolve;
-          });
-        }
-        if (url.endsWith("/services")) {
-          return new Promise<Response>((resolve) => {
-            resolverServices = resolve;
           });
         }
         return Promise.resolve({ ok: true, json: async () => BARBERSHOPS } as Response);
@@ -140,9 +134,40 @@ describe("AgendarForm", () => {
     expect(screen.getByRole("status", { name: "Carregando" })).toBeInTheDocument();
 
     resolverBarbers({ ok: true, json: async () => BARBERS } as Response);
-    resolverServices({ ok: true, json: async () => SERVICES } as Response);
 
     expect(await screen.findByRole("button", { name: "João" })).toBeInTheDocument();
+    expect(screen.queryByRole("status", { name: "Carregando" })).not.toBeInTheDocument();
+  });
+
+  it("mostra o overlay de carregamento em bloco ao buscar servicos", async () => {
+    let resolverServices: (value: Response) => void = () => {};
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url.endsWith("/services")) {
+          return new Promise<Response>((resolve) => {
+            resolverServices = resolve;
+          });
+        }
+        if (url.endsWith("/barbers")) {
+          return Promise.resolve({ ok: true, json: async () => BARBERS } as Response);
+        }
+        return Promise.resolve({ ok: true, json: async () => BARBERSHOPS } as Response);
+      }),
+    );
+
+    render(<AgendarForm />);
+    await userEvent.click(await screen.findByRole("button", { name: "Barbearia Teste" }));
+    await userEvent.click(screen.getByRole("button", { name: /Continuar/ }));
+    await userEvent.click(await screen.findByRole("button", { name: "João" }));
+    await userEvent.click(screen.getByRole("button", { name: /Continuar/ }));
+
+    expect(screen.getByRole("status", { name: "Carregando" })).toBeInTheDocument();
+
+    resolverServices({ ok: true, json: async () => SERVICES } as Response);
+
+    expect(await screen.findByText("Corte (30min)")).toBeInTheDocument();
     expect(screen.queryByRole("status", { name: "Carregando" })).not.toBeInTheDocument();
   });
 

@@ -7,14 +7,14 @@ import DetailModal from "@/app/components/DetailModal";
 import { formatCurrency } from "@/app/lib/formatters/number";
 import { ServiceActionButtons, ServiceEditForm } from "./ServiceActions";
 
-type Barbershop = {
+type Barber = {
   id: string;
   name: string;
 };
 
 type Service = {
   id: string;
-  barbershopId: string;
+  barberId: string;
   name: string;
   durationMinutes: number;
   price: string;
@@ -23,24 +23,24 @@ type Service = {
 
 export default function ServicesTable({
   services,
-  barbershops,
+  barbers,
 }: {
   services: Service[];
-  barbershops: Barbershop[];
+  barbers: Barber[];
 }) {
   const [selected, setSelected] = useState<Service | null>(null);
 
-  function barbershopName(s: Service) {
-    return barbershops.find((b) => b.id === s.barbershopId)?.name ?? "—";
+  function barberName(s: Service) {
+    return barbers.find((b) => b.id === s.barberId)?.name ?? "—";
   }
 
   return (
     <>
-      <Table headers={["Nome", "Barbearia", "Duração", "Preço"]}>
+      <Table headers={["Nome", "Barbeiro", "Duração", "Preço"]}>
         {services.map((s) => (
           <TableRow key={s.id} onClick={() => setSelected(s)}>
             <td className="px-5 py-4 font-medium text-foreground">{s.name}</td>
-            <td className="px-5 py-4 text-muted-foreground">{barbershopName(s)}</td>
+            <td className="px-5 py-4 text-muted-foreground">{barberName(s)}</td>
             <td className="px-5 py-4 text-muted-foreground">{s.durationMinutes} min</td>
             <td className="px-5 py-4">
               <div className="flex items-center gap-2">
@@ -69,7 +69,7 @@ export default function ServicesTable({
           onClose={() => setSelected(null)}
           fields={[
             { label: "Nome", value: selected.name },
-            { label: "Barbearia", value: barbershopName(selected) },
+            { label: "Barbeiro", value: barberName(selected) },
             { label: "Duração", value: `${selected.durationMinutes} min` },
             { label: "Preço", value: formatCurrency(Number(selected.price)) },
             { label: "Status", value: selected.deactivatedAt ? "Desativado" : "Ativo" },

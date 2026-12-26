@@ -2,11 +2,11 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export async function GET(
   request: Request,
-  { params }: { params: Promise<{ id: string }> },
+  { params }: { params: Promise<{ barberId: string }> },
 ) {
-  const { id } = await params;
+  const { barberId } = await params;
 
-  const res = await fetch(`${API_URL}/public-booking/barbershops/${id}/services`, {
+  const res = await fetch(`${API_URL}/public-booking/barbers/${barberId}/services`, {
     cache: "no-store",
   });
 

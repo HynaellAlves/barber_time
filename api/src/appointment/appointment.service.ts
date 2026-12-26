@@ -52,7 +52,7 @@ export class AppointmentService {
 
     const services = await withPublicBooking(this.prisma, (tx) =>
       tx.orm.public.Service
-        .where({ barbershopId: data.barbershopId, deactivatedAt: null })
+        .where({ barberId: data.barberId, deactivatedAt: null })
         .where((s) => s.id.in(data.serviceIds))
         .all(),
     );

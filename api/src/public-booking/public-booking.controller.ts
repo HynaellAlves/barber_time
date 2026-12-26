@@ -16,9 +16,9 @@ export class PublicBookingController {
     return this.publicBookingService.findBarbers(id);
   }
 
-  @Get('barbershops/:id/services')
-  findServices(@Param('id') id: string) {
-    return this.publicBookingService.findServices(id);
+  @Get('barbers/:barberId/services')
+  findServices(@Param('barberId') barberId: string) {
+    return this.publicBookingService.findServices(barberId);
   }
 
   @Get('barbershops/:id/barbers/:barberId/availability')

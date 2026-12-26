@@ -85,22 +85,28 @@ function AgendarFormInner() {
     setEtapa(2);
     setLoading(true);
     try {
-      const [resBarbers, resServices] = await Promise.all([
-        fetch(`/api/public-booking/barbershops/${barbershopId}/barbers`),
-        fetch(`/api/public-booking/barbershops/${barbershopId}/services`),
-      ]);
-      setBarbers((await resBarbers.json()) ?? []);
-      setServices((await resServices.json()) ?? []);
+      const res = await fetch(`/api/public-booking/barbershops/${barbershopId}/barbers`);
+      setBarbers((await res.json()) ?? []);
     } catch {
-      setErro("Erro ao carregar barbeiros e serviços. Tente novamente.");
+      setErro("Erro ao carregar barbeiros. Tente novamente.");
     } finally {
       setLoading(false);
     }
   }
 
-  function confirmarBarber() {
+  async function confirmarBarber() {
     if (!barberId) return;
+    setErro("");
     setEtapa(3);
+    setLoading(true);
+    try {
+      const res = await fetch(`/api/public-booking/barbers/${barberId}/services`);
+      setServices((await res.json()) ?? []);
+    } catch {
+      setErro("Erro ao carregar serviços. Tente novamente.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   function alternarService(id: string) {

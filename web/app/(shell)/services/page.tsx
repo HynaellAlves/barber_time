@@ -8,14 +8,15 @@ import ServicesTable from "./ServicesTable";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
-type Barbershop = {
+type Barber = {
   id: string;
   name: string;
+  role: string;
 };
 
 type Service = {
   id: string;
-  barbershopId: string;
+  barberId: string;
   name: string;
   durationMinutes: number;
   price: string;
@@ -35,17 +36,16 @@ async function loadContext() {
   if (resMe.status === 401) {
     redirect("/login");
   }
-  const me: { permissions: string[]; barbershopLinks: { barbershopId: string }[] } =
-    await resMe.json();
-  const canSeeAllBarbershops = me.permissions.includes("barbershops.read");
+  const me: { userId: string; permissions: string[] } = await resMe.json();
+  const canSeeAllUsers = me.permissions.includes("users.read");
 
-  const [resServices, resBarbershops] = await Promise.all([
+  const [resServices, resUsers] = await Promise.all([
     fetch(`${API_URL}/services`, {
       headers: { Authorization: `Bearer ${token}` },
       cache: "no-store",
     }),
-    canSeeAllBarbershops
-      ? fetch(`${API_URL}/barbershops`, {
+    canSeeAllUsers
+      ? fetch(`${API_URL}/users`, {
           headers: { Authorization: `Bearer ${token}` },
           cache: "no-store",
         })
@@ -57,20 +57,21 @@ async function loadContext() {
   }
 
   const services: Service[] = resServices.ok ? await resServices.json() : [];
-  const barbershops: Barbershop[] = resBarbershops?.ok ? await resBarbershops.json() : [];
-  const ownBarbershopIds = me.barbershopLinks.map((l) => l.barbershopId);
+  const users: Barber[] = resUsers?.ok ? await resUsers.json() : [];
+  const barbers = users.filter((u) => u.role === "BARBER");
+  const ownBarberId = me.userId;
 
-  return { services, barbershops, ownBarbershopIds };
+  return { services, barbers, ownBarberId };
 }
 
 async function NewServiceButton() {
-  const { barbershops, ownBarbershopIds } = await loadContext();
-  return <NewServiceModal barbershops={barbershops} ownBarbershopIds={ownBarbershopIds} />;
+  const { barbers, ownBarberId } = await loadContext();
+  return <NewServiceModal barbers={barbers} ownBarberId={ownBarberId} />;
 }
 
 async function ServicesPanel() {
-  const { services, barbershops } = await loadContext();
-  return <ServicesTable services={services} barbershops={barbershops} />;
+  const { services, barbers } = await loadContext();
+  return <ServicesTable services={services} barbers={barbers} />;
 }
 
 export default function ServicesPage() {
