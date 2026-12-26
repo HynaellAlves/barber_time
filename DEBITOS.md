@@ -193,6 +193,26 @@ dias. Vale trocar por um único botão de salvamento que grava todas as
 alterações pendentes de uma vez, reduzindo o atrito de configurar o
 expediente completo.
 
+## Funções Postgres manuais (`app_has_permission`, `app_permissions_for_audit`) fora do sistema de migração
+
+`contract.prisma` não tem como declarar funções SQL arbitrárias, então
+`app_has_permission` e `app_permissions_for_audit` (usadas por várias
+policies de RLS) vivem só no banco de produção, criadas manualmente
+fora de qualquer migração rastreada — na migração Prisma 7 → 8 a
+migração original que criou `app_permissions_for_audit`
+(`20261224140541_fix_audit_permission_mapping`) nem existe mais no
+repo. Isso já causou um bug real: `app_permissions_for_audit` não tinha
+mapeamento pra `Service:DELETE`, então toda exclusão permanente de
+serviço falhava silenciosamente ao gravar auditoria (RLS bloqueava o
+INSERT, erro engolido pelo try/catch de `audit.service.ts`) — corrigido
+nesta sessão, direto no banco. Agora documentado em
+`api/prisma/manual-functions.sql`, mas esse arquivo é só histórico/
+documentação — não é aplicado automaticamente em nenhum deploy. Vale
+avaliar uma forma de rodar esse SQL como parte do `buildCommand` do
+Render (ou de outro jeito garantido), em vez de depender de alguém
+lembrar de aplicar manualmente toda vez que uma nova action de
+auditoria for adicionada.
+
 ## Modal (`DetailModal`) pouco estilizado
 
 O `DetailModal` compartilhado (usado em serviços, usuários, barbearias,
