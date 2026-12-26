@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, Loader2 } from "lucide-react";
+import { Loader2, Pencil } from "lucide-react";
 import { useMe } from "@/app/(shell)/contexts/MeContext";
 import { useToast } from "@/app/components/ToastProvider";
-import Button from "@/app/components/Button";
+import Badge from "@/app/components/Badge";
 import { InputSelect } from "@/app/components/Input";
 import { apiFetch } from "@/app/lib/apiFetch";
+import WorkScheduleDetailModal from "./WorkScheduleDetailModal";
 
 type Barber = {
   id: string;
@@ -46,6 +47,7 @@ export default function WorkScheduleView({ barbers }: { barbers: Barber[] }) {
   const [selectedBarberId, setSelectedBarberId] = useState(barbers[0]?.id ?? "");
   const [schedules, setSchedules] = useState<WorkSchedule[] | null>(null);
   const [loading, setLoading] = useState(!(isAdmin && !selectedBarberId));
+  const [editingWeekday, setEditingWeekday] = useState<string | null>(null);
 
   useEffect(() => {
     if (isAdmin && !selectedBarberId) {
@@ -80,6 +82,16 @@ export default function WorkScheduleView({ barbers }: { barbers: Barber[] }) {
     );
   }
 
+  const targetUserId = isAdmin ? selectedBarberId : (schedules?.[0]?.userId ?? "");
+  const editingSchedule = schedules?.find((s) => s.weekday === editingWeekday) ?? null;
+
+  function handleSaved(updated: WorkSchedule) {
+    setSchedules((prev) =>
+      prev ? prev.map((s) => (s.weekday === updated.weekday ? updated : s)) : prev,
+    );
+    toast("Horário atualizado com sucesso.", "success");
+  }
+
   return (
     <div className="flex flex-col gap-6">
       {isAdmin && (
@@ -101,12 +113,20 @@ export default function WorkScheduleView({ barbers }: { barbers: Barber[] }) {
       )}
 
       {!loading && schedules && schedules.length > 0 && (
-        <WorkScheduleForm
-          schedules={schedules}
-          targetUserId={isAdmin ? selectedBarberId : schedules[0].userId}
-          onError={(message) => toast(message, "error")}
-          onSuccess={() => toast("Horário atualizado com sucesso.", "success")}
-        />
+        <div className="flex flex-col gap-2">
+          {WEEKDAYS.map((weekday) => {
+            const schedule = schedules.find((s) => s.weekday === weekday);
+            if (!schedule) return null;
+            return (
+              <WorkScheduleRow
+                key={weekday}
+                weekday={weekday}
+                schedule={schedule}
+                onEdit={() => setEditingWeekday(weekday)}
+              />
+            );
+          })}
+        </div>
       )}
 
       {!loading && schedules && schedules.length === 0 && !isAdmin && (
@@ -114,146 +134,59 @@ export default function WorkScheduleView({ barbers }: { barbers: Barber[] }) {
           Nenhum horário de trabalho cadastrado ainda.
         </p>
       )}
-    </div>
-  );
-}
 
-type RowState = {
-  closed: boolean;
-  startTime: string;
-  endTime: string;
-  slotIntervalMinutes: number;
-};
-
-function WorkScheduleForm({
-  schedules,
-  targetUserId,
-  onError,
-  onSuccess,
-}: {
-  schedules: WorkSchedule[];
-  targetUserId: string;
-  onError: (message: string) => void;
-  onSuccess: () => void;
-}) {
-  const [rows, setRows] = useState<Record<string, RowState>>(() => {
-    const initial: Record<string, RowState> = {};
-    for (const schedule of schedules) {
-      initial[schedule.weekday] = {
-        closed: schedule.closed,
-        startTime: toHHMM(schedule.startTime),
-        endTime: toHHMM(schedule.endTime),
-        slotIntervalMinutes: schedule.slotIntervalMinutes,
-      };
-    }
-    return initial;
-  });
-  const [saving, setSaving] = useState(false);
-
-  function updateRow(weekday: string, changes: Partial<RowState>) {
-    setRows((atual) => ({ ...atual, [weekday]: { ...atual[weekday], ...changes } }));
-  }
-
-  async function salvar() {
-    setSaving(true);
-
-    const resultados = await Promise.all(
-      Object.entries(rows).map(([weekday, row]) =>
-        apiFetch(`/api/work-schedules/${targetUserId}/${weekday}`, {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(row),
-        }),
-      ),
-    );
-
-    setSaving(false);
-
-    if (resultados.some((res) => !res.ok)) {
-      onError("Erro ao salvar horário.");
-      return;
-    }
-
-    onSuccess();
-  }
-
-  return (
-    <div className="flex flex-col gap-3">
-      {WEEKDAYS.map((weekday) => {
-        const row = rows[weekday];
-        if (!row) return null;
-        return (
-          <WorkScheduleRow
-            key={weekday}
-            weekday={weekday}
-            row={row}
-            onChange={(changes) => updateRow(weekday, changes)}
-          />
-        );
-      })}
-
-      <div className="flex justify-end">
-        <Button icon={Check} loading={saving} onClick={salvar}>
-          Salvar
-        </Button>
-      </div>
+      {editingSchedule && (
+        <WorkScheduleDetailModal
+          schedule={editingSchedule}
+          weekdayLabel={WEEKDAY_LABELS[editingSchedule.weekday]}
+          targetUserId={targetUserId}
+          onClose={() => setEditingWeekday(null)}
+          onSaved={handleSaved}
+          onError={(message) => toast(message, "error")}
+        />
+      )}
     </div>
   );
 }
 
 function WorkScheduleRow({
   weekday,
-  row,
-  onChange,
+  schedule,
+  onEdit,
 }: {
   weekday: string;
-  row: RowState;
-  onChange: (changes: Partial<RowState>) => void;
+  schedule: WorkSchedule;
+  onEdit: () => void;
 }) {
-  const { closed, startTime, endTime, slotIntervalMinutes } = row;
-
   return (
-    <div className="flex flex-col gap-3 rounded-lg border border-border-subtle p-4 sm:flex-row sm:items-center sm:justify-between">
-      <div className="flex items-center gap-3">
-        <input
-          type="checkbox"
-          checked={!closed}
-          onChange={(e) => onChange({ closed: !e.target.checked })}
-          className="h-4 w-4 cursor-pointer accent-brand"
-        />
-        <span className="w-32 text-sm font-medium text-foreground">
-          {WEEKDAY_LABELS[weekday]}
-        </span>
+    <div className="flex items-center justify-between gap-2 rounded-xl border border-border-subtle bg-muted-bg p-3">
+      <div className="flex flex-col gap-1">
+        <span className="text-sm font-bold text-foreground">{WEEKDAY_LABELS[weekday]}</span>
+        <Badge variant={schedule.closed ? "neutral" : "success"} className="w-fit">
+          {schedule.closed ? "Fechado" : "Aberto"}
+        </Badge>
       </div>
 
-      <div className="flex items-center gap-3">
-        <input
-          type="time"
-          value={startTime}
-          disabled={closed}
-          onChange={(e) => onChange({ startTime: e.target.value })}
-          className="rounded-md border border-border-subtle bg-muted-bg px-2 py-1.5 text-sm text-foreground outline-none focus:border-brand disabled:opacity-50"
-        />
-        <span className="text-muted-foreground">até</span>
-        <input
-          type="time"
-          value={endTime}
-          disabled={closed}
-          onChange={(e) => onChange({ endTime: e.target.value })}
-          className="rounded-md border border-border-subtle bg-muted-bg px-2 py-1.5 text-sm text-foreground outline-none focus:border-brand disabled:opacity-50"
-        />
-        <label className="flex items-center gap-1.5 text-sm text-muted-foreground">
-          Intervalo (min)
-          <input
-            type="number"
-            min={5}
-            step={5}
-            value={slotIntervalMinutes}
-            disabled={closed}
-            onChange={(e) => onChange({ slotIntervalMinutes: Number(e.target.value) })}
-            className="w-16 rounded-md border border-border-subtle bg-muted-bg px-2 py-1.5 text-sm text-foreground outline-none focus:border-brand disabled:opacity-50"
-          />
-        </label>
+      <div className="flex items-center gap-2">
+        {!schedule.closed && (
+          <div className="flex flex-col items-end">
+            <span className="text-sm font-medium text-foreground">
+              {toHHMM(schedule.startTime)} – {toHHMM(schedule.endTime)}
+            </span>
+            <span className="text-xs text-muted-foreground">
+              Intervalo: {schedule.slotIntervalMinutes} min
+            </span>
+          </div>
+        )}
+        <button
+          type="button"
+          onClick={onEdit}
+          aria-label={`Editar horário de ${WEEKDAY_LABELS[weekday]}`}
+          title="Editar horário"
+          className="cursor-pointer rounded-md p-1.5 text-muted-foreground hover:bg-border-subtle hover:text-brand"
+        >
+          <Pencil size={16} />
+        </button>
       </div>
     </div>
   );

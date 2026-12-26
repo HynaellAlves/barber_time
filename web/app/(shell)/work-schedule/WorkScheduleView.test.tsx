@@ -39,16 +39,21 @@ afterEach(() => {
 });
 
 describe("WorkScheduleView", () => {
-  it("mostra o intervalo atual e envia a mudança no PATCH", async () => {
+  it("mostra o resumo do dia e permite editar via modal", async () => {
     const user = userEvent.setup();
     const { default: WorkScheduleView } = await import("./WorkScheduleView");
     render(<WorkScheduleView barbers={[]} />);
+
+    expect(await screen.findByText("Segunda-feira")).toBeInTheDocument();
+    expect(screen.getByText("09:00 – 18:00")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Editar horário de Segunda-feira" }));
 
     const input = await screen.findByDisplayValue("30");
     await user.clear(input);
     await user.type(input, "15");
 
-    apiFetchMock.mockResolvedValue({ ok: true, json: async () => ({}) });
+    apiFetchMock.mockResolvedValueOnce({ ok: true, json: async () => ({}) });
     await user.click(screen.getByRole("button", { name: "Salvar" }));
 
     expect(apiFetchMock).toHaveBeenCalledWith(
@@ -63,5 +68,7 @@ describe("WorkScheduleView", () => {
         }),
       }),
     );
+
+    expect(screen.queryByRole("button", { name: "Salvar" })).not.toBeInTheDocument();
   });
 });

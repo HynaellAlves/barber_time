@@ -28,16 +28,6 @@ Diferente dos casos já corrigidos em `service.service.ts`/`user.service.ts` (qu
 
 Precisa de uma solução própria (ex.: política RLS pública específica, ou função `SECURITY DEFINER`) a desenhar com calma.
 
-## Web — nenhuma página é "instant" (Cache Components / Next 16)
-
-O `next.config.ts` tem `cacheComponents: true` e `partialPrefetching: true` ligados, o que faz o Next 16 validar em dev se a navegação pra cada rota é instantânea. Toda página administrativa do projeto (`admin/users`, `admin/profiles`, `admin/permissions`, `admin/audit`, `services`, `work-schedule`, `AuthGate`) busca dados num server component com `fetch(..., { cache: "no-store" })`, sem `<Suspense>` nem `"use cache"` — então todas bloqueiam a navegação e o dev overlay mostra o Insight "Next.js encountered uncached data during a navigation" nelas.
-
-Não é um bug: é a arquitetura atual (dados dependem da sessão/token de quem está logado, por isso `no-store`). Mas é consistente o suficiente pra valer a pena resolver de um jeito só, em vez de página por página:
-- **Mínimo (silencia o aviso, zero mudança de comportamento):** `export const instant = false` em cada página.
-- **De verdade (deixa a navegação mais rápida):** adotar `<Suspense>` (streaming) e/ou `"use cache"` nas rotas — mudança arquitetural maior, precisa ser pensada pra aplicação toda, não só numa tela.
-
-Decisão de qual caminho seguir fica pra uma spec própria.
-
 ## Web — fundo decorativo (`BACKGROUND_ICONS`) duplicado em três páginas públicas
 
 `/login`, `/consulta` e, agora, `/agendar` repetem o mesmo array de 35+ ícones
