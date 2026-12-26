@@ -140,14 +140,6 @@ substituindo as checagens manuais por schemas declarativos,
 consistentes entre os controllers. Fica para spec própria — decidir
 escopo (todos os endpoints de uma vez, ou módulo por módulo) com calma.
 
-## Horário de trabalho salva dia por dia, sem um botão único
-
-`WorkScheduleView.tsx` (`/work-schedule`) tem um botão de salvar por
-linha/dia da semana, exigindo uma ação separada pra cada um dos 7
-dias. Vale trocar por um único botão de salvamento que grava todas as
-alterações pendentes de uma vez, reduzindo o atrito de configurar o
-expediente completo.
-
 ## Funções Postgres manuais (`app_has_permission`, `app_permissions_for_audit`) fora do sistema de migração
 
 `contract.prisma` não tem como declarar funções SQL arbitrárias, então

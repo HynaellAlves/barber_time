@@ -48,7 +48,7 @@ describe("WorkScheduleView", () => {
     await user.clear(input);
     await user.type(input, "15");
 
-    apiFetchMock.mockResolvedValueOnce({ ok: true, json: async () => ({}) });
+    apiFetchMock.mockResolvedValue({ ok: true, json: async () => ({}) });
     await user.click(screen.getByRole("button", { name: "Salvar" }));
 
     expect(apiFetchMock).toHaveBeenCalledWith(

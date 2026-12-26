@@ -101,22 +101,12 @@ export default function WorkScheduleView({ barbers }: { barbers: Barber[] }) {
       )}
 
       {!loading && schedules && schedules.length > 0 && (
-        <div className="flex flex-col gap-3">
-          {WEEKDAYS.map((weekday) => {
-            const schedule = schedules.find((s) => s.weekday === weekday);
-            if (!schedule) return null;
-            return (
-              <WorkScheduleRow
-                key={weekday}
-                weekday={weekday}
-                schedule={schedule}
-                targetUserId={isAdmin ? selectedBarberId : schedule.userId}
-                onError={(message) => toast(message, "error")}
-                onSuccess={() => toast("Horário atualizado com sucesso.", "success")}
-              />
-            );
-          })}
-        </div>
+        <WorkScheduleForm
+          schedules={schedules}
+          targetUserId={isAdmin ? selectedBarberId : schedules[0].userId}
+          onError={(message) => toast(message, "error")}
+          onSuccess={() => toast("Horário atualizado com sucesso.", "success")}
+        />
       )}
 
       {!loading && schedules && schedules.length === 0 && !isAdmin && (
@@ -128,37 +118,59 @@ export default function WorkScheduleView({ barbers }: { barbers: Barber[] }) {
   );
 }
 
-function WorkScheduleRow({
-  weekday,
-  schedule,
+type RowState = {
+  closed: boolean;
+  startTime: string;
+  endTime: string;
+  slotIntervalMinutes: number;
+};
+
+function WorkScheduleForm({
+  schedules,
   targetUserId,
   onError,
   onSuccess,
 }: {
-  weekday: string;
-  schedule: WorkSchedule;
+  schedules: WorkSchedule[];
   targetUserId: string;
   onError: (message: string) => void;
   onSuccess: () => void;
 }) {
-  const [closed, setClosed] = useState(schedule.closed);
-  const [startTime, setStartTime] = useState(toHHMM(schedule.startTime));
-  const [endTime, setEndTime] = useState(toHHMM(schedule.endTime));
-  const [slotIntervalMinutes, setSlotIntervalMinutes] = useState(schedule.slotIntervalMinutes);
+  const [rows, setRows] = useState<Record<string, RowState>>(() => {
+    const initial: Record<string, RowState> = {};
+    for (const schedule of schedules) {
+      initial[schedule.weekday] = {
+        closed: schedule.closed,
+        startTime: toHHMM(schedule.startTime),
+        endTime: toHHMM(schedule.endTime),
+        slotIntervalMinutes: schedule.slotIntervalMinutes,
+      };
+    }
+    return initial;
+  });
   const [saving, setSaving] = useState(false);
 
-  async function save() {
+  function updateRow(weekday: string, changes: Partial<RowState>) {
+    setRows((atual) => ({ ...atual, [weekday]: { ...atual[weekday], ...changes } }));
+  }
+
+  async function salvar() {
     setSaving(true);
-    const res = await apiFetch(`/api/work-schedules/${targetUserId}/${weekday}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ closed, startTime, endTime, slotIntervalMinutes }),
-    });
+
+    const resultados = await Promise.all(
+      Object.entries(rows).map(([weekday, row]) =>
+        apiFetch(`/api/work-schedules/${targetUserId}/${weekday}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(row),
+        }),
+      ),
+    );
 
     setSaving(false);
-    if (!res.ok) {
-      const body = await res.json().catch(() => null);
-      onError(body?.message ?? "Erro ao salvar horário.");
+
+    if (resultados.some((res) => !res.ok)) {
+      onError("Erro ao salvar horário.");
       return;
     }
 
@@ -166,12 +178,47 @@ function WorkScheduleRow({
   }
 
   return (
+    <div className="flex flex-col gap-3">
+      {WEEKDAYS.map((weekday) => {
+        const row = rows[weekday];
+        if (!row) return null;
+        return (
+          <WorkScheduleRow
+            key={weekday}
+            weekday={weekday}
+            row={row}
+            onChange={(changes) => updateRow(weekday, changes)}
+          />
+        );
+      })}
+
+      <div className="flex justify-end">
+        <Button icon={Check} loading={saving} onClick={salvar}>
+          Salvar
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+function WorkScheduleRow({
+  weekday,
+  row,
+  onChange,
+}: {
+  weekday: string;
+  row: RowState;
+  onChange: (changes: Partial<RowState>) => void;
+}) {
+  const { closed, startTime, endTime, slotIntervalMinutes } = row;
+
+  return (
     <div className="flex flex-col gap-3 rounded-lg border border-border-subtle p-4 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex items-center gap-3">
         <input
           type="checkbox"
           checked={!closed}
-          onChange={(e) => setClosed(!e.target.checked)}
+          onChange={(e) => onChange({ closed: !e.target.checked })}
           className="h-4 w-4 cursor-pointer accent-brand"
         />
         <span className="w-32 text-sm font-medium text-foreground">
@@ -184,7 +231,7 @@ function WorkScheduleRow({
           type="time"
           value={startTime}
           disabled={closed}
-          onChange={(e) => setStartTime(e.target.value)}
+          onChange={(e) => onChange({ startTime: e.target.value })}
           className="rounded-md border border-border-subtle bg-muted-bg px-2 py-1.5 text-sm text-foreground outline-none focus:border-brand disabled:opacity-50"
         />
         <span className="text-muted-foreground">até</span>
@@ -192,7 +239,7 @@ function WorkScheduleRow({
           type="time"
           value={endTime}
           disabled={closed}
-          onChange={(e) => setEndTime(e.target.value)}
+          onChange={(e) => onChange({ endTime: e.target.value })}
           className="rounded-md border border-border-subtle bg-muted-bg px-2 py-1.5 text-sm text-foreground outline-none focus:border-brand disabled:opacity-50"
         />
         <label className="flex items-center gap-1.5 text-sm text-muted-foreground">
@@ -203,13 +250,10 @@ function WorkScheduleRow({
             step={5}
             value={slotIntervalMinutes}
             disabled={closed}
-            onChange={(e) => setSlotIntervalMinutes(Number(e.target.value))}
+            onChange={(e) => onChange({ slotIntervalMinutes: Number(e.target.value) })}
             className="w-16 rounded-md border border-border-subtle bg-muted-bg px-2 py-1.5 text-sm text-foreground outline-none focus:border-brand disabled:opacity-50"
           />
         </label>
-        <Button icon={Check} loading={saving} onClick={save} variant="ghost">
-          Salvar
-        </Button>
       </div>
     </div>
   );
