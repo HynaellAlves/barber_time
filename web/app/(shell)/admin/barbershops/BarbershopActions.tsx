@@ -7,6 +7,7 @@ import { useBarbershops } from "@/app/(shell)/contexts/BarbershopsContext";
 import { useToast } from "@/app/components/ToastProvider";
 import Button from "@/app/components/Button";
 import ConfirmModal from "@/app/components/ConfirmModal";
+import { InputTexto } from "@/app/components/Input";
 import { apiFetch } from "@/app/lib/apiFetch";
 
 type Barbershop = {
@@ -121,15 +122,7 @@ export function BarbershopEditForm({
 
   return (
     <form onSubmit={saveEdit} className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1.5">
-        <label className="text-xs font-medium text-muted-foreground">Nome</label>
-        <input
-          className="rounded-md border border-border-subtle bg-muted-bg px-3 py-2 text-sm text-foreground outline-none focus:border-brand"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          required
-        />
-      </div>
+      <InputTexto label="Nome" value={name} onChange={setName} required />
 
       {error && <p className="text-sm text-red-500">{error}</p>}
 

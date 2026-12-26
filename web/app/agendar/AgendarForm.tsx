@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Scissors, ArrowLeft, ArrowRight, Check, Clock } from "lucide-react";
 import Button from "@/app/components/Button";
-import { InputTexto } from "@/app/components/Input";
+import { InputTexto, InputTelefone, InputEmail } from "@/app/components/Input";
 import TimeSlotGrid, { type TimeSlot } from "@/app/components/TimeSlotGrid";
 import { formatCurrency } from "@/app/lib/formatters/number";
 
@@ -380,8 +380,8 @@ function AgendarFormInner() {
         <form onSubmit={confirmar} className="mt-8 flex flex-col gap-4" autoComplete="off">
           <span className="text-xs font-medium text-muted-foreground">Seus dados</span>
           <InputTexto label="Nome" value={clientName} onChange={setClientName} required />
-          <InputTexto label="Telefone" value={clientPhone} onChange={setClientPhone} required />
-          <InputTexto label="E-mail" value={clientEmail} onChange={setClientEmail} required />
+          <InputTelefone label="Telefone" value={clientPhone} onChange={setClientPhone} required />
+          <InputEmail label="E-mail" value={clientEmail} onChange={setClientEmail} required />
 
           <Button
             type="submit"

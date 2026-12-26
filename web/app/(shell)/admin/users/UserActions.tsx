@@ -7,6 +7,7 @@ import { useMe } from "@/app/(shell)/contexts/MeContext";
 import { useToast } from "@/app/components/ToastProvider";
 import Button from "@/app/components/Button";
 import ConfirmModal from "@/app/components/ConfirmModal";
+import { InputTexto, InputEmail, InputSelect } from "@/app/components/Input";
 import { apiFetch } from "@/app/lib/apiFetch";
 
 type Barbershop = {
@@ -168,65 +169,30 @@ export function UserEditForm({
     onSaved();
   }
 
+  const roleOptions = [
+    ...(!profiles.some((p) => p.role === user.role)
+      ? [{ value: user.role, label: user.role }]
+      : []),
+    ...profiles.map((p) => ({ value: p.role, label: p.description })),
+  ];
+
   return (
     <form onSubmit={saveEdit} className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1.5">
-        <label className="text-xs font-medium text-muted-foreground">Nome</label>
-        <input
-          className="rounded-md border border-border-subtle bg-muted-bg px-3 py-2 text-sm text-foreground outline-none focus:border-brand"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          required
-        />
-      </div>
+      <InputTexto label="Nome" value={name} onChange={setName} required />
 
-      <div className="flex flex-col gap-1.5">
-        <label className="text-xs font-medium text-muted-foreground">E-mail</label>
-        <input
-          className="rounded-md border border-border-subtle bg-muted-bg px-3 py-2 text-sm text-foreground outline-none focus:border-brand"
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-        />
-      </div>
+      <InputEmail label="E-mail" value={email} onChange={setEmail} required />
 
-      <div className="flex flex-col gap-1.5">
-        <label className="text-xs font-medium text-muted-foreground">Cargo</label>
-        <select
-          className="rounded-md border border-border-subtle bg-muted-bg px-3 py-2 text-sm text-foreground outline-none focus:border-brand"
-          value={role}
-          onChange={(e) => setRole(e.target.value)}
-          required
-        >
-          {!profiles.some((p) => p.role === user.role) && (
-            <option value={user.role}>{user.role}</option>
-          )}
-          {profiles.map((p) => (
-            <option key={p.role} value={p.role}>
-              {p.description}
-            </option>
-          ))}
-        </select>
-      </div>
+      <InputSelect label="Cargo" value={role} onChange={setRole} opcoes={roleOptions} required />
 
       {role === "BARBER" && (
-        <div className="flex flex-col gap-1.5">
-          <label className="text-xs font-medium text-muted-foreground">Barbearia</label>
-          <select
-            className="rounded-md border border-border-subtle bg-muted-bg px-3 py-2 text-sm text-foreground outline-none focus:border-brand"
-            value={barbershopId}
-            onChange={(e) => setBarbershopId(e.target.value)}
-            required
-          >
-            <option value="">Selecione a barbershop</option>
-            {barbershops.map((b) => (
-              <option key={b.id} value={b.id}>
-                {b.name}
-              </option>
-            ))}
-          </select>
-        </div>
+        <InputSelect
+          label="Barbearia"
+          placeholder="Selecione a barbearia"
+          value={barbershopId}
+          onChange={setBarbershopId}
+          opcoes={barbershops.map((b) => ({ value: b.id, label: b.name }))}
+          required
+        />
       )}
 
       {error && <p className="text-sm text-red-500">{error}</p>}

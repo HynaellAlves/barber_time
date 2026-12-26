@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Plus, X, Check, ShieldPlus } from "lucide-react";
 import { useToast } from "@/app/components/ToastProvider";
 import Button from "@/app/components/Button";
+import { InputTexto } from "@/app/components/Input";
 import { apiFetch } from "@/app/lib/apiFetch";
 
 export default function NewProfileModal() {
@@ -68,27 +69,21 @@ export default function NewProfileModal() {
             </div>
 
             <form onSubmit={criarPerfil} className="flex flex-col gap-4">
-              <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-medium text-muted-foreground">Nome</label>
-                <input
-                  className="rounded-md border border-border-subtle bg-muted-bg px-3 py-2 text-sm text-foreground placeholder-muted-foreground outline-none focus:border-brand"
-                  placeholder="Ex: Gerente, Recepcionista"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  required
-                />
-              </div>
+              <InputTexto
+                label="Nome"
+                placeholder="Ex: Gerente, Recepcionista"
+                value={name}
+                onChange={setName}
+                required
+              />
 
-              <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-medium text-muted-foreground">Descrição</label>
-                <input
-                  className="rounded-md border border-border-subtle bg-muted-bg px-3 py-2 text-sm text-foreground placeholder-muted-foreground outline-none focus:border-brand"
-                  placeholder="Descrição do profile"
-                  value={description}
-                  onChange={(e) => setDescricao(e.target.value)}
-                  required
-                />
-              </div>
+              <InputTexto
+                label="Descrição"
+                placeholder="Descrição do profile"
+                value={description}
+                onChange={setDescricao}
+                required
+              />
 
               {error && <p className="text-sm text-red-500">{error}</p>}
 

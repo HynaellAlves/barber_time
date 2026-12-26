@@ -5,6 +5,7 @@ import { Check, Loader2 } from "lucide-react";
 import { useMe } from "@/app/(shell)/contexts/MeContext";
 import { useToast } from "@/app/components/ToastProvider";
 import Button from "@/app/components/Button";
+import { InputSelect } from "@/app/components/Input";
 import { apiFetch } from "@/app/lib/apiFetch";
 
 type Barber = {
@@ -82,19 +83,13 @@ export default function WorkScheduleView({ barbers }: { barbers: Barber[] }) {
   return (
     <div className="flex flex-col gap-6">
       {isAdmin && (
-        <div className="flex flex-col gap-1.5">
-          <label className="text-xs font-medium text-muted-foreground">Barbeiro</label>
-          <select
-            className="rounded-md border border-border-subtle bg-muted-bg px-3 py-2 text-sm text-foreground outline-none focus:border-brand sm:max-w-xs"
+        <div className="sm:max-w-xs">
+          <InputSelect
+            label="Barbeiro"
             value={selectedBarberId}
-            onChange={(e) => setSelectedBarberId(e.target.value)}
-          >
-            {barbers.map((b) => (
-              <option key={b.id} value={b.id}>
-                {b.name}
-              </option>
-            ))}
-          </select>
+            onChange={setSelectedBarberId}
+            opcoes={barbers.map((b) => ({ value: b.id, label: b.name }))}
+          />
         </div>
       )}
 

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Plus, X, UserPlus, Check } from "lucide-react";
 import { useToast } from "@/app/components/ToastProvider";
 import Button from "@/app/components/Button";
+import { InputTexto, InputSelect, InputEmail, InputSenha } from "@/app/components/Input";
 import { apiFetch } from "@/app/lib/apiFetch";
 
 type Barbershop = {
@@ -97,77 +98,48 @@ export default function NewUserModal({
             </div>
 
             <form onSubmit={createUser} className="flex flex-col gap-4">
-              <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-medium text-muted-foreground">Nome</label>
-                <input
-                  className="rounded-md border border-border-subtle bg-muted-bg px-3 py-2 text-sm text-foreground placeholder-muted-foreground outline-none focus:border-brand"
-                  placeholder="Nome completo"
-                  value={userName}
-                  onChange={(e) => setUserName(e.target.value)}
-                  required
-                />
-              </div>
+              <InputTexto
+                label="Nome"
+                placeholder="Nome completo"
+                value={userName}
+                onChange={setUserName}
+                required
+              />
 
-              <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-medium text-muted-foreground">Cargo</label>
-                <select
-                  className="rounded-md border border-border-subtle bg-muted-bg px-3 py-2 text-sm text-foreground outline-none focus:border-brand"
-                  value={userRole}
-                  onChange={(e) => setUserRole(e.target.value)}
-                  required
-                >
-                  <option value="" disabled>
-                    Selecione o cargo
-                  </option>
-                  {profiles.map((p) => (
-                    <option key={p.role} value={p.role}>
-                      {p.description}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <InputSelect
+                label="Cargo"
+                placeholder="Selecione o cargo"
+                value={userRole}
+                onChange={setUserRole}
+                opcoes={profiles.map((p) => ({ value: p.role, label: p.description }))}
+                required
+              />
 
-              <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-medium text-muted-foreground">E-mail</label>
-                <input
-                  className="rounded-md border border-border-subtle bg-muted-bg px-3 py-2 text-sm text-foreground placeholder-muted-foreground outline-none focus:border-brand"
-                  type="email"
-                  placeholder="name@exemplo.com"
-                  value={userEmail}
-                  onChange={(e) => setUserEmail(e.target.value)}
-                  required
-                />
-              </div>
+              <InputEmail
+                label="E-mail"
+                placeholder="name@exemplo.com"
+                value={userEmail}
+                onChange={setUserEmail}
+                required
+              />
 
-              <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-medium text-muted-foreground">Senha</label>
-                <input
-                  className="rounded-md border border-border-subtle bg-muted-bg px-3 py-2 text-sm text-foreground placeholder-muted-foreground outline-none focus:border-brand"
-                  type="password"
-                  placeholder="Crie uma senha"
-                  value={userPassword}
-                  onChange={(e) => setUserPassword(e.target.value)}
-                  required
-                />
-              </div>
+              <InputSenha
+                label="Senha"
+                placeholder="Crie uma senha"
+                value={userPassword}
+                onChange={setUserPassword}
+                required
+              />
 
               {userRole === "BARBER" && (
-                <div className="flex flex-col gap-1.5">
-                  <label className="text-xs font-medium text-muted-foreground">Barbearia</label>
-                  <select
-                    className="rounded-md border border-border-subtle bg-muted-bg px-3 py-2 text-sm text-foreground outline-none focus:border-brand"
-                    value={userBarbershopId}
-                    onChange={(e) => setUserBarbershopId(e.target.value)}
-                    required
-                  >
-                    <option value="">Selecione a barbershop</option>
-                    {barbershops.map((b) => (
-                      <option key={b.id} value={b.id}>
-                        {b.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                <InputSelect
+                  label="Barbearia"
+                  placeholder="Selecione a barbershop"
+                  value={userBarbershopId}
+                  onChange={setUserBarbershopId}
+                  opcoes={barbershops.map((b) => ({ value: b.id, label: b.name }))}
+                  required
+                />
               )}
 
               {userError && <p className="text-sm text-red-500">{userError}</p>}

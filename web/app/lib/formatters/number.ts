@@ -31,3 +31,7 @@ export function formatCurrency(value: number): string {
 export function formatNumber(value: string): string {
   return value.replace(/\D/g, "");
 }
+
+export function parseCurrency(value: string): number {
+  return Number(value.replace(",", "."));
+}
