@@ -145,6 +145,33 @@ desktop, tooltip mais persistente, ou um modo lista) sem perder o
 visual compacto atual. Fica para spec própria, pensando em mobile e
 desktop juntos.
 
+## Inputs de modal/formulário duplicados, sem componente compartilhado
+
+Pelo menos 9 arquivos (`ServiceEditForm`, `UserActions.tsx`,
+`WorkScheduleView.tsx`, `AgendarForm.tsx`, `NewServiceModal.tsx`,
+`NewBarbershopModal.tsx`, `BarbershopActions.tsx`, `NewUserModal.tsx`,
+`NewProfileModal.tsx`) repetem a mesma classe Tailwind de `<input>`
+cru, em vez de usar um componente comum — existe `InputTexto` em
+`app/components/Input.tsx`, mas nem todo formulário o usa, e ele não
+cobre todos os tipos (número, senha, select, textarea). Vale segregar
+os inputs de modal/formulário num conjunto de componentes
+compartilhados, com variantes tipadas por tipo de campo (texto,
+número, senha, select, etc.), formatação visual consistente, em vez de
+cada tela reimplementar o próprio `<input>` estilizado.
+
+## Sem validação estruturada de entrada (Zod)
+
+Hoje a validação de `body`/`params` nos endpoints é manual, espalhada
+em `if`s dentro de cada service (ex.: `appointment.service.ts`,
+`user.service.ts`), sem um schema declarado. O `AGENTS.md` da `api/` já
+aponta que o NestJS instalado aqui suporta `StandardSchemaValidationPipe`
+com Zod/Valibot/ArkType direto em `@Body({ schema })`/`@Param('id', {
+schema })`, sem precisar de classes/decorators. Vale adotar `zod` (não
+instalado em nenhum workspace ainda) pra validação de entrada,
+substituindo as checagens manuais por schemas declarativos,
+consistentes entre os controllers. Fica para spec própria — decidir
+escopo (todos os endpoints de uma vez, ou módulo por módulo) com calma.
+
 ## Modal (`DetailModal`) pouco estilizado
 
 O `DetailModal` compartilhado (usado em serviços, usuários, barbearias,
