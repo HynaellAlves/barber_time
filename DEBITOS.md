@@ -83,3 +83,59 @@ usado pra leitura pública de `Appointment`); decidir o que gravar em
 próprio agendamento); e mapear `Appointment:CREATE` em
 `app_permissions_for_audit` pra essa nova regra. Fica para spec própria,
 cobrindo os dois fluxos (autenticado e público) de uma vez.
+
+## Confirmação de agendamento por parte do cliente
+
+Hoje o agendamento é criado direto, sem nenhum passo de confirmação do
+lado do cliente. Falta um fluxo de confirmação, com preferência de
+enviar 1 dia antes do horário marcado (lembrete + confirmação, não só
+lembrete). Envolve decidir canal (e-mail/SMS/WhatsApp), job agendado
+pra disparar no momento certo, e o que acontece se o cliente não
+confirmar (cancela automaticamente? só fica marcado como pendente?).
+Fica para spec própria.
+
+## Badges inconsistentes (status, cargo, etc.)
+
+Hoje cada tela que mostra um badge de status (`Ativo`/`Desativado` em
+serviços e usuários, `ADMIN`/`BARBER` no cargo do usuário, etc.) define
+suas próprias classes Tailwind inline, repetidas em cada tabela/modal.
+Vale extrair um componente `Badge` único e padronizado (variantes de
+cor por significado: sucesso, neutro, perigo), em vez de cada tela
+reinventar o próprio estilo.
+
+## Visualização de tabela (listagens) pouco estilizada
+
+As tabelas atuais (`Table`/`TableRow`, usadas em serviços, usuários,
+barbearias, perfis, auditoria) têm um estilo bem básico. Vale revisar o
+visual (espaçamento, hover, zebra striping, responsividade) de forma
+consistente entre todas as listagens, em vez de ajustar uma tela de
+cada vez.
+
+## Totalizadores do dashboard (`/admin`) pouco trabalhados
+
+Os `StatCard`s do painel inicial (`PainelInicial.tsx`) hoje mostram só
+números crus, sem muito refinamento visual ou de conteúdo (ex.:
+variação em relação a período anterior, mais contexto). Vale revisar
+com calma o que faz sentido mostrar ali e como apresentar melhor.
+
+## Checagem literal de `role` espalhada em guards/portas de entrada
+
+O sistema de permissões é baseado em catálogo (`services.readall`,
+`schedules.editown`, etc.), não em `role` direto — mas alguns pontos
+ainda comparam `role === 'BARBER'`/`'ADMIN'` literalmente, em vez de
+checar a permissão correspondente: `appointment.service.ts` (`create`,
+valida que `barberId` é de um usuário com `role === 'BARBER'`),
+`user.service.ts` (`create`/`update`, decide se exige `barbershopId`
+com base no `role` literal), `seed.ts` (busca o profile `BARBER` pelo
+`role`). Precisa de uma revisão com calma pra decidir onde isso é
+aceitável (ex.: `seed.ts` é só setup inicial, não request em runtime) e
+onde deveria virar checagem de permissão, pra não quebrar se um
+profile customizado assumir o papel de barbeiro sem se chamar
+literalmente `BARBER`.
+
+## Modal (`DetailModal`) pouco estilizado
+
+O `DetailModal` compartilhado (usado em serviços, usuários, barbearias,
+perfis) tem um visual bem simples hoje. Vale revisar o estilo geral
+(espaçamento, tipografia, talvez um header mais trabalhado), de forma
+consistente com o resto do design system.
