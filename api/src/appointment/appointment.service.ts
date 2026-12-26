@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { withPublicBooking } from '../public-booking/with-public-booking-context.js';
 import { generateLookupCode } from './lookup-code.js';
@@ -114,9 +114,20 @@ export class AppointmentService {
   }
 
   findAll(permissions: string[], userId: string) {
-    return withAppointmentContext(this.prisma, permissions, userId, (tx) =>
-      tx.orm.public.Appointment.orderBy((a) => a.startAt.asc()).all(),
-    );
+    return withAppointmentContext(this.prisma, permissions, userId, (tx) => {
+      if (permissions.includes('appointments.read')) {
+        return tx.orm.public.Appointment.orderBy((a) => a.startAt.asc()).all();
+      }
+
+      if (permissions.includes('schedule.read')) {
+        return tx.orm.public.Appointment
+          .where({ barberId: userId })
+          .orderBy((a) => a.startAt.asc())
+          .all();
+      }
+
+      throw new ForbiddenException('Permissão insuficiente.');
+    });
   }
 
   async hardDelete(id: string, permissions: string[], userId: string) {

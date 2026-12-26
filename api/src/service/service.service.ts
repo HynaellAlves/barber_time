@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { BigNumber } from 'bignumber.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { isForeignKeyViolation } from '../prisma/foreign-key-violation.js';
@@ -35,9 +35,25 @@ export class ServiceService {
   }
 
   findAll(permissions: string[], userId: string) {
-    return withServiceContext(this.prisma, permissions, userId, (tx) =>
-      tx.orm.public.Service.orderBy((s) => s.createdAt.asc()).all(),
-    );
+    return withServiceContext(this.prisma, permissions, userId, async (tx) => {
+      if (permissions.includes('services.readall')) {
+        return tx.orm.public.Service.orderBy((s) => s.createdAt.asc()).all();
+      }
+
+      if (permissions.includes('services.readown')) {
+        const vinculos = await tx.orm.public.BarbershopUser.where({ userId }).all();
+        const barbershopIds = vinculos.map((v) => v.barbershopId);
+        if (barbershopIds.length === 0) {
+          return [];
+        }
+        return tx.orm.public.Service
+          .where((s) => s.barbershopId.in(barbershopIds))
+          .orderBy((s) => s.createdAt.asc())
+          .all();
+      }
+
+      throw new ForbiddenException('Permissão insuficiente.');
+    });
   }
 
   async update(id: string, data: UpdateServiceInput, permissions: string[], userId: string) {

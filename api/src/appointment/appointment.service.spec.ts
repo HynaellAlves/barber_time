@@ -1,4 +1,4 @@
-import { BadRequestException, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppointmentService } from './appointment.service.js';
 import type { PrismaService } from '../prisma/prisma.service.js';
@@ -41,7 +41,7 @@ function criarServico() {
     if (typeof arg === 'function') {
       return { select: mocks.appointmentSelect };
     }
-    return { deleteFirst: mocks.appointmentDeleteFirst };
+    return { deleteFirst: mocks.appointmentDeleteFirst, orderBy: mocks.appointmentOrderBy };
   });
   mocks.appointmentSelect.mockReturnValue({ include: mocks.appointmentIncludeBarbershop });
   mocks.appointmentIncludeBarbershop.mockReturnValue({ include: mocks.appointmentIncludeBarber });
@@ -240,14 +240,32 @@ describe('AppointmentService.findByLookupCode', () => {
 describe('AppointmentService.findAll', () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it('seta app.permissions e app.user_id antes de listar', async () => {
+  it('com appointments.read lista sem filtro de barbeiro', async () => {
+    const { servico, mocks } = criarServico();
+
+    await servico.findAll(['appointments.read'], 'user-1');
+
+    expectSessionVar(mocks.query, 'app.permissions', 'appointments.read');
+    expectSessionVar(mocks.query, 'app.user_id', 'user-1');
+    expect(mocks.appointmentWhereLookup).not.toHaveBeenCalled();
+    expect(mocks.appointmentOrderBy).toHaveBeenCalled();
+  });
+
+  it('com schedule.read filtra explicitamente por barberId', async () => {
     const { servico, mocks } = criarServico();
 
     await servico.findAll(['schedule.read'], 'user-1');
 
     expectSessionVar(mocks.query, 'app.permissions', 'schedule.read');
     expectSessionVar(mocks.query, 'app.user_id', 'user-1');
+    expect(mocks.appointmentWhereLookup).toHaveBeenCalledWith({ barberId: 'user-1' });
     expect(mocks.appointmentOrderBy).toHaveBeenCalled();
+  });
+
+  it('rejeita sem appointments.read nem schedule.read', async () => {
+    const { servico } = criarServico();
+
+    await expect(servico.findAll([], 'user-1')).rejects.toThrow(ForbiddenException);
   });
 });
 

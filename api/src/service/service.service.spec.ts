@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { BadRequestException, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common';
 import { BigNumber } from 'bignumber.js';
 import { ServiceService } from './service.service.js';
 import type { PrismaService } from '../prisma/prisma.service.js';
@@ -19,6 +19,8 @@ function criarServico() {
     serviceWhere: vi.fn(),
     serviceUpdateFirst: vi.fn().mockResolvedValue({ id: 'svc-1' }),
     serviceDeleteFirst: vi.fn().mockResolvedValue({ id: 'svc-1' }),
+    barbershopUserWhere: vi.fn(),
+    barbershopUserAll: vi.fn().mockResolvedValue([{ barbershopId: 'barb-1' }]),
     query,
   };
 
@@ -26,7 +28,9 @@ function criarServico() {
   mocks.serviceWhere.mockReturnValue({
     updateFirst: mocks.serviceUpdateFirst,
     deleteFirst: mocks.serviceDeleteFirst,
+    orderBy: mocks.serviceOrderBy,
   });
+  mocks.barbershopUserWhere.mockReturnValue({ all: mocks.barbershopUserAll });
 
   const orm = {
     public: {
@@ -35,6 +39,7 @@ function criarServico() {
         orderBy: mocks.serviceOrderBy,
         where: mocks.serviceWhere,
       },
+      BarbershopUser: { where: mocks.barbershopUserWhere },
     },
   };
 
@@ -82,13 +87,40 @@ describe('ServiceService', () => {
     ).rejects.toThrow(BadRequestException);
   });
 
-  it('findAll seta o contexto com a lista de permissions e o userId recebidos', async () => {
+  it('findAll com services.readall lista sem filtro de barbershop', async () => {
+    const { servico, mocks } = criarServico();
+
+    await servico.findAll(['services.readall'], 'user-1');
+
+    expectSessionVar(mocks.query, 'app.permissions', 'services.readall');
+    expect(mocks.barbershopUserWhere).not.toHaveBeenCalled();
+    expect(mocks.serviceOrderBy).toHaveBeenCalled();
+  });
+
+  it('findAll com services.readown filtra explicitamente pelas barbearias vinculadas ao chamador', async () => {
     const { servico, mocks } = criarServico();
 
     await servico.findAll(['services.readown'], 'user-1');
 
     expectSessionVar(mocks.query, 'app.permissions', 'services.readown');
-    expect(mocks.serviceOrderBy).toHaveBeenCalled();
+    expect(mocks.barbershopUserWhere).toHaveBeenCalledWith({ userId: 'user-1' });
+    expect(mocks.serviceWhere).toHaveBeenCalledWith(expect.any(Function));
+  });
+
+  it('findAll com services.readown e sem vínculo nenhum retorna lista vazia sem consultar Service', async () => {
+    const { servico, mocks } = criarServico();
+    mocks.barbershopUserAll.mockResolvedValueOnce([]);
+
+    const resultado = await servico.findAll(['services.readown'], 'user-1');
+
+    expect(resultado).toEqual([]);
+    expect(mocks.serviceWhere).not.toHaveBeenCalled();
+  });
+
+  it('findAll rejeita sem services.readall nem services.readown', async () => {
+    const { servico } = criarServico();
+
+    await expect(servico.findAll([], 'user-1')).rejects.toThrow(ForbiddenException);
   });
 
   it('update seta app.permissions com services.editown', async () => {

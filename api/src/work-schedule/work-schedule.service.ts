@@ -19,6 +19,10 @@ export class WorkScheduleService {
   constructor(private readonly prisma: PrismaService) {}
 
   findAll(targetUserId: string, permissions: string[], callerUserId: string) {
+    if (!permissions.includes('schedules.readall') && targetUserId !== callerUserId) {
+      throw new ForbiddenException('Permissão insuficiente.');
+    }
+
     return withWorkScheduleContext(this.prisma, permissions, callerUserId, (tx) =>
       tx.orm.public.WorkSchedule
         .where({ userId: targetUserId })
@@ -34,6 +38,10 @@ export class WorkScheduleService {
     permissions: string[],
     callerUserId: string,
   ) {
+    if (!permissions.includes('schedules.editall') && targetUserId !== callerUserId) {
+      throw new ForbiddenException('Permissão insuficiente.');
+    }
+
     const result = await withWorkScheduleContext(this.prisma, permissions, callerUserId, (tx) =>
       tx.orm.public.WorkSchedule.where({ userId: targetUserId, weekday }).updateFirst({
         ...(data.startTime ? { startTime: parseTime(data.startTime) } : {}),
