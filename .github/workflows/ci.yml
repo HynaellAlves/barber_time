@@ -42,7 +42,7 @@ jobs:
 
       - run: npm ci
 
-      - run: npx prisma generate --schema=./prisma/schema.prisma
+      - run: npx prisma contract emit --config prisma.config.ts
         working-directory: api
 
       - run: npm run lint --workspace=api
