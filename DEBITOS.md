@@ -207,11 +207,24 @@ serviço falhava silenciosamente ao gravar auditoria (RLS bloqueava o
 INSERT, erro engolido pelo try/catch de `audit.service.ts`) — corrigido
 nesta sessão, direto no banco. Agora documentado em
 `api/prisma/manual-functions.sql`, mas esse arquivo é só histórico/
-documentação — não é aplicado automaticamente em nenhum deploy. Vale
-avaliar uma forma de rodar esse SQL como parte do `buildCommand` do
-Render (ou de outro jeito garantido), em vez de depender de alguém
-lembrar de aplicar manualmente toda vez que uma nova action de
-auditoria for adicionada.
+documentação — não é aplicado automaticamente em nenhum deploy.
+
+Investigado nesta sessão: **não dá pra criar uma migração Prisma 8 só
+com passos `rawSql` pra essas funções** — uma migração cujo início e
+fim apontam pro mesmo hash de contrato (sem nenhuma mudança real de
+schema) precisa de um "passo de dado" (`dataTransform` com
+`invariantId`) pra não ser recusada; sem isso, `db migrate` recusa a
+migração e continuaria recusando em todo deploy futuro até ela ser
+apagada (confirmado na doc oficial do Prisma 8,
+`references/supabase.md`: *"Do not write a migration with only these
+steps: `db migrate` refuses it"*). O caminho correto, segundo a
+própria doc, é dobrar os passos `rawSql` dessas funções dentro da
+**próxima migração que já muda o contrato de verdade** (carona numa
+mudança real) — feito na spec `hard-delete-agendamentos`, que já
+precisava de uma policy nova em `Appointment`. Se uma spec futura
+precisar alterar essas funções de novo e não houver nenhuma mudança de
+contrato simultânea pra pegar carona, repetir o processo desta sessão:
+aplicar direto no banco + atualizar `manual-functions.sql`.
 
 ## Modal (`DetailModal`) pouco estilizado
 
