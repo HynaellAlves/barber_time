@@ -16,7 +16,6 @@ import { apiFetch } from "@/app/lib/apiFetch";
 import Modal from "@/app/components/Modal";
 import ConfirmModal from "@/app/components/ConfirmModal";
 import Badge from "@/app/components/Badge";
-import Skeleton from "@/app/components/Skeleton";
 import Table from "@/app/components/Table";
 import TableRow from "@/app/components/TableRow";
 import { useMe } from "@/app/(shell)/contexts/MeContext";
@@ -247,19 +246,9 @@ export default function ScheduleView() {
   return (
     <div className="flex flex-col gap-6">
       {loading ? (
-        <div className="flex flex-col gap-3">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <div
-              key={i}
-              className="flex items-center justify-between gap-2 rounded-xl border border-border-subtle bg-muted-bg p-3"
-            >
-              <div className="flex flex-col gap-2">
-                <Skeleton className="h-4 w-36" />
-                <Skeleton className="h-3 w-28" />
-              </div>
-              <Skeleton className="h-6 w-16" />
-            </div>
-          ))}
+        <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border-subtle py-16 text-center text-muted-foreground">
+          <Scissors size={32} className="animate-spin text-black dark:text-brand" />
+          <p className="text-sm">Carregando...</p>
         </div>
       ) : error ? (
         <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border-subtle py-16 text-center text-red-500">

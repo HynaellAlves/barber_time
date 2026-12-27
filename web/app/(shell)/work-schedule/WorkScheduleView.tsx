@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Scissors } from "lucide-react";
 import { useMe } from "@/app/(shell)/contexts/MeContext";
 import { useToast } from "@/app/components/ToastProvider";
 import Badge from "@/app/components/Badge";
-import Skeleton from "@/app/components/Skeleton";
 import Table from "@/app/components/Table";
 import TableRow from "@/app/components/TableRow";
 import { InputSelect } from "@/app/components/Input";
@@ -108,20 +108,10 @@ export default function WorkScheduleView({ barbers }: { barbers: Barber[] }) {
       )}
 
       {loading && (
-        <Table variante="lista">
-          {WEEKDAYS.map((weekday) => (
-            <TableRow key={weekday}>
-              <div className="flex flex-col gap-2">
-                <Skeleton className="h-4 w-20" />
-                <Skeleton className="h-5 w-16" />
-              </div>
-              <div className="flex flex-col items-end gap-2">
-                <Skeleton className="h-4 w-24" />
-                <Skeleton className="h-3 w-28" />
-              </div>
-            </TableRow>
-          ))}
-        </Table>
+        <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border-subtle py-16 text-center text-muted-foreground">
+          <Scissors size={32} className="animate-spin text-black dark:text-brand" />
+          <p className="text-sm">Carregando...</p>
+        </div>
       )}
 
       {!loading && schedules && schedules.length > 0 && (
