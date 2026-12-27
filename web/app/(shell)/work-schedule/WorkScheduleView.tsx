@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Loader2, Pencil } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { useMe } from "@/app/(shell)/contexts/MeContext";
 import { useToast } from "@/app/components/ToastProvider";
 import Badge from "@/app/components/Badge";
@@ -23,7 +23,7 @@ type WorkSchedule = {
   slotIntervalMinutes: number;
 };
 
-const WEEKDAYS = ["DOM", "SEG", "TER", "QUA", "QUI", "SEX", "SAB"] as const;
+const WEEKDAYS = ["SEG", "TER", "QUA", "QUI", "SEX", "SAB", "DOM"] as const;
 
 const WEEKDAY_LABELS: Record<string, string> = {
   DOM: "Domingo",
@@ -159,7 +159,11 @@ function WorkScheduleRow({
   onEdit: () => void;
 }) {
   return (
-    <div className="flex items-center justify-between gap-2 rounded-xl border border-border-subtle bg-muted-bg p-3">
+    <button
+      type="button"
+      onClick={onEdit}
+      className="flex cursor-pointer items-center justify-between gap-2 rounded-xl border border-border-subtle bg-muted-bg p-3 text-left hover:border-brand"
+    >
       <div className="flex flex-col gap-1">
         <span className="text-sm font-bold text-foreground">{WEEKDAY_LABELS[weekday]}</span>
         <Badge variant={schedule.closed ? "neutral" : "success"} className="w-fit">
@@ -167,27 +171,16 @@ function WorkScheduleRow({
         </Badge>
       </div>
 
-      <div className="flex items-center gap-2">
-        {!schedule.closed && (
-          <div className="flex flex-col items-end">
-            <span className="text-sm font-medium text-foreground">
-              {toHHMM(schedule.startTime)} – {toHHMM(schedule.endTime)}
-            </span>
-            <span className="text-xs text-muted-foreground">
-              Intervalo: {schedule.slotIntervalMinutes} min
-            </span>
-          </div>
-        )}
-        <button
-          type="button"
-          onClick={onEdit}
-          aria-label={`Editar horário de ${WEEKDAY_LABELS[weekday]}`}
-          title="Editar horário"
-          className="cursor-pointer rounded-md p-1.5 text-muted-foreground hover:bg-border-subtle hover:text-brand"
-        >
-          <Pencil size={16} />
-        </button>
-      </div>
-    </div>
+      {!schedule.closed && (
+        <div className="flex flex-col items-end">
+          <span className="text-sm font-medium text-foreground">
+            {toHHMM(schedule.startTime)} – {toHHMM(schedule.endTime)}
+          </span>
+          <span className="text-xs text-muted-foreground">
+            Intervalo: {schedule.slotIntervalMinutes} min
+          </span>
+        </div>
+      )}
+    </button>
   );
 }

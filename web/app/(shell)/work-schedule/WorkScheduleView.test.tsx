@@ -47,7 +47,7 @@ describe("WorkScheduleView", () => {
     expect(await screen.findByText("Segunda-feira")).toBeInTheDocument();
     expect(screen.getByText("09:00 – 18:00")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "Editar horário de Segunda-feira" }));
+    await user.click(screen.getByText("Segunda-feira"));
 
     const input = await screen.findByDisplayValue("30");
     await user.clear(input);
