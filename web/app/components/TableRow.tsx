@@ -19,17 +19,30 @@ export default function TableRow({
 
     if (onClick) {
       return (
-        <button
-          type="button"
+        <div
+          role="button"
+          tabIndex={0}
           onClick={onClick}
-          className={`w-full cursor-pointer text-left transition-colors hover:border-brand ${classeCard}`}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              onClick();
+            }
+          }}
+          className={`group w-full cursor-pointer text-left transition-colors hover:border-brand hover:bg-brand ${classeCard}`}
         >
           {children}
-        </button>
+        </div>
       );
     }
 
-    return <div className={classeCard}>{children}</div>;
+    return (
+      <div
+        className={`group transition-colors hover:border-brand hover:bg-brand ${classeCard}`}
+      >
+        {children}
+      </div>
+    );
   }
 
   return (

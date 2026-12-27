@@ -11,7 +11,7 @@ import {
 } from "react-big-calendar";
 import dayjs from "dayjs";
 import "dayjs/locale/pt-br";
-import { CalendarDays, Table2, Trash2, Pencil, Phone, User, Clock, Scissors } from "lucide-react";
+import { CalendarDays, Table2, Trash2, Phone, User, Clock, Scissors } from "lucide-react";
 import { apiFetch } from "@/app/lib/apiFetch";
 import Modal from "@/app/components/Modal";
 import ConfirmModal from "@/app/components/ConfirmModal";
@@ -219,6 +219,9 @@ export default function ScheduleView() {
     if (selectedDayAppointments.length === 1 && selectedDayAppointments[0].id === id) {
       setSelectedDay(null);
     }
+    if (editingAppointment?.id === id) {
+      setEditingAppointment(null);
+    }
     setConfirmingId(null);
     setDeletingId(null);
     toast("Agendamento excluído com sucesso.", "success");
@@ -295,58 +298,37 @@ export default function ScheduleView() {
           ) : (
             <Table variante="lista">
               {sortedAppointments.map((a) => (
-                <TableRow key={a.id}>
+                <TableRow key={a.id} onClick={() => setEditingAppointment(a)}>
                   <div className="flex flex-col gap-1">
                     <span className="flex items-center gap-1 text-sm font-bold text-foreground">
-                      <User size={12} className="text-muted-foreground" />
+                      <User size={12} className="text-muted-foreground group-hover:text-foreground" />
                       {a.clientName}
                     </span>
                     <span className="flex items-center gap-1 text-sm font-medium text-foreground">
-                      <Phone size={12} className="text-muted-foreground" />
+                      <Phone size={12} className="text-muted-foreground group-hover:text-foreground" />
                       {formatPhone(a.clientPhone)}
                     </span>
                     {a.barber?.name && (
-                      <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                      <span className="flex items-center gap-1 text-xs text-muted-foreground group-hover:text-foreground">
                         <Scissors size={12} />
                         {a.barber.name}
                       </span>
                     )}
-                    <Badge variant="info" className="mt-1 w-fit font-mono">
+                    <Badge
+                      variant="info"
+                      className="mt-1 w-fit font-mono group-hover:bg-background group-hover:text-foreground"
+                    >
                       {a.lookupCode}
                     </Badge>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <div className="flex flex-col items-end">
-                      <span className="text-xs text-muted-foreground">
-                        {dayjs(toDisplayDate(a.startAt)).format("DD/MM/YYYY")}
-                      </span>
-                      <span className="flex items-center gap-1 text-sm font-medium text-foreground">
-                        <Clock size={12} className="text-muted-foreground" />
-                        {formatTime(toDisplayDate(a.startAt))} – {formatTime(toDisplayDate(a.endAt))}
-                      </span>
-                    </div>
-                    {canModify && (
-                      <button
-                        type="button"
-                        onClick={() => setEditingAppointment(a)}
-                        aria-label="Editar agendamento"
-                        title="Editar agendamento"
-                        className="cursor-pointer rounded-md p-1.5 text-muted-foreground hover:bg-border-subtle hover:text-brand"
-                      >
-                        <Pencil size={16} />
-                      </button>
-                    )}
-                    {canRemove && (
-                      <button
-                        type="button"
-                        onClick={() => setConfirmingId(a.id)}
-                        aria-label="Excluir agendamento"
-                        title="Excluir agendamento"
-                        className="cursor-pointer rounded-md p-1.5 text-muted-foreground hover:bg-border-subtle hover:text-red-500"
-                      >
-                        <Trash2 size={16} />
-                      </button>
-                    )}
+                  <div className="flex flex-col items-end">
+                    <span className="text-xs text-muted-foreground group-hover:text-foreground">
+                      {dayjs(toDisplayDate(a.startAt)).format("DD/MM/YYYY")}
+                    </span>
+                    <span className="flex items-center gap-1 text-sm font-medium text-foreground">
+                      <Clock size={12} className="text-muted-foreground group-hover:text-foreground" />
+                      {formatTime(toDisplayDate(a.startAt))} – {formatTime(toDisplayDate(a.endAt))}
+                    </span>
                   </div>
                 </TableRow>
               ))}
@@ -366,58 +348,39 @@ export default function ScheduleView() {
             ) : (
               <Table variante="lista">
                 {selectedDayAppointments.map((a) => (
-                  <TableRow key={a.id} className="flex flex-col gap-2">
+                  <TableRow
+                    key={a.id}
+                    className="flex flex-col gap-2"
+                    onClick={() => setEditingAppointment(a)}
+                  >
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex flex-col gap-1">
                         <span className="flex items-center gap-1 text-sm font-bold text-foreground">
-                          <User size={12} className="text-muted-foreground" />
+                          <User size={12} className="text-muted-foreground group-hover:text-foreground" />
                           {a.clientName}
                         </span>
                         <span className="flex items-center gap-1 text-sm font-medium text-foreground">
-                          <Phone size={12} className="text-muted-foreground" />
+                          <Phone size={12} className="text-muted-foreground group-hover:text-foreground" />
                           {formatPhone(a.clientPhone)}
                         </span>
                         {a.barber?.name && (
-                          <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                          <span className="flex items-center gap-1 text-xs text-muted-foreground group-hover:text-foreground">
                             <Scissors size={12} />
                             {a.barber.name}
                           </span>
                         )}
                       </div>
                       <span className="flex items-center gap-1 text-sm font-medium text-foreground">
-                        <Clock size={12} className="text-muted-foreground" />
+                        <Clock size={12} className="text-muted-foreground group-hover:text-foreground" />
                         {formatTime(toDisplayDate(a.startAt))}
                       </span>
                     </div>
-                    <div className="flex items-center justify-between gap-2">
-                      <Badge variant="info" className="mt-1 w-fit font-mono">
-                        {a.lookupCode}
-                      </Badge>
-                      <div className="flex items-center gap-1">
-                        {canModify && (
-                          <button
-                            type="button"
-                            onClick={() => setEditingAppointment(a)}
-                            aria-label="Editar agendamento"
-                            title="Editar agendamento"
-                            className="cursor-pointer rounded-md p-1.5 text-muted-foreground hover:bg-border-subtle hover:text-brand"
-                          >
-                            <Pencil size={16} />
-                          </button>
-                        )}
-                        {canRemove && (
-                          <button
-                            type="button"
-                            onClick={() => setConfirmingId(a.id)}
-                            aria-label="Excluir agendamento"
-                            title="Excluir agendamento"
-                            className="cursor-pointer rounded-md p-1.5 text-muted-foreground hover:bg-border-subtle hover:text-red-500"
-                          >
-                            <Trash2 size={16} />
-                          </button>
-                        )}
-                      </div>
-                    </div>
+                    <Badge
+                      variant="info"
+                      className="mt-1 w-fit font-mono group-hover:bg-background group-hover:text-foreground"
+                    >
+                      {a.lookupCode}
+                    </Badge>
                   </TableRow>
                 ))}
               </Table>
@@ -440,12 +403,15 @@ export default function ScheduleView() {
       {editingAppointment && (
         <AppointmentDetailModal
           appointment={editingAppointment}
+          canEdit={canModify}
+          canDelete={canRemove}
           onClose={() => setEditingAppointment(null)}
           onSaved={(updated) =>
             setAppointments((prev) =>
               prev.map((a) => (a.id === updated.id ? { ...a, ...updated } : a)),
             )
           }
+          onRequestDelete={() => setConfirmingId(editingAppointment.id)}
         />
       )}
     </div>

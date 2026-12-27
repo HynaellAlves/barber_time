@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { CalendarClock, X, Check, Search } from "lucide-react";
+import { CalendarClock, Phone, Mail, Clock, Pencil, Trash2, X, Check, Search } from "lucide-react";
 import Modal from "@/app/components/Modal";
 import Button from "@/app/components/Button";
 import { InputTexto, InputTelefone, InputEmail, InputData } from "@/app/components/Input";
 import TimeSlotGrid, { type TimeSlot } from "@/app/components/TimeSlotGrid";
 import { useToast } from "@/app/components/ToastProvider";
 import { apiFetch } from "@/app/lib/apiFetch";
+import { formatPhone } from "@/app/lib/formatters/number";
 
 type Appointment = {
   id: string;
@@ -35,14 +36,25 @@ function dataUTC(iso: string): string {
   return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
 }
 
+function horaUTC(iso: string): string {
+  const d = new Date(iso);
+  return `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
+}
+
 export default function AppointmentDetailModal({
   appointment,
+  canEdit,
+  canDelete,
   onClose,
   onSaved,
+  onRequestDelete,
 }: {
   appointment: Appointment;
+  canEdit: boolean;
+  canDelete: boolean;
   onClose: () => void;
   onSaved: (updated: Appointment) => void;
+  onRequestDelete: () => void;
 }) {
   const { toast } = useToast();
   const originalDate = dataUTC(appointment.startAt);
@@ -50,6 +62,7 @@ export default function AppointmentDetailModal({
     (new Date(appointment.endAt).getTime() - new Date(appointment.startAt).getTime()) / 60000,
   );
 
+  const [editing, setEditing] = useState(false);
   const [date, setDate] = useState(originalDate);
   const [slots, setSlots] = useState<TimeSlot[]>([]);
   const [slot, setSlot] = useState<TimeSlot | null>({
@@ -62,6 +75,17 @@ export default function AppointmentDetailModal({
   const [clientEmail, setClientEmail] = useState(appointment.clientEmail);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+
+  function cancelarEdicao() {
+    setDate(originalDate);
+    setSlots([]);
+    setSlot({ startAt: appointment.startAt, endAt: appointment.endAt });
+    setClientName(appointment.clientName);
+    setClientPhone(appointment.clientPhone);
+    setClientEmail(appointment.clientEmail);
+    setError("");
+    setEditing(false);
+  }
 
   async function buscarHorarios() {
     setError("");
@@ -134,6 +158,41 @@ export default function AppointmentDetailModal({
     onClose();
   }
 
+  if (!editing) {
+    return (
+      <Modal variante="detalhe" onClose={onClose}>
+        <Modal.Cabecalho title="Agendamento" icon={CalendarClock} />
+
+        <Modal.Corpo>
+          <Modal.Secao label="Nome">{appointment.clientName}</Modal.Secao>
+          <Modal.Secao label="Telefone" icon={Phone}>
+            {formatPhone(appointment.clientPhone)}
+          </Modal.Secao>
+          <Modal.Secao label="E-mail" icon={Mail}>
+            {appointment.clientEmail}
+          </Modal.Secao>
+          <Modal.Secao label="Data e horário" icon={Clock}>
+            {originalDate.split("-").reverse().join("/")} · {horaUTC(appointment.startAt)} –{" "}
+            {horaUTC(appointment.endAt)}
+          </Modal.Secao>
+        </Modal.Corpo>
+
+        <Modal.Rodape>
+          {canEdit && (
+            <Button variant="ghost" icon={Pencil} onClick={() => setEditing(true)}>
+              Editar
+            </Button>
+          )}
+          {canDelete && (
+            <Button variant="danger" icon={Trash2} onClick={onRequestDelete}>
+              Excluir
+            </Button>
+          )}
+        </Modal.Rodape>
+      </Modal>
+    );
+  }
+
   return (
     <Modal variante="editContent" onClose={onClose}>
       <Modal.Cabecalho title="Editar agendamento" icon={CalendarClock} />
@@ -181,7 +240,7 @@ export default function AppointmentDetailModal({
             type="button"
             variant="ghost"
             icon={X}
-            onClick={onClose}
+            onClick={cancelarEdicao}
             disabled={saving}
             className="font-semibold"
           >

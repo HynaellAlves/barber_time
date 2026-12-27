@@ -192,9 +192,8 @@ describe("ScheduleView", () => {
 
     await waitFor(() => expect(container.querySelector(".rbc-now")).not.toBeNull());
     fireEvent.click(screen.getByLabelText("Tabela"));
-    await screen.findByText("Hynaell Alves");
-
-    await user.click(screen.getByLabelText("Excluir agendamento"));
+    await user.click(await screen.findByText("Hynaell Alves"));
+    await user.click(screen.getByRole("button", { name: "Excluir" }));
     expect(screen.getByText(/Excluir este agendamento permanentemente/)).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Confirmar" }));
@@ -230,8 +229,8 @@ describe("ScheduleView", () => {
     await waitFor(() => expect(container.querySelector(".rbc-now")).not.toBeNull());
     clickOnTodayCell(container);
 
-    await screen.findByText("Hynaell Alves");
-    await user.click(screen.getByLabelText("Excluir agendamento"));
+    await user.click(await screen.findByText("Hynaell Alves"));
+    await user.click(screen.getByRole("button", { name: "Excluir" }));
     await user.click(screen.getByRole("button", { name: "Confirmar" }));
 
     await waitFor(() =>

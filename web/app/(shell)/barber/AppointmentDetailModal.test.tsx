@@ -32,17 +32,52 @@ const appointment = {
 };
 
 describe("AppointmentDetailModal", () => {
-  it("nao faz request quando nada muda, so fecha o modal", async () => {
+  it("abre em modo de exibicao e so fecha ao salvar sem mudancas", async () => {
     const onClose = vi.fn();
     const onSaved = vi.fn();
+    const onRequestDelete = vi.fn();
     const { default: AppointmentDetailModal } = await import("./AppointmentDetailModal");
 
-    render(<AppointmentDetailModal appointment={appointment} onClose={onClose} onSaved={onSaved} />);
+    render(
+      <AppointmentDetailModal
+        appointment={appointment}
+        canEdit
+        canDelete
+        onClose={onClose}
+        onSaved={onSaved}
+        onRequestDelete={onRequestDelete}
+      />,
+    );
 
+    expect(screen.getByText("Cliente Teste")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Nome")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Editar" }));
     fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
 
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     expect(apiFetchMock).not.toHaveBeenCalled();
+  });
+
+  it("pede confirmacao de exclusao ao clicar em Excluir", async () => {
+    const onClose = vi.fn();
+    const onSaved = vi.fn();
+    const onRequestDelete = vi.fn();
+    const { default: AppointmentDetailModal } = await import("./AppointmentDetailModal");
+
+    render(
+      <AppointmentDetailModal
+        appointment={appointment}
+        canEdit
+        canDelete
+        onClose={onClose}
+        onSaved={onSaved}
+        onRequestDelete={onRequestDelete}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Excluir" }));
+    expect(onRequestDelete).toHaveBeenCalled();
   });
 
   it("ao mudar so o nome, envia so clientName no payload", async () => {
@@ -51,8 +86,18 @@ describe("AppointmentDetailModal", () => {
     apiFetchMock.mockResolvedValue({ ok: true, json: async () => ({ id: "appt-1" }) });
 
     const { default: AppointmentDetailModal } = await import("./AppointmentDetailModal");
-    render(<AppointmentDetailModal appointment={appointment} onClose={onClose} onSaved={onSaved} />);
+    render(
+      <AppointmentDetailModal
+        appointment={appointment}
+        canEdit
+        canDelete
+        onClose={onClose}
+        onSaved={onSaved}
+        onRequestDelete={vi.fn()}
+      />,
+    );
 
+    fireEvent.click(screen.getByRole("button", { name: "Editar" }));
     fireEvent.change(screen.getByLabelText("Nome"), { target: { value: "Novo Nome" } });
     fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
 
@@ -73,8 +118,18 @@ describe("AppointmentDetailModal", () => {
     vi.stubGlobal("fetch", globalFetchMock);
 
     const { default: AppointmentDetailModal } = await import("./AppointmentDetailModal");
-    render(<AppointmentDetailModal appointment={appointment} onClose={onClose} onSaved={onSaved} />);
+    render(
+      <AppointmentDetailModal
+        appointment={appointment}
+        canEdit
+        canDelete
+        onClose={onClose}
+        onSaved={onSaved}
+        onRequestDelete={vi.fn()}
+      />,
+    );
 
+    fireEvent.click(screen.getByRole("button", { name: "Editar" }));
     fireEvent.change(screen.getByLabelText("Data"), { target: { value: "2026-12-22" } });
     fireEvent.click(screen.getByRole("button", { name: "Ver horários" }));
 
