@@ -7,6 +7,7 @@ import { useBarbershops } from "@/app/(shell)/contexts/BarbershopsContext";
 import { NAV_ITEMS } from "@/app/navItems";
 import PageHeader from "@/app/components/PageHeader";
 import StatCard from "@/app/components/StatCard";
+import CardGrid from "@/app/components/CardGrid";
 
 export default function PainelInicial() {
   const me = useMe();
@@ -25,7 +26,7 @@ export default function PainelInicial() {
         description="Escolha uma tela para começar."
       />
 
-      <div className="grid grid-cols-1 gap-4 min-[950px]:grid-cols-3">
+      <CardGrid>
         {barbershopsData && (
           <StatCard
             icon={Store}
@@ -34,16 +35,16 @@ export default function PainelInicial() {
             description="Unidades cadastradas na plataforma."
           />
         )}
-      </div>
+      </CardGrid>
 
-      <div className="grid grid-cols-[repeat(auto-fit,13rem)] justify-start gap-3 py-8">
+      <CardGrid>
         {items.map((item) => {
           const Icon = item.icon;
           return (
             <Link
               key={item.href}
               href={item.href}
-              className="group flex aspect-square w-48 flex-col items-center justify-center gap-3 rounded-2xl border border-border-subtle bg-muted-bg p-5 text-center text-muted-foreground shadow-sm transition-colors hover:border-brand hover:bg-brand hover:text-surface sm:w-52"
+              className="group flex w-full flex-col items-center justify-center gap-3 rounded-2xl border border-border-subtle bg-muted-bg p-5 text-center text-muted-foreground shadow-sm transition-colors hover:border-brand hover:bg-brand hover:text-surface sm:h-48"
             >
               <Icon size={36} />
               <span className="text-base font-semibold text-foreground group-hover:text-surface">{item.label}</span>
@@ -53,7 +54,7 @@ export default function PainelInicial() {
             </Link>
           );
         })}
-      </div>
+      </CardGrid>
     </div>
   );
 }

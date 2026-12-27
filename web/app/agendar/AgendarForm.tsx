@@ -199,7 +199,7 @@ function AgendarFormInner() {
   }, []);
 
   return (
-    <div className="relative w-full max-w-md rounded-2xl border border-border-subtle bg-background/90 p-10 shadow-2xl backdrop-blur-xl">
+    <div className="relative flex h-[640px] w-full max-w-md flex-col overflow-y-auto rounded-2xl border border-border-subtle bg-background/90 p-10 shadow-2xl backdrop-blur-xl">
       {loading && (
         <div
           role="status"
