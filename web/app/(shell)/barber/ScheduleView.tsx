@@ -300,16 +300,16 @@ export default function ScheduleView() {
               {sortedAppointments.map((a) => (
                 <TableRow key={a.id} onClick={() => setEditingAppointment(a)}>
                   <div className="flex flex-col gap-1">
-                    <span className="flex items-center gap-1 text-sm font-bold text-foreground">
-                      <User size={12} className="text-muted-foreground group-hover:text-foreground" />
+                    <span className="flex items-center gap-1 text-sm font-bold text-foreground group-hover:text-surface">
+                      <User size={12} className="text-muted-foreground group-hover:text-surface" />
                       {a.clientName}
                     </span>
-                    <span className="flex items-center gap-1 text-sm font-medium text-foreground">
-                      <Phone size={12} className="text-muted-foreground group-hover:text-foreground" />
+                    <span className="flex items-center gap-1 text-sm font-medium text-foreground group-hover:text-surface">
+                      <Phone size={12} className="text-muted-foreground group-hover:text-surface" />
                       {formatPhone(a.clientPhone)}
                     </span>
                     {a.barber?.name && (
-                      <span className="flex items-center gap-1 text-xs text-muted-foreground group-hover:text-foreground">
+                      <span className="flex items-center gap-1 text-xs text-muted-foreground group-hover:text-surface">
                         <Scissors size={12} />
                         {a.barber.name}
                       </span>
@@ -322,11 +322,11 @@ export default function ScheduleView() {
                     </Badge>
                   </div>
                   <div className="flex flex-col items-end">
-                    <span className="text-xs text-muted-foreground group-hover:text-foreground">
+                    <span className="text-xs text-muted-foreground group-hover:text-surface">
                       {dayjs(toDisplayDate(a.startAt)).format("DD/MM/YYYY")}
                     </span>
-                    <span className="flex items-center gap-1 text-sm font-medium text-foreground">
-                      <Clock size={12} className="text-muted-foreground group-hover:text-foreground" />
+                    <span className="flex items-center gap-1 text-sm font-medium text-foreground group-hover:text-surface">
+                      <Clock size={12} className="text-muted-foreground group-hover:text-surface" />
                       {formatTime(toDisplayDate(a.startAt))} – {formatTime(toDisplayDate(a.endAt))}
                     </span>
                   </div>
@@ -355,23 +355,23 @@ export default function ScheduleView() {
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex flex-col gap-1">
-                        <span className="flex items-center gap-1 text-sm font-bold text-foreground">
-                          <User size={12} className="text-muted-foreground group-hover:text-foreground" />
+                        <span className="flex items-center gap-1 text-sm font-bold text-foreground group-hover:text-surface">
+                          <User size={12} className="text-muted-foreground group-hover:text-surface" />
                           {a.clientName}
                         </span>
-                        <span className="flex items-center gap-1 text-sm font-medium text-foreground">
-                          <Phone size={12} className="text-muted-foreground group-hover:text-foreground" />
+                        <span className="flex items-center gap-1 text-sm font-medium text-foreground group-hover:text-surface">
+                          <Phone size={12} className="text-muted-foreground group-hover:text-surface" />
                           {formatPhone(a.clientPhone)}
                         </span>
                         {a.barber?.name && (
-                          <span className="flex items-center gap-1 text-xs text-muted-foreground group-hover:text-foreground">
+                          <span className="flex items-center gap-1 text-xs text-muted-foreground group-hover:text-surface">
                             <Scissors size={12} />
                             {a.barber.name}
                           </span>
                         )}
                       </div>
-                      <span className="flex items-center gap-1 text-sm font-medium text-foreground">
-                        <Clock size={12} className="text-muted-foreground group-hover:text-foreground" />
+                      <span className="flex items-center gap-1 text-sm font-medium text-foreground group-hover:text-surface">
+                        <Clock size={12} className="text-muted-foreground group-hover:text-surface" />
                         {formatTime(toDisplayDate(a.startAt))}
                       </span>
                     </div>

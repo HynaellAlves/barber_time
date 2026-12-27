@@ -33,15 +33,13 @@ function NavButton({
         className={`flex h-12 w-12 items-center justify-center rounded-full shadow-xl ring-1 transition-colors ${
           active
             ? "bg-brand text-surface ring-brand"
-            : "bg-background text-muted-foreground ring-border-subtle hover:bg-brand hover:text-surface hover:ring-brand"
+            : "bg-muted-bg text-muted-foreground ring-border-subtle hover:bg-brand hover:text-surface hover:ring-brand"
         }`}
       >
         <Icon size={20} />
       </span>
       <span
-        className={`w-12 text-center text-[10px] font-medium leading-tight transition-colors ${
-          active ? "text-foreground" : "text-muted-foreground"
-        }`}
+        className="w-12 text-center text-[10px] font-medium leading-tight text-foreground"
       >
         {tab.label}
       </span>
@@ -183,7 +181,7 @@ export default function ShellChrome({
               <button
                 onClick={() => setNavMobileAberto((v) => !v)}
                 aria-label="Menu"
-                className="flex h-12 w-12 cursor-pointer items-center justify-center rounded-full bg-background text-muted-foreground shadow-xl ring-1 ring-border-subtle hover:bg-brand hover:text-surface hover:ring-brand"
+                className="flex h-12 w-12 cursor-pointer items-center justify-center rounded-full bg-muted-bg text-muted-foreground shadow-xl ring-1 ring-border-subtle hover:bg-brand hover:text-surface hover:ring-brand"
               >
                 <Menu size={20} />
               </button>

@@ -163,7 +163,7 @@ function WorkScheduleRow({
   return (
     <TableRow onClick={onEdit}>
       <div className="flex flex-col gap-1">
-        <span className="text-sm font-bold text-foreground">{WEEKDAY_LABELS[weekday]}</span>
+        <span className="text-sm font-bold text-foreground group-hover:text-surface">{WEEKDAY_LABELS[weekday]}</span>
         <Badge
           variant={schedule.closed ? "neutral" : "success"}
           className="w-fit group-hover:bg-background group-hover:text-foreground"
@@ -174,10 +174,10 @@ function WorkScheduleRow({
 
       {!schedule.closed && (
         <div className="flex flex-col items-end">
-          <span className="text-sm font-medium text-foreground">
+          <span className="text-sm font-medium text-foreground group-hover:text-surface">
             {toHHMM(schedule.startTime)} – {toHHMM(schedule.endTime)}
           </span>
-          <span className="text-xs text-muted-foreground group-hover:text-foreground">
+          <span className="text-xs text-muted-foreground group-hover:text-surface">
             Intervalo: {schedule.slotIntervalMinutes} min
           </span>
         </div>
