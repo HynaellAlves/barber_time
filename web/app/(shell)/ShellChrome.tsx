@@ -3,22 +3,22 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Scissors, User, LogOut, Sun, Moon, MoreHorizontal } from "lucide-react";
+import { Scissors, User, LogOut, Sun, Moon, Menu } from "lucide-react";
 import { useMe } from "@/app/(shell)/contexts/MeContext";
 import Button from "@/app/components/Button";
 import { NAV_ITEMS as TABS, type NavItem } from "@/app/navItems";
 import { apiFetch } from "@/app/lib/apiFetch";
 
-const ITENS_VISIVEIS_MOBILE = 4;
-
 function NavButton({
   tab,
   active,
   className = "",
+  onClick,
 }: {
   tab: NavItem;
   active: boolean;
   className?: string;
+  onClick?: () => void;
 }) {
   const Icon = tab.icon;
   return (
@@ -26,7 +26,8 @@ function NavButton({
       href={tab.href}
       title={tab.label}
       aria-label={tab.label}
-      className={`flex h-12 w-12 cursor-pointer items-center justify-center rounded-full shadow-xl ring-1 transition-colors ${
+      onClick={onClick}
+      className={`flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-full shadow-xl ring-1 transition-colors ${
         active
           ? "bg-brand text-surface ring-brand"
           : "bg-background text-muted-foreground ring-border-subtle hover:bg-brand hover:text-surface hover:ring-brand"
@@ -46,11 +47,11 @@ export default function ShellChrome({
   const pathname = usePathname();
   const router = useRouter();
   const [menuAberto, setMenuAberto] = useState(false);
-  const [maisAberto, setMaisAberto] = useState(false);
+  const [navMobileAberto, setNavMobileAberto] = useState(false);
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const [saindo, setSaindo] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
-  const maisRef = useRef<HTMLDivElement>(null);
+  const navMobileRef = useRef<HTMLDivElement>(null);
 
   async function handleLogout() {
     setSaindo(true);
@@ -80,8 +81,8 @@ export default function ShellChrome({
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
         setMenuAberto(false);
       }
-      if (maisRef.current && !maisRef.current.contains(e.target as Node)) {
-        setMaisAberto(false);
+      if (navMobileRef.current && !navMobileRef.current.contains(e.target as Node)) {
+        setNavMobileAberto(false);
       }
     }
     document.addEventListener("mousedown", handleClickFora);
@@ -152,60 +153,37 @@ export default function ShellChrome({
           const required = Array.isArray(tab.permission) ? tab.permission : [tab.permission];
           return required.some((permission) => me?.permissions.includes(permission));
         });
-        const tabsVisiveis = tabsPermitidos.slice(0, ITENS_VISIVEIS_MOBILE);
-        const tabsOverflow = tabsPermitidos.slice(ITENS_VISIVEIS_MOBILE);
-
         return (
-          <div className="fixed inset-x-0 bottom-6 z-50 flex justify-center gap-3 sm:left-6 sm:top-24 sm:inset-x-auto sm:bottom-auto sm:flex-col">
-            {tabsVisiveis.map((tab) => (
-              <NavButton key={tab.href} tab={tab} active={pathname === tab.href} />
-            ))}
+          <>
+            <div ref={navMobileRef} className="fixed right-6 bottom-6 z-50 sm:hidden">
+              {navMobileAberto && (
+                <div className="absolute right-0 bottom-14 flex max-h-[calc(100dvh-10rem)] flex-col items-end gap-3 overflow-y-auto px-1 py-1">
+                  {tabsPermitidos.map((tab) => (
+                    <NavButton
+                      key={tab.href}
+                      tab={tab}
+                      active={pathname === tab.href}
+                      onClick={() => setNavMobileAberto(false)}
+                    />
+                  ))}
+                </div>
+              )}
 
-            {tabsOverflow.length > 0 && (
-              <div ref={maisRef} className="relative sm:hidden">
-                <button
-                  onClick={() => setMaisAberto((v) => !v)}
-                  aria-label="Mais opções"
-                  className="flex h-12 w-12 cursor-pointer items-center justify-center rounded-full bg-background text-muted-foreground shadow-xl ring-1 ring-border-subtle hover:bg-brand hover:text-surface hover:ring-brand"
-                >
-                  <MoreHorizontal size={20} />
-                </button>
+              <button
+                onClick={() => setNavMobileAberto((v) => !v)}
+                aria-label="Menu"
+                className="flex h-12 w-12 cursor-pointer items-center justify-center rounded-full bg-background text-muted-foreground shadow-xl ring-1 ring-border-subtle hover:bg-brand hover:text-surface hover:ring-brand"
+              >
+                <Menu size={20} />
+              </button>
+            </div>
 
-                {maisAberto && (
-                  <div className="absolute bottom-14 left-1/2 w-56 -translate-x-1/2 rounded-md border border-border-subtle bg-background p-1 shadow-xl">
-                    {tabsOverflow.map((tab) => {
-                      const Icon = tab.icon;
-                      const active = pathname === tab.href;
-                      return (
-                        <Link
-                          key={tab.href}
-                          href={tab.href}
-                          onClick={() => setMaisAberto(false)}
-                          className={`flex items-center gap-2 rounded-md px-3 py-2 text-sm ${
-                            active
-                              ? "bg-brand text-surface"
-                              : "text-muted-foreground hover:bg-muted-bg hover:text-foreground"
-                          }`}
-                        >
-                          <Icon size={16} />
-                          {tab.label}
-                        </Link>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-            )}
-
-            {tabsOverflow.map((tab) => (
-              <NavButton
-                key={tab.href}
-                tab={tab}
-                active={pathname === tab.href}
-                className="hidden sm:flex"
-              />
-            ))}
-          </div>
+            <div className="fixed top-24 bottom-6 left-6 z-50 hidden max-h-[calc(100vh-7.5rem)] flex-col gap-3 overflow-y-auto px-1 py-1 sm:flex">
+              {tabsPermitidos.map((tab) => (
+                <NavButton key={tab.href} tab={tab} active={pathname === tab.href} />
+              ))}
+            </div>
+          </>
         );
       })()}
     </div>

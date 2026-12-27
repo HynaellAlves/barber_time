@@ -23,25 +23,21 @@ function navItem(href: string, label: string, icon: typeof Home): NavItem {
   return { href, label, description: label, icon, permission: null };
 }
 
-const QUATRO_ITENS: NavItem[] = [
+const ITENS: NavItem[] = [
   navItem("/admin", "Visão geral", Home),
   navItem("/admin/barbershops", "Barbearias", Store),
   navItem("/admin/users", "Usuários", Users),
   navItem("/services", "Serviços", Scissors),
+  navItem("/work-schedule", "Horário", Clock),
 ];
-
-const CINCO_ITENS: NavItem[] = [...QUATRO_ITENS, navItem("/work-schedule", "Horário", Clock)];
-
-let itensMockados: NavItem[] = CINCO_ITENS;
 
 vi.mock("@/app/navItems", () => ({
   get NAV_ITEMS() {
-    return itensMockados;
+    return ITENS;
   },
 }));
 
 beforeEach(() => {
-  itensMockados = CINCO_ITENS;
   meMock.mockReturnValue({
     name: "Ana",
     email: "ana@exemplo.com",
@@ -63,71 +59,62 @@ async function renderShell() {
   );
 }
 
+function menuMobileContainer() {
+  return screen.getByLabelText("Menu").parentElement as HTMLElement;
+}
+
 describe("ShellChrome - navegação flutuante", () => {
-  it("com 4 itens permitidos: nenhum botao Mais aparece", async () => {
-    itensMockados = QUATRO_ITENS;
-
+  it("menu mobile começa fechado: só o botão de menu aparece nele", async () => {
     await renderShell();
 
-    expect(screen.queryByLabelText("Mais opções")).not.toBeInTheDocument();
-    expect(screen.getByLabelText("Visão geral")).toBeInTheDocument();
-    expect(screen.getByLabelText("Barbearias")).toBeInTheDocument();
-    expect(screen.getByLabelText("Usuários")).toBeInTheDocument();
-    expect(screen.getByLabelText("Serviços")).toBeInTheDocument();
+    const container = menuMobileContainer();
+    expect(screen.getByLabelText("Menu")).toBeInTheDocument();
+    for (const item of ITENS) {
+      expect(within(container).queryByLabelText(item.label)).not.toBeInTheDocument();
+    }
   });
 
-  it("com 5 itens permitidos: 4 visiveis direto, 1 atras do botao Mais", async () => {
+  it("clicar no menu abre todos os itens empilhados", async () => {
     await renderShell();
 
-    expect(screen.getByLabelText("Visão geral")).toBeInTheDocument();
-    expect(screen.getByLabelText("Barbearias")).toBeInTheDocument();
-    expect(screen.getByLabelText("Usuários")).toBeInTheDocument();
-    expect(screen.getByLabelText("Serviços")).toBeInTheDocument();
+    await userEvent.click(screen.getByLabelText("Menu"));
 
-    const botaoMais = screen.getByLabelText("Mais opções");
-    expect(botaoMais).toBeInTheDocument();
-
-    await userEvent.click(botaoMais);
-
-    const dropdown = botaoMais.parentElement as HTMLElement;
-    expect(within(dropdown).getByRole("link", { name: /Horário/ })).toHaveAttribute(
-      "href",
-      "/work-schedule",
-    );
+    const container = menuMobileContainer();
+    for (const item of ITENS) {
+      expect(within(container).getByLabelText(item.label)).toBeInTheDocument();
+    }
   });
 
-  it("clicar em um item do Mais fecha o dropdown", async () => {
+  it("clicar em um item do menu fecha a lista", async () => {
     await renderShell();
 
-    const botaoMais = screen.getByLabelText("Mais opções");
-    await userEvent.click(botaoMais);
+    await userEvent.click(screen.getByLabelText("Menu"));
 
-    const dropdown = botaoMais.parentElement as HTMLElement;
-    const link = within(dropdown).getByRole("link", { name: /Horário/ });
-    await userEvent.click(link);
+    const container = menuMobileContainer();
+    await userEvent.click(within(container).getByLabelText("Horário"));
 
-    expect(screen.queryByText("Horário")).not.toBeInTheDocument();
+    expect(within(container).queryByLabelText("Horário")).not.toBeInTheDocument();
   });
 
-  it("clique fora do Mais fecha o dropdown sem afetar o menu de conta", async () => {
+  it("clique fora do menu fecha a lista sem afetar o menu de conta", async () => {
     await renderShell();
 
-    const botaoMais = screen.getByLabelText("Mais opções");
-    await userEvent.click(botaoMais);
-    expect(screen.getByText("Horário")).toBeInTheDocument();
+    await userEvent.click(screen.getByLabelText("Menu"));
+    const container = menuMobileContainer();
+    expect(within(container).getByLabelText("Horário")).toBeInTheDocument();
 
     await userEvent.click(document.body);
 
-    expect(screen.queryByText("Horário")).not.toBeInTheDocument();
+    expect(within(container).queryByLabelText("Horário")).not.toBeInTheDocument();
   });
 
-  it("clique dentro do dropdown Mais fecha o menu de conta aberto (clique fora dele)", async () => {
+  it("clique dentro do menu de navegação fecha o menu de conta aberto (clique fora dele)", async () => {
     await renderShell();
 
     await userEvent.click(screen.getByLabelText("Conta"));
     expect(screen.getByText("Sair da conta")).toBeInTheDocument();
 
-    await userEvent.click(screen.getByLabelText("Mais opções"));
+    await userEvent.click(screen.getByLabelText("Menu"));
     expect(screen.queryByText("Sair da conta")).not.toBeInTheDocument();
   });
 });
