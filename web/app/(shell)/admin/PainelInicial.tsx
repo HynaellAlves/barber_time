@@ -26,7 +26,7 @@ export default function PainelInicial() {
         description="Escolha uma tela para começar."
       />
 
-      <CardGrid>
+      <CardGrid densidade="esparsa">
         {barbershopsData && (
           <StatCard
             icon={Store}
