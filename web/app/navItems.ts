@@ -11,7 +11,7 @@ export type NavItem = {
 export const NAV_ITEMS: NavItem[] = [
   {
     href: "/admin",
-    label: "Visão geral",
+    label: "Início",
     description: "Painel inicial do sistema.",
     icon: LayoutDashboard,
     permission: null,
@@ -32,7 +32,7 @@ export const NAV_ITEMS: NavItem[] = [
   },
   {
     href: "/work-schedule",
-    label: "Horário de trabalho",
+    label: "Expediente",
     description: "Cadastre o expediente semanal dos barbeiros.",
     icon: Clock,
     permission: ["schedules.readall", "schedules.readown"],
