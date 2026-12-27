@@ -16,6 +16,7 @@ import { apiFetch } from "@/app/lib/apiFetch";
 import Modal from "@/app/components/Modal";
 import ConfirmModal from "@/app/components/ConfirmModal";
 import Badge from "@/app/components/Badge";
+import Skeleton from "@/app/components/Skeleton";
 import Table from "@/app/components/Table";
 import TableRow from "@/app/components/TableRow";
 import { useMe } from "@/app/(shell)/contexts/MeContext";
@@ -107,9 +108,25 @@ function dayKey(date: Date): string {
   return dayjs(date).format("YYYY-MM-DD");
 }
 
-function DayCellWrapper({ children, count }: DateCellWrapperProps & { count: number }) {
+function DayCellWrapper({
+  children,
+  value,
+  count,
+  onSelectDay,
+}: DateCellWrapperProps & { count: number; onSelectDay: (date: Date) => void }) {
   return (
-    <div className="day-cell-wrapper relative flex-1">
+    <div
+      role="button"
+      tabIndex={0}
+      onClick={() => onSelectDay(value)}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onSelectDay(value);
+        }
+      }}
+      className="day-cell-wrapper relative flex-1 cursor-pointer"
+    >
       {children}
       {count > 0 && (
         <span className="absolute top-3 right-3 h-2.5 w-2.5 rounded-full bg-[var(--color-brand-stronger)]" />
@@ -230,8 +247,19 @@ export default function ScheduleView() {
   return (
     <div className="flex flex-col gap-6">
       {loading ? (
-        <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border-subtle py-16 text-center text-muted-foreground">
-          <p className="text-sm">Carregando agendamentos...</p>
+        <div className="flex flex-col gap-3">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div
+              key={i}
+              className="flex items-center justify-between gap-2 rounded-xl border border-border-subtle bg-muted-bg p-3"
+            >
+              <div className="flex flex-col gap-2">
+                <Skeleton className="h-4 w-36" />
+                <Skeleton className="h-3 w-28" />
+              </div>
+              <Skeleton className="h-6 w-16" />
+            </div>
+          ))}
         </div>
       ) : error ? (
         <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border-subtle py-16 text-center text-red-500">
@@ -290,7 +318,11 @@ export default function ScheduleView() {
                 components={{
                   toolbar: CalendarToolbar,
                   dateCellWrapper: (props: DateCellWrapperProps) => (
-                    <DayCellWrapper {...props} count={countsByDay.get(dayKey(props.value)) ?? 0} />
+                    <DayCellWrapper
+                      {...props}
+                      count={countsByDay.get(dayKey(props.value)) ?? 0}
+                      onSelectDay={setSelectedDay}
+                    />
                   ),
                 }}
               />

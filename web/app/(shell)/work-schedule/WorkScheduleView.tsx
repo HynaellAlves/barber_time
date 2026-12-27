@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Loader2 } from "lucide-react";
 import { useMe } from "@/app/(shell)/contexts/MeContext";
 import { useToast } from "@/app/components/ToastProvider";
 import Badge from "@/app/components/Badge";
+import Skeleton from "@/app/components/Skeleton";
 import Table from "@/app/components/Table";
 import TableRow from "@/app/components/TableRow";
 import { InputSelect } from "@/app/components/Input";
@@ -108,10 +108,20 @@ export default function WorkScheduleView({ barbers }: { barbers: Barber[] }) {
       )}
 
       {loading && (
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Loader2 size={16} className="animate-spin" />
-          Carregando...
-        </div>
+        <Table variante="lista">
+          {WEEKDAYS.map((weekday) => (
+            <TableRow key={weekday}>
+              <div className="flex flex-col gap-2">
+                <Skeleton className="h-4 w-20" />
+                <Skeleton className="h-5 w-16" />
+              </div>
+              <div className="flex flex-col items-end gap-2">
+                <Skeleton className="h-4 w-24" />
+                <Skeleton className="h-3 w-28" />
+              </div>
+            </TableRow>
+          ))}
+        </Table>
       )}
 
       {!loading && schedules && schedules.length > 0 && (
