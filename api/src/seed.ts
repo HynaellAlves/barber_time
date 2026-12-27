@@ -46,8 +46,16 @@ const PERMISSION_CATALOG = [
 ];
 
 const PROFILE_CATALOG = [
-  { code: 'ADMIN' as const, name: 'Administrador', description: 'Administrador do sistema.' },
-  { code: 'BARBER' as const, name: 'Barbeiro', description: 'Barbeiro.' },
+  {
+    code: 'ADMIN' as const,
+    name: 'Administrador',
+    description: 'Gerencia barbearias, usuários, serviços e permissões do sistema.',
+  },
+  {
+    code: 'BARBER' as const,
+    name: 'Barbeiro',
+    description: 'Atende clientes e gerencia sua própria agenda e serviços.',
+  },
 ];
 
 async function main() {
