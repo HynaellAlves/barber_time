@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, type LucideIcon } from "lucide-react";
 import { useSomenteLeitura } from "./readOnlyModalContext";
 import { formatCpf, formatPhone, formatCurrency } from "@/app/lib/formatters/number";
 
@@ -11,36 +11,60 @@ type InputBaseProps = {
   onChange: (value: string) => void;
   required?: boolean;
   placeholder?: string;
+  icon?: LucideIcon;
 };
 
 const CLASSE_CAMPO =
   "w-full min-w-0 rounded-md border border-border-subtle bg-muted-bg px-3 py-2 text-sm text-foreground placeholder-muted-foreground outline-none focus:border-brand";
 
-function Rotulo({ htmlFor, children }: { htmlFor: string; children: React.ReactNode }) {
+function Rotulo({
+  htmlFor,
+  icon: Icon,
+  children,
+}: {
+  htmlFor: string;
+  icon?: LucideIcon;
+  children: React.ReactNode;
+}) {
   return (
-    <label htmlFor={htmlFor} className="text-xs font-medium text-muted-foreground">
+    <label
+      htmlFor={htmlFor}
+      className="flex items-center gap-1 text-xs font-medium text-muted-foreground"
+    >
+      {Icon && <Icon size={12} />}
       {children}
     </label>
   );
 }
 
-function ValorEstatico({ label, value }: { label: string; value: string }) {
+function ValorEstatico({
+  label,
+  value,
+  icon: Icon,
+}: {
+  label: string;
+  value: string;
+  icon?: LucideIcon;
+}) {
   return (
     <div className="grid gap-0.5">
-      <span className="text-xs font-medium text-muted-foreground">{label}</span>
+      <span className="flex items-center gap-1 text-xs font-medium text-muted-foreground">
+        {Icon && <Icon size={12} />}
+        {label}
+      </span>
       <div className="text-sm text-foreground">{value || "—"}</div>
     </div>
   );
 }
 
-export function InputTexto({ label, value, onChange, required, placeholder }: InputBaseProps) {
+export function InputTexto({ label, value, onChange, required, placeholder, icon }: InputBaseProps) {
   const somenteLeitura = useSomenteLeitura();
   const id = useId();
-  if (somenteLeitura) return <ValorEstatico label={label} value={value} />;
+  if (somenteLeitura) return <ValorEstatico label={label} value={value} icon={icon} />;
 
   return (
     <div className="grid gap-1.5">
-      <Rotulo htmlFor={id}>{label}</Rotulo>
+      <Rotulo htmlFor={id} icon={icon}>{label}</Rotulo>
       <input
         id={id}
         className={CLASSE_CAMPO}
@@ -53,14 +77,14 @@ export function InputTexto({ label, value, onChange, required, placeholder }: In
   );
 }
 
-export function InputEmail({ label, value, onChange, required, placeholder }: InputBaseProps) {
+export function InputEmail({ label, value, onChange, required, placeholder, icon }: InputBaseProps) {
   const somenteLeitura = useSomenteLeitura();
   const id = useId();
-  if (somenteLeitura) return <ValorEstatico label={label} value={value} />;
+  if (somenteLeitura) return <ValorEstatico label={label} value={value} icon={icon} />;
 
   return (
     <div className="grid gap-1.5">
-      <Rotulo htmlFor={id}>{label}</Rotulo>
+      <Rotulo htmlFor={id} icon={icon}>{label}</Rotulo>
       <input
         id={id}
         type="email"
@@ -148,17 +172,17 @@ export function InputSelect({
   );
 }
 
-export function InputTelefone({ label, value, onChange, required, placeholder }: InputBaseProps) {
+export function InputTelefone({ label, value, onChange, required, placeholder, icon }: InputBaseProps) {
   const somenteLeitura = useSomenteLeitura();
   const id = useId();
   const digitos = value.replace(/\D/g, "").slice(0, 11);
   // Só formata ao atingir 10 ou 11 dígitos (fixo ou celular); enquanto digita, exibe só os dígitos.
   const exibicao = digitos.length === 10 || digitos.length === 11 ? formatPhone(digitos) : digitos;
-  if (somenteLeitura) return <ValorEstatico label={label} value={exibicao} />;
+  if (somenteLeitura) return <ValorEstatico label={label} value={exibicao} icon={icon} />;
 
   return (
     <div className="grid gap-1.5">
-      <Rotulo htmlFor={id}>{label}</Rotulo>
+      <Rotulo htmlFor={id} icon={icon}>{label}</Rotulo>
       <input
         id={id}
         className={CLASSE_CAMPO}
@@ -172,63 +196,70 @@ export function InputTelefone({ label, value, onChange, required, placeholder }:
   );
 }
 
-export function InputNumero({ label, value, onChange, required, placeholder }: InputBaseProps) {
+export function InputNumero({
+  label,
+  value,
+  onChange,
+  required,
+  placeholder,
+  icon,
+  disabled,
+}: InputBaseProps & { disabled?: boolean }) {
   const somenteLeitura = useSomenteLeitura();
   const id = useId();
-  if (somenteLeitura) return <ValorEstatico label={label} value={value} />;
+  if (somenteLeitura) return <ValorEstatico label={label} value={value} icon={icon} />;
 
   return (
     <div className="grid gap-1.5">
-      <Rotulo htmlFor={id}>{label}</Rotulo>
+      <Rotulo htmlFor={id} icon={icon}>{label}</Rotulo>
       <input
         id={id}
-        className={CLASSE_CAMPO}
+        className={`${CLASSE_CAMPO} disabled:opacity-50`}
         value={value}
         onChange={(e) => onChange(e.target.value.replace(/\D/g, ""))}
         placeholder={placeholder}
         required={required}
+        disabled={disabled}
         inputMode="numeric"
       />
     </div>
   );
 }
 
-export function InputMoeda({ label, value, onChange, required, placeholder }: InputBaseProps) {
+export function InputMoeda({ label, value, onChange, required, placeholder, icon }: InputBaseProps) {
   const somenteLeitura = useSomenteLeitura();
   const id = useId();
-  if (somenteLeitura) return <ValorEstatico label={label} value={formatCurrency(Number(value || "0"))} />;
+  if (somenteLeitura)
+    return <ValorEstatico label={label} value={formatCurrency(Number(value || "0"))} icon={icon} />;
 
   return (
     <div className="grid gap-1.5">
-      <Rotulo htmlFor={id}>{label}</Rotulo>
-      <div className="flex items-center gap-2">
-        <span className="text-sm text-muted-foreground">R$</span>
-        <input
-          id={id}
-          className={CLASSE_CAMPO}
-          value={value}
-          onChange={(e) => onChange(e.target.value.replace(/[^\d,.]/g, ""))}
-          placeholder={placeholder}
-          required={required}
-          inputMode="decimal"
-        />
-      </div>
+      <Rotulo htmlFor={id} icon={icon}>{label}</Rotulo>
+      <input
+        id={id}
+        className={CLASSE_CAMPO}
+        value={value}
+        onChange={(e) => onChange(e.target.value.replace(/[^\d,.]/g, ""))}
+        placeholder={placeholder}
+        required={required}
+        inputMode="decimal"
+      />
     </div>
   );
 }
 
-export function InputData({ label, value, onChange, required, placeholder }: InputBaseProps) {
+export function InputData({ label, value, onChange, required, placeholder, icon }: InputBaseProps) {
   const somenteLeitura = useSomenteLeitura();
   const id = useId();
   if (somenteLeitura) {
     const [ano, mes, dia] = value.split("-");
     const exibicao = ano && mes && dia ? `${dia}/${mes}/${ano}` : value;
-    return <ValorEstatico label={label} value={exibicao} />;
+    return <ValorEstatico label={label} value={exibicao} icon={icon} />;
   }
 
   return (
     <div className="grid gap-1.5">
-      <Rotulo htmlFor={id}>{label}</Rotulo>
+      <Rotulo htmlFor={id} icon={icon}>{label}</Rotulo>
       <input
         id={id}
         type="date"
@@ -242,22 +273,31 @@ export function InputData({ label, value, onChange, required, placeholder }: Inp
   );
 }
 
-export function InputHora({ label, value, onChange, required, placeholder }: InputBaseProps) {
+export function InputHora({
+  label,
+  value,
+  onChange,
+  required,
+  placeholder,
+  icon,
+  disabled,
+}: InputBaseProps & { disabled?: boolean }) {
   const somenteLeitura = useSomenteLeitura();
   const id = useId();
-  if (somenteLeitura) return <ValorEstatico label={label} value={value} />;
+  if (somenteLeitura) return <ValorEstatico label={label} value={value} icon={icon} />;
 
   return (
     <div className="grid gap-1.5">
-      <Rotulo htmlFor={id}>{label}</Rotulo>
+      <Rotulo htmlFor={id} icon={icon}>{label}</Rotulo>
       <input
         id={id}
         type="time"
-        className={CLASSE_CAMPO}
+        className={`${CLASSE_CAMPO} disabled:opacity-50`}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         required={required}
+        disabled={disabled}
       />
     </div>
   );

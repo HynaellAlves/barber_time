@@ -2,16 +2,6 @@
 
 Itens identificados durante o desenvolvimento, fora do escopo da spec em que foram encontrados, a resolver em spec própria no futuro.
 
-## `Modal.Colunas` não empilha em 1 coluna no modo de edição
-
-`Modal.Colunas` (`web/app/components/Modal.tsx`) tem uma prop `empilhar?: boolean` pra forçar 1 coluna (em vez de 2) no modo de edição, evitando que inputs editáveis fiquem apertados lado a lado — usada por `ServiceDetailModal.tsx` (`empilhar={editing}`, Nome ao lado de Duração) e `UserDetailModal.tsx` (idem, Nome ao lado de Cargo). Confirmado por print do usuário, em sessões diferentes, que **nenhum dos dois modais** empilha: ambos continuam renderizando 2 colunas em modo de edição.
-
-Duas implementações diferentes já foram tentadas e nenhuma resolveu:
-- Classes Tailwind condicionais via ternário, com duas classNames completas e literais (`grid-cols-1`/`grid-cols-2`, não template string interpolada) — suspeita inicial de cache do navegador/dev server (hard refresh/restart do `next dev` pedido, não confirmado).
-- `style={{ gridTemplateColumns: empilhar ? "1fr" : "repeat(2, minmax(0, 1fr))" }}` inline — deveria eliminar qualquer possibilidade de cache/scan do Tailwind, já que inline style tem prioridade sobre classes e não depende de geração de CSS. Mesmo assim, mesmo sintoma confirmado.
-
-Como até a versão à prova de cache (inline style) não resolveu, a causa provavelmente não é cache de build/Tailwind como se suspeitava antes — precisa de investigação com o usuário observando o DOM/CSS real (DevTools) na próxima sessão, pra ver se a prop `empilhar`/`editing` está mesmo chegando como `true` no componente, ou se há algum outro elemento/CSS externo sobrepondo o `grid-template-columns`. Sem acesso a navegador neste ambiente para depurar visualmente.
-
 ## Vulnerabilidade alta em `tar` (dependência transitiva de build do Prisma)
 
 Após o upgrade para Prisma 8 (`specs/spec_2026-12-24_upgrade-prisma-8/`), o `npm audit` em `api/` passou a reportar uma vulnerabilidade de severidade alta em `tar@7.5.24` (DoS por exaustão de memória/CPU, path injection via header PAX, entre outras — ver `github.com/advisories/GHSA-ffhw-4r4q-5cwv` e relacionadas), via `prisma → @prisma/compute-sdk → @vercel/nft → @mapbox/node-pre-gyp → tar`. `npm audit fix`/`--force` não resolvem sem forçar downgrade do próprio `prisma`.

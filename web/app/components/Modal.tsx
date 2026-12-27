@@ -28,11 +28,12 @@ function useModalContext() {
   return ctx;
 }
 
-export type ModalTamanho = "compacta" | "larga";
+export type ModalTamanho = "compacta" | "larga" | "xlarga";
 
 const LARGURA_POR_TAMANHO: Record<ModalTamanho, string> = {
   compacta: "max-w-sm",
   larga: "max-w-lg",
+  xlarga: "max-w-2xl",
 };
 
 function Modal({
@@ -121,7 +122,9 @@ function Colunas({
 }) {
   return (
     <div
-      className="grid items-start gap-x-6 gap-y-5 [&>*]:min-w-0"
+      className={`grid items-start gap-x-6 gap-y-5 [&>*]:min-w-0 ${
+        empilhar ? "[&>*]:!col-span-1" : ""
+      }`}
       style={{ gridTemplateColumns: empilhar ? "1fr" : "repeat(2, minmax(0, 1fr))" }}
     >
       {children}

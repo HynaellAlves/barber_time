@@ -1,9 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { Clock, X, Check } from "lucide-react";
+import { Clock, Timer, X, Check } from "lucide-react";
 import Modal from "@/app/components/Modal";
 import Button from "@/app/components/Button";
+import Switch from "@/app/components/Switch";
+import { InputHora, InputNumero } from "@/app/components/Input";
 import { apiFetch } from "@/app/lib/apiFetch";
 
 type WorkSchedule = {
@@ -66,46 +68,32 @@ export default function WorkScheduleDetailModal({
       <Modal.Cabecalho title={weekdayLabel} icon={Clock} />
 
       <Modal.Corpo>
-        <label className="flex items-center gap-2 text-sm font-medium text-foreground">
-          <input
-            type="checkbox"
-            checked={!closed}
-            onChange={(e) => setClosed(!e.target.checked)}
-            className="h-4 w-4 cursor-pointer accent-brand"
-          />
-          Aberto neste dia
-        </label>
-
-        <div className="flex flex-wrap items-center gap-3">
-          <input
-            type="time"
+        <Modal.Colunas>
+          <InputHora
+            label="Início"
             value={startTime}
+            onChange={setStartTime}
+            icon={Clock}
             disabled={closed}
-            onChange={(e) => setStartTime(e.target.value)}
-            className="rounded-md border border-border-subtle bg-muted-bg px-2 py-1.5 text-sm text-foreground outline-none focus:border-brand disabled:opacity-50"
           />
-          <span className="text-muted-foreground">até</span>
-          <input
-            type="time"
+          <InputHora
+            label="Fim"
             value={endTime}
+            onChange={setEndTime}
+            icon={Clock}
             disabled={closed}
-            onChange={(e) => setEndTime(e.target.value)}
-            className="rounded-md border border-border-subtle bg-muted-bg px-2 py-1.5 text-sm text-foreground outline-none focus:border-brand disabled:opacity-50"
           />
-        </div>
+        </Modal.Colunas>
 
-        <label className="flex items-center gap-1.5 text-sm text-muted-foreground">
-          Intervalo (min)
-          <input
-            type="number"
-            min={5}
-            step={5}
-            value={slotIntervalMinutes}
-            disabled={closed}
-            onChange={(e) => setSlotIntervalMinutes(Number(e.target.value))}
-            className="w-16 rounded-md border border-border-subtle bg-muted-bg px-2 py-1.5 text-sm text-foreground outline-none focus:border-brand disabled:opacity-50"
-          />
-        </label>
+        <InputNumero
+          label="Intervalo (min)"
+          value={String(slotIntervalMinutes)}
+          onChange={(v) => setSlotIntervalMinutes(Number(v))}
+          icon={Timer}
+          disabled={closed}
+        />
+
+        <Switch label="Aberto neste dia" checked={!closed} onChange={(v) => setClosed(!v)} />
       </Modal.Corpo>
 
       <Modal.Rodape>

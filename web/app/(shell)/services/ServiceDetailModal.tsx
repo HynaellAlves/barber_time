@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Scissors, User, Clock, CircleCheck, X, Check } from "lucide-react";
+import { Scissors, Tag, User, Clock, CircleCheck, DollarSign, X, Check } from "lucide-react";
 import Modal from "@/app/components/Modal";
 import Badge from "@/app/components/Badge";
 import Button from "@/app/components/Button";
@@ -87,42 +87,64 @@ export default function ServiceDetailModal({
   }
 
   return (
-    <Modal variante={editing ? "editContent" : "detalhe"} tamanho="larga" onClose={onClose}>
+    <Modal
+      variante={editing ? "editContent" : "detalhe"}
+      tamanho={editing ? "compacta" : "larga"}
+      onClose={onClose}
+    >
       <Modal.Cabecalho title="Serviço" icon={Scissors} />
 
       <form onSubmit={salvar} className="contents">
         <Modal.Corpo>
-          <Modal.Colunas empilhar={editing}>
-            <InputTexto label="Nome" value={name} onChange={setName} required />
+          <Modal.Colunas>
+            <div className={editing ? "col-span-2" : undefined}>
+              <InputTexto label="Nome" value={name} onChange={setName} icon={Tag} required />
+            </div>
 
             {editing ? (
-              <InputNumero
-                label="Duração (minutos)"
-                value={durationMinutes}
-                onChange={setDurationMinutes}
-                required
-              />
+              <>
+                <InputNumero
+                  label="Duração (minutos)"
+                  value={durationMinutes}
+                  onChange={setDurationMinutes}
+                  icon={Clock}
+                  required
+                />
+                <InputMoeda
+                  label="Preço"
+                  value={price}
+                  onChange={setPrice}
+                  icon={DollarSign}
+                  required
+                />
+              </>
             ) : (
-              <Modal.Secao label="Duração" icon={Clock}>
-                <Badge variant="neutral">{service.durationMinutes} min</Badge>
-              </Modal.Secao>
+              <>
+                <Modal.Secao label="Duração" icon={Clock}>
+                  <Badge variant="neutral">{service.durationMinutes} min</Badge>
+                </Modal.Secao>
+
+                <Modal.Secao label="Barbeiro" icon={User}>
+                  {barberName()}
+                </Modal.Secao>
+
+                <Modal.Secao label="Status" icon={CircleCheck}>
+                  <Badge variant={service.deactivatedAt ? "danger" : "success"}>
+                    {service.deactivatedAt ? "Desativado" : "Ativo"}
+                  </Badge>
+                </Modal.Secao>
+
+                <div className="col-span-2">
+                  <InputMoeda
+                    label="Preço"
+                    value={price}
+                    onChange={setPrice}
+                    icon={DollarSign}
+                    required
+                  />
+                </div>
+              </>
             )}
-
-            <Modal.Secao label="Barbeiro" icon={User}>
-              {barberName()}
-            </Modal.Secao>
-
-            {!editing && (
-              <Modal.Secao label="Status" icon={CircleCheck}>
-                <Badge variant={service.deactivatedAt ? "danger" : "success"}>
-                  {service.deactivatedAt ? "Desativado" : "Ativo"}
-                </Badge>
-              </Modal.Secao>
-            )}
-
-            <div className="col-span-2">
-              <InputMoeda label="Preço" value={price} onChange={setPrice} required />
-            </div>
           </Modal.Colunas>
 
           {editing && error && <p className="text-sm text-red-500">{error}</p>}

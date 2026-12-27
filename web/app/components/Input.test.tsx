@@ -167,11 +167,10 @@ describe("Inputs com máscara", () => {
     expect(onChangeFinal).toHaveBeenLastCalledWith("12");
   });
 
-  it("InputMoeda exibe o value digitado sem formatar, com o R$ fixo fora do field", () => {
+  it("InputMoeda exibe o value digitado sem formatar", () => {
     render(<InputMoeda label="Preço" value="12,5" onChange={() => {}} />);
     const field = screen.getByLabelText("Preço") as HTMLInputElement;
     expect(field.value).toBe("12,5");
-    expect(screen.getByText("R$")).toBeInTheDocument();
   });
 
   it("InputMoeda em visualização exibe formatado", () => {

@@ -25,11 +25,13 @@ export default function Button({
   icon: Icon,
   className = "",
   disabled,
+  type = "button",
   children,
   ...props
 }: ButtonProps) {
   return (
     <button
+      type={type}
       disabled={disabled || loading}
       className={`cursor-pointer whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-70 ${VARIANTE_CLASSNAME[variant]} ${className}`}
       {...props}

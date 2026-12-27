@@ -1,14 +1,24 @@
 "use client";
 
 import { useState } from "react";
-import { CalendarClock, Phone, Mail, Clock, Pencil, Trash2, X, Check, Search } from "lucide-react";
+import {
+  CalendarClock,
+  CalendarDays,
+  Phone,
+  Mail,
+  Clock,
+  Pencil,
+  Trash2,
+  X,
+  Check,
+  Search,
+} from "lucide-react";
 import Modal from "@/app/components/Modal";
 import Button from "@/app/components/Button";
 import { InputTexto, InputTelefone, InputEmail, InputData } from "@/app/components/Input";
 import TimeSlotGrid, { type TimeSlot } from "@/app/components/TimeSlotGrid";
 import { useToast } from "@/app/components/ToastProvider";
 import { apiFetch } from "@/app/lib/apiFetch";
-import { formatPhone } from "@/app/lib/formatters/number";
 
 type Appointment = {
   id: string;
@@ -158,97 +168,106 @@ export default function AppointmentDetailModal({
     onClose();
   }
 
-  if (!editing) {
-    return (
-      <Modal variante="detalhe" onClose={onClose}>
-        <Modal.Cabecalho title="Agendamento" icon={CalendarClock} />
-
-        <Modal.Corpo>
-          <Modal.Secao label="Nome">{appointment.clientName}</Modal.Secao>
-          <Modal.Secao label="Telefone" icon={Phone}>
-            {formatPhone(appointment.clientPhone)}
-          </Modal.Secao>
-          <Modal.Secao label="E-mail" icon={Mail}>
-            {appointment.clientEmail}
-          </Modal.Secao>
-          <Modal.Secao label="Data e horário" icon={Clock}>
-            {originalDate.split("-").reverse().join("/")} · {horaUTC(appointment.startAt)} –{" "}
-            {horaUTC(appointment.endAt)}
-          </Modal.Secao>
-        </Modal.Corpo>
-
-        <Modal.Rodape>
-          {canEdit && (
-            <Button variant="ghost" icon={Pencil} onClick={() => setEditing(true)}>
-              Editar
-            </Button>
-          )}
-          {canDelete && (
-            <Button variant="danger" icon={Trash2} onClick={onRequestDelete}>
-              Excluir
-            </Button>
-          )}
-        </Modal.Rodape>
-      </Modal>
-    );
-  }
-
   return (
-    <Modal variante="editContent" onClose={onClose}>
-      <Modal.Cabecalho title="Editar agendamento" icon={CalendarClock} />
+    <Modal variante={editing ? "editContent" : "detalhe"} onClose={onClose}>
+      <Modal.Cabecalho title={editing ? "Editar agendamento" : "Agendamento"} icon={CalendarClock} />
 
       <form onSubmit={salvar} className="contents">
         <Modal.Corpo>
           <InputTexto label="Nome" value={clientName} onChange={setClientName} required />
-          <InputTelefone label="Telefone" value={clientPhone} onChange={setClientPhone} required />
-          <InputEmail label="E-mail" value={clientEmail} onChange={setClientEmail} required />
-
-          <InputData
-            label="Data"
-            value={date}
-            onChange={(v) => {
-              setDate(v);
-              setSlots([]);
-              setSlot(null);
-            }}
+          <InputTelefone
+            label="Telefone"
+            value={clientPhone}
+            onChange={setClientPhone}
+            icon={Phone}
             required
           />
-          <Button
-            type="button"
-            icon={Search}
-            onClick={buscarHorarios}
-            disabled={!date || buscandoHorarios}
-            loading={buscandoHorarios}
-            className="w-full"
-          >
-            Ver horários
-          </Button>
+          <InputEmail
+            label="E-mail"
+            value={clientEmail}
+            onChange={setClientEmail}
+            icon={Mail}
+            required
+          />
 
-          {slots.length > 0 && <TimeSlotGrid slots={slots} selected={slot} onSelect={setSlot} />}
+          {editing ? (
+            <>
+              <InputData
+                label="Data"
+                value={date}
+                onChange={(v) => {
+                  setDate(v);
+                  setSlots([]);
+                  setSlot(null);
+                }}
+                icon={CalendarDays}
+                required
+              />
+              <Button
+                type="button"
+                icon={Search}
+                onClick={buscarHorarios}
+                disabled={!date || buscandoHorarios}
+                loading={buscandoHorarios}
+                className="w-full"
+              >
+                Ver horários
+              </Button>
 
-          {date !== originalDate && !buscandoHorarios && slots.length === 0 && (
-            <p className="text-sm text-muted-foreground">
-              Clique em &quot;Ver horários&quot; para ver os horários disponíveis nessa data.
-            </p>
+              {slots.length > 0 && <TimeSlotGrid slots={slots} selected={slot} onSelect={setSlot} />}
+
+              {date !== originalDate && !buscandoHorarios && slots.length === 0 && (
+                <p className="text-sm text-muted-foreground">
+                  Clique em &quot;Ver horários&quot; para ver os horários disponíveis nessa data.
+                </p>
+              )}
+            </>
+          ) : (
+            <Modal.Secao label="Data e horário" icon={Clock}>
+              {originalDate.split("-").reverse().join("/")} · {horaUTC(appointment.startAt)} –{" "}
+              {horaUTC(appointment.endAt)}
+            </Modal.Secao>
           )}
 
-          {error && <p className="text-sm text-red-500">{error}</p>}
+          {editing && error && <p className="text-sm text-red-500">{error}</p>}
         </Modal.Corpo>
 
         <Modal.Rodape>
-          <Button
-            type="button"
-            variant="ghost"
-            icon={X}
-            onClick={cancelarEdicao}
-            disabled={saving}
-            className="font-semibold"
-          >
-            Cancelar
-          </Button>
-          <Button type="submit" icon={Check} loading={saving}>
-            Salvar
-          </Button>
+          {editing ? (
+            <>
+              <Button
+                type="button"
+                variant="ghost"
+                icon={X}
+                onClick={cancelarEdicao}
+                disabled={saving}
+                className="font-semibold"
+              >
+                Cancelar
+              </Button>
+              <Button type="submit" icon={Check} loading={saving}>
+                Salvar
+              </Button>
+            </>
+          ) : (
+            <>
+              {canEdit && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  icon={Pencil}
+                  onClick={() => setEditing(true)}
+                >
+                  Editar
+                </Button>
+              )}
+              {canDelete && (
+                <Button type="button" variant="danger" icon={Trash2} onClick={onRequestDelete}>
+                  Excluir
+                </Button>
+              )}
+            </>
+          )}
         </Modal.Rodape>
       </form>
     </Modal>

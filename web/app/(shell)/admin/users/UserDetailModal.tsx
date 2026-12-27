@@ -138,16 +138,14 @@ export default function UserDetailModal({
             )}
 
             {editing && role === "BARBER" && (
-              <div className="col-span-2">
-                <InputSelect
-                  label="Barbearia"
-                  placeholder="Selecione a barbearia"
-                  value={barbershopId}
-                  onChange={setBarbershopId}
-                  opcoes={barbershops.map((b) => ({ value: b.id, label: b.name }))}
-                  required
-                />
-              </div>
+              <InputSelect
+                label="Barbearia"
+                placeholder="Selecione a barbearia"
+                value={barbershopId}
+                onChange={setBarbershopId}
+                opcoes={barbershops.map((b) => ({ value: b.id, label: b.name }))}
+                required
+              />
             )}
 
             {!editing && user.role !== "ADMIN" && (

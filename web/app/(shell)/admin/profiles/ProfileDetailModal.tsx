@@ -104,7 +104,7 @@ export default function ProfileDetailModal({
   }
 
   return (
-    <Modal variante={editing ? "editContent" : "detalhe"} onClose={onClose}>
+    <Modal variante={editing ? "editContent" : "detalhe"} tamanho="xlarga" onClose={onClose}>
       <Modal.Cabecalho title="Perfil" icon={Shield} />
 
       {editing ? (
