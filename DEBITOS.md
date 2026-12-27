@@ -158,30 +158,6 @@ dado preenchido) ao contrato, com a migração e os ajustes de
 formulário/exibição (`NewBarbershopModal`, `BarbershopActions`,
 `BarbershopsTable`) correspondentes. Fica para spec própria.
 
-## Convenção de posicionamento de botões de ação (rodapé) não auditada no resto do app
-
-Ao migrar o `DetailModal` genérico para modais próprios por tela
-(`specs/spec_2026-12-26_modal-detalhe-componentizado/`), foi corrigido um
-caso em que os botões de ação (Cancelar/Salvar) ficavam embutidos dentro
-do corpo do modal (`EditPermissionsFields`), em vez de em `Modal.Rodape`
-como os demais. Esse achado foi pontual — só os 6 modais de detalhe
-tocados nessa spec foram revisados quanto a essa convenção.
-
-Esse débito é de natureza diferente dos outros já registrados aqui: não
-é uma lacuna de feature, nem um problema de segurança/integridade, é uma
-questão de **consistência de convenção de estrutura de componente** —
-mais difícil de avaliar objetivamente (depende de decidir, com calma, se
-vale a pena formalizar essa regra e auditar todo o app atrás dela, ou se
-é baixo risco o suficiente para corrigir caso a caso quando notado).
-
-Vale uma auditoria futura nos outros modais/formulários do app (modais
-de criação — `NewServiceModal`, `NewUserModal`, `NewBarbershopModal`,
-`NewProfileModal` —, que não usam o compound `Modal.tsx` e têm seus
-próprios botões de ação soltos no fim do formulário, fora de qualquer
-`Modal.Rodape`) para confirmar se seguem a mesma convenção ou se têm o
-mesmo tipo de inconsistência, decidindo então se vale formalizar e
-migrá-los também para o padrão `Modal`/`Modal.Rodape`.
-
 ## Checagem de conflito de horário em `Appointment` não é atômica (race condition aceita)
 
 Na spec `specs/spec_2026-12-26_editar-agendamento/` (Frente 1), a

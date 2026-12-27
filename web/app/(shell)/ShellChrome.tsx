@@ -27,13 +27,24 @@ function NavButton({
       title={tab.label}
       aria-label={tab.label}
       onClick={onClick}
-      className={`flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-full shadow-xl ring-1 transition-colors ${
-        active
-          ? "bg-brand text-surface ring-brand"
-          : "bg-background text-muted-foreground ring-border-subtle hover:bg-brand hover:text-surface hover:ring-brand"
-      } ${className}`}
+      className={`flex shrink-0 cursor-pointer flex-col items-center gap-1 ${className}`}
     >
-      <Icon size={20} />
+      <span
+        className={`flex h-12 w-12 items-center justify-center rounded-full shadow-xl ring-1 transition-colors ${
+          active
+            ? "bg-brand text-surface ring-brand"
+            : "bg-background text-muted-foreground ring-border-subtle hover:bg-brand hover:text-surface hover:ring-brand"
+        }`}
+      >
+        <Icon size={20} />
+      </span>
+      <span
+        className={`w-12 text-center text-[10px] font-medium leading-tight transition-colors ${
+          active ? "text-foreground" : "text-muted-foreground"
+        }`}
+      >
+        {tab.label}
+      </span>
     </Link>
   );
 }
