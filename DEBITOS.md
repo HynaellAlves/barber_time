@@ -76,13 +76,26 @@ O sistema de permissões é baseado em catálogo (`services.readall`,
 ainda comparam `role === 'BARBER'`/`'ADMIN'` literalmente, em vez de
 checar a permissão correspondente: `appointment.service.ts` (`create`,
 valida que `barberId` é de um usuário com `role === 'BARBER'`),
+`public-booking.service.ts` (`findBarbers`, filtra `User` com
+`role: 'BARBER'` pra listar na tela pública de agendamento — mesma
+natureza do caso anterior, achado numa análise posterior),
 `user.service.ts` (`create`/`update`, decide se exige `barbershopId`
 com base no `role` literal), `seed.ts` (busca o profile `BARBER` pelo
-`role`). Precisa de uma revisão com calma pra decidir onde isso é
-aceitável (ex.: `seed.ts` é só setup inicial, não request em runtime) e
-onde deveria virar checagem de permissão, pra não quebrar se um
-profile customizado assumir o papel de barbeiro sem se chamar
-literalmente `BARBER`.
+`role`).
+
+Mitigação aplicada: a criação de `Profile`s deixou de ser possível pela
+aplicação (`specs/spec_2026-12-27_remover-criacao-de-profiles/`) —
+agora só são adicionados via código/seed, revisado antes de ir pra
+produção. Isso elimina o vetor de risco concreto (um admin criar em
+runtime um profile customizado, pensado pra atuar como barbeiro, sem
+se chamar literalmente `BARBER`, e escapar dessas checagens). **Isso é
+uma mitigação de risco, não a resolução do débito**: as checagens
+continuam comparando `role` literal, em vez de checar uma permissão de
+catálogo ou uma característica estrutural do profile — se o produto
+algum dia precisar de profiles customizados em runtime de novo, essas
+checagens precisarão ser revisitadas antes disso ser seguro. `seed.ts`
+continua aceitável como está (é só setup inicial, não request em
+runtime).
 
 ## Navegação principal só com ícone, sem rótulo visível
 

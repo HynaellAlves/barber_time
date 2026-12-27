@@ -19,18 +19,6 @@ export class ProfileController {
     return this.profileService.findAll();
   }
 
-  @Post()
-  async create(@Body() body: { name: string; description: string }, @Req() req: RequestWithUser) {
-    const result = await this.profileService.create(body);
-    await this.auditService.recordProfile(
-      req.user.userId,
-      'CREATE',
-      result,
-      req.user.permissions,
-    );
-    return result;
-  }
-
   @Post(':id/permissions')
   async assign(
     @Param('id') id: string,

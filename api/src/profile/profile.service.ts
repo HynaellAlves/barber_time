@@ -34,12 +34,6 @@ export class ProfileService {
     });
   }
 
-  create(data: { name: string; description: string }) {
-    const role = data.name.trim().toUpperCase().replace(/\s+/g, '_');
-
-    return this.prisma.db.orm.public.Profile.create({ role, description: data.description });
-  }
-
   async revoke(profileId: string, permissionId: string) {
     const result = await this.prisma.db.orm.public.ProfilePermission.where({
       profileId,

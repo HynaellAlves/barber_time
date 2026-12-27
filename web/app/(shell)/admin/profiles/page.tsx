@@ -4,7 +4,6 @@ import { redirect } from "next/navigation";
 import LoadingOverlay from "@/app/components/LoadingOverlay";
 import PageHeader from "@/app/components/PageHeader";
 import ProfilesTable from "./ProfilesTable";
-import NewProfileModal from "./NewProfileModal";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -47,14 +46,10 @@ async function PainelPerfis() {
 export default function PerfisPage() {
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-8">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <PageHeader
-          title="Perfis"
-          description="Perfis existentes na plataforma."
-        />
-
-        <NewProfileModal />
-      </div>
+      <PageHeader
+        title="Perfis"
+        description="Perfis existentes na plataforma."
+      />
 
       <Suspense fallback={<LoadingOverlay />}>
         <PainelPerfis />

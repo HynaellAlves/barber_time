@@ -21,7 +21,6 @@ const PERMISSION_CATALOG = [
   { key: 'barbershops.edit', description: 'Editar barbearias.' },
   { key: 'barbershops.delete', description: 'Excluir barbearias.' },
   { key: 'profiles.read', description: 'Listar profiles e suas permissões.' },
-  { key: 'profiles.create', description: 'Criar profiles de acesso.' },
   { key: 'profiles.edit', description: 'Atribuir/revogar permissões de um profile.' },
   { key: 'audit.read', description: 'Consultar o histórico de auditoria.' },
   { key: 'schedule.read', description: 'Ver a agenda e os agendamentos do barbeiro.' },
