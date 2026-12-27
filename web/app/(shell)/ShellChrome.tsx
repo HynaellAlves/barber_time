@@ -155,9 +155,9 @@ export default function ShellChrome({
         });
         return (
           <>
-            <div ref={navMobileRef} className="fixed right-6 bottom-6 z-50 sm:hidden">
+            <div ref={navMobileRef} className="fixed left-6 bottom-6 z-50 sm:hidden">
               {navMobileAberto && (
-                <div className="scrollbar-hide absolute right-0 bottom-14 flex max-h-[calc(100dvh-10rem)] flex-col items-end gap-3 overflow-y-auto px-1 py-1">
+                <div className="scrollbar-hide absolute left-0 bottom-14 flex max-h-[calc(100dvh-10rem)] flex-col items-start gap-3 overflow-y-auto px-1 py-1">
                   {tabsPermitidos.map((tab) => (
                     <NavButton
                       key={tab.href}
