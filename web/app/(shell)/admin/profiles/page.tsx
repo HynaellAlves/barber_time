@@ -9,7 +9,8 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 type Perfil = {
   id: string;
-  role: string;
+  code: string;
+  name: string;
   description: string;
   deactivatedAt: string | null;
   profilePermissions: { permission: { id: string; key: string } }[];

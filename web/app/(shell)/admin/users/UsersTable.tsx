@@ -12,7 +12,8 @@ type Barbershop = {
 };
 
 type Profile = {
-  role: string;
+  code: string;
+  name: string;
   description: string;
 };
 

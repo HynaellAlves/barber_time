@@ -49,7 +49,7 @@ export class UserService {
           await seedWorkSchedules(tx, user.id, data.barbershopId);
         }
 
-        const profile = await tx.orm.public.Profile.where({ role: data.role }).first();
+        const profile = await tx.orm.public.Profile.where({ code: data.role }).first();
         if (profile) {
           await assignHomePermission(tx, profile.id, data.role);
         }

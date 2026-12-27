@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Pencil, Shield, FileText, CircleCheck, KeyRound, X, Check } from "lucide-react";
+import { Pencil, Shield, FileText, CircleCheck, KeyRound, Code, X, Check } from "lucide-react";
 import Modal from "@/app/components/Modal";
 import Button from "@/app/components/Button";
 import Badge from "@/app/components/Badge";
@@ -14,7 +14,8 @@ import { useMe } from "@/app/(shell)/contexts/MeContext";
 
 type Perfil = {
   id: string;
-  role: string;
+  code: string;
+  name: string;
   description: string;
   deactivatedAt: string | null;
   profilePermissions: { permission: { id: string; key: string } }[];
@@ -132,13 +133,18 @@ export default function ProfileDetailModal({
           <Modal.Corpo>
             <Modal.Colunas>
               <Modal.Secao label="Perfil" icon={Shield}>
-                {profile.role}
+                {profile.name}
               </Modal.Secao>
-              <Modal.Secao label="Status" icon={CircleCheck}>
-                <Badge variant={profile.deactivatedAt ? "danger" : "success"}>
-                  {profile.deactivatedAt ? "Desativado" : "Ativo"}
-                </Badge>
+              <Modal.Secao label="Código" icon={Code}>
+                {profile.code}
               </Modal.Secao>
+              <div className="col-span-2">
+                <Modal.Secao label="Status" icon={CircleCheck}>
+                  <Badge variant={profile.deactivatedAt ? "danger" : "success"}>
+                    {profile.deactivatedAt ? "Desativado" : "Ativo"}
+                  </Badge>
+                </Modal.Secao>
+              </div>
               <div className="col-span-2">
                 <Modal.Secao label="Descrição" icon={FileText}>
                   {profile.description}

@@ -722,6 +722,13 @@
           },
           "Profile": {
             "fields": {
+              "code": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "createdAt": {
                 "nullable": false,
                 "type": {
@@ -756,7 +763,7 @@
                   "kind": "scalar"
                 }
               },
-              "role": {
+              "name": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
@@ -783,6 +790,9 @@
             },
             "storage": {
               "fields": {
+                "code": {
+                  "column": "code"
+                },
                 "createdAt": {
                   "column": "createdAt"
                 },
@@ -795,8 +805,8 @@
                 "id": {
                   "column": "id"
                 },
-                "role": {
-                  "column": "role"
+                "name": {
+                  "column": "name"
                 }
               },
               "namespaceId": "public",
@@ -2441,6 +2451,11 @@
             },
             "Profile": {
               "columns": {
+                "code": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
                 "createdAt": {
                   "codecId": "pg/timestamp-date@1",
                   "dataType": "pg/timestamp",
@@ -2471,7 +2486,7 @@
                   "dataType": "pg/text",
                   "nullable": false
                 },
-                "role": {
+                "name": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
@@ -2481,9 +2496,9 @@
               "indexes": [
                 {
                   "columns": [
-                    "role"
+                    "code"
                   ],
-                  "name": "Profile_role_key",
+                  "name": "Profile_code_key",
                   "unique": true
                 }
               ],
@@ -3022,7 +3037,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "be745242e915c56d40744aae251ffd6ead922af86173516d4c2dc0ce381e9900"
+    "storageHash": "cbd82d436d7e21433c0b5d0e3cb32e2ae4ac8cc069fd3140ca69cdc01eae1ff8"
   },
   "execution": {
     "executionHash": "53408235b6a4e80ef3c87e072950e5e5ebcd86d9b9beeb68240ae16de9aa146a",

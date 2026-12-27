@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'be745242e915c56d40744aae251ffd6ead922af86173516d4c2dc0ce381e9900'>;
+  StorageHashBase<'cbd82d436d7e21433c0b5d0e3cb32e2ae4ac8cc069fd3140ca69cdc01eae1ff8'>;
 export type ExecutionHash =
   ExecutionHashBase<'53408235b6a4e80ef3c87e072950e5e5ebcd86d9b9beeb68240ae16de9aa146a'>;
 export type ProfileHash =
@@ -413,11 +413,12 @@ export namespace Models {
     readonly [RelationKeys]?: 'profilePermissions';
   };
   export type public_Profile = {
+    code: FieldOutputTypes['public']['Profile']['code'];
     createdAt: FieldOutputTypes['public']['Profile']['createdAt'];
     deactivatedAt: FieldOutputTypes['public']['Profile']['deactivatedAt'];
     description: FieldOutputTypes['public']['Profile']['description'];
     id: FieldOutputTypes['public']['Profile']['id'];
-    role: FieldOutputTypes['public']['Profile']['role'];
+    name: FieldOutputTypes['public']['Profile']['name'];
     profilePermissions: public_ProfilePermission[];
     readonly [RelationKeys]?: 'profilePermissions';
   };
@@ -947,6 +948,12 @@ type ContractBase = Omit<
             };
             readonly Profile: {
               columns: {
+                readonly code: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
                 readonly createdAt: {
                   readonly dataType: 'pg/timestamp';
                   readonly codecId: 'pg/timestamp-date@1';
@@ -974,7 +981,7 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
-                readonly role: {
+                readonly name: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
@@ -985,8 +992,8 @@ type ContractBase = Omit<
               uniques: readonly [];
               indexes: readonly [
                 {
-                  readonly name: 'Profile_role_key';
-                  readonly columns: readonly ['role'];
+                  readonly name: 'Profile_code_key';
+                  readonly columns: readonly ['code'];
                   readonly unique: true;
                 },
               ];
@@ -1882,6 +1889,10 @@ type ContractBase = Omit<
           };
           readonly Profile: {
             readonly fields: {
+              readonly code: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly createdAt: {
                 readonly nullable: false;
                 readonly type: {
@@ -1906,7 +1917,7 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
-              readonly role: {
+              readonly name: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
@@ -1928,11 +1939,12 @@ type ContractBase = Omit<
               readonly table: 'Profile';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly code: { readonly column: 'code' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly deactivatedAt: { readonly column: 'deactivatedAt' };
                 readonly description: { readonly column: 'description' };
                 readonly id: { readonly column: 'id' };
-                readonly role: { readonly column: 'role' };
+                readonly name: { readonly column: 'name' };
               };
             };
           };

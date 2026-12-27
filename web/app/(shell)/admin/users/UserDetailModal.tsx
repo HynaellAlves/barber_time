@@ -17,7 +17,8 @@ type Barbershop = {
 };
 
 type Profile = {
-  role: string;
+  code: string;
+  name: string;
   description: string;
 };
 
@@ -98,10 +99,10 @@ export default function UserDetailModal({
   }
 
   const roleOptions = [
-    ...(!profiles.some((p) => p.role === user.role)
+    ...(!profiles.some((p) => p.code === user.role)
       ? [{ value: user.role, label: user.role }]
       : []),
-    ...profiles.map((p) => ({ value: p.role, label: p.description })),
+    ...profiles.map((p) => ({ value: p.code, label: p.name })),
   ];
 
   return (

@@ -49,7 +49,7 @@ export class JwtAuthGuard implements CanActivate {
         throw new UnauthorizedException('Usuário desativado.');
       }
 
-      const profile = await this.prisma.db.orm.public.Profile.where({ role: payload.role })
+      const profile = await this.prisma.db.orm.public.Profile.where({ code: payload.role })
         .include('profilePermissions', (p) =>
           p
             .where({ deletedAt: null })

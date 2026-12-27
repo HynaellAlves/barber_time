@@ -8,7 +8,8 @@ import ProfileDetailModal from "./ProfileDetailModal";
 
 type Perfil = {
   id: string;
-  role: string;
+  code: string;
+  name: string;
   description: string;
   deactivatedAt: string | null;
   profilePermissions: { permission: { id: string; key: string } }[];
@@ -34,7 +35,7 @@ export default function ProfilesTable({
       <Table headers={["Perfil", "Descrição", "Permissões", "Status"]}>
         {profiles.map((profile) => (
           <TableRow key={profile.id} onClick={() => setSelected(profile)}>
-            <td className="px-5 py-4 font-medium text-foreground">{profile.role}</td>
+            <td className="px-5 py-4 font-medium text-foreground">{profile.name}</td>
             <td className="px-5 py-4 text-muted-foreground">{profile.description}</td>
             <td className="px-5 py-4 text-muted-foreground">{profile.profilePermissions.length}</td>
             <td className="px-5 py-4">

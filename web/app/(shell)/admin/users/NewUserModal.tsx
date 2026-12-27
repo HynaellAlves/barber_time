@@ -14,7 +14,8 @@ type Barbershop = {
 };
 
 type Profile = {
-  role: string;
+  code: string;
+  name: string;
   description: string;
 };
 
@@ -111,7 +112,7 @@ export default function NewUserModal({
                 placeholder="Selecione o cargo"
                 value={userRole}
                 onChange={setUserRole}
-                opcoes={profiles.map((p) => ({ value: p.role, label: p.description }))}
+                opcoes={profiles.map((p) => ({ value: p.code, label: p.name }))}
                 required
               />
 

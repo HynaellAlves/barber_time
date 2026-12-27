@@ -46,8 +46,8 @@ const PERMISSION_CATALOG = [
 ];
 
 const PROFILE_CATALOG = [
-  { role: 'ADMIN' as const, description: 'Administrador do sistema.' },
-  { role: 'BARBER' as const, description: 'Barbeiro.' },
+  { code: 'ADMIN' as const, name: 'Administrador', description: 'Administrador do sistema.' },
+  { code: 'BARBER' as const, name: 'Barbeiro', description: 'Barbeiro.' },
 ];
 
 async function main() {
@@ -75,8 +75,8 @@ async function main() {
     for (const profile of PROFILE_CATALOG) {
       await tx.orm.public.Profile.upsert({
         create: profile,
-        update: { description: profile.description },
-        conflictOn: ['role'],
+        update: { name: profile.name, description: profile.description },
+        conflictOn: ['code'],
       });
     }
 
@@ -96,7 +96,7 @@ async function main() {
       console.log(`Já existe um usuário com o email ${email}.`);
     }
 
-    const adminProfile = await tx.orm.public.Profile.where({ role: 'ADMIN' }).firstOrThrow();
+    const adminProfile = await tx.orm.public.Profile.where({ code: 'ADMIN' }).firstOrThrow();
     const permissions = await tx.orm.public.Permission.all();
     for (const permission of permissions) {
       if (permission.key.startsWith('home.')) continue;
@@ -113,10 +113,10 @@ async function main() {
     const profiles = await tx.orm.public.Profile.all();
 
     for (const profile of profiles) {
-      await assignHomePermission(tx, profile.id, profile.role);
+      await assignHomePermission(tx, profile.id, profile.code);
     }
 
-    const barberProfile = profiles.find((p) => p.role === 'BARBER');
+    const barberProfile = profiles.find((p) => p.code === 'BARBER');
     if (barberProfile) {
       const schedulePermission = await tx.orm.public.Permission.where({ key: 'schedule.read' }).firstOrThrow();
       await tx.orm.public.ProfilePermission.upsert({

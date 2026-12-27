@@ -25,7 +25,8 @@ type User = {
 };
 
 type Profile = {
-  role: string;
+  code: string;
+  name: string;
   description: string;
   deactivatedAt: string | null;
 };

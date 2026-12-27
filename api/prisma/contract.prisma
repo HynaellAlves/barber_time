@@ -126,13 +126,14 @@ namespace public {
 
   model Profile {
     id                 String                        @id(map: "Profile_pkey") @onCreate(uuid(7))
-    role               String
+    code               String
+    name               String
     description        String
     createdAt          DateTime(storage: timestamp)  @default(now())
     deactivatedAt      DateTime(storage: timestamp)?
     profilePermissions ProfilePermission[]
 
-    @@index([role], map: "Profile_role_key", unique: true)
+    @@index([code], map: "Profile_code_key", unique: true)
   }
 
   model ProfilePermission {
