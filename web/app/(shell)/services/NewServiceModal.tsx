@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Plus, X, Scissors, Check } from "lucide-react";
+import { Plus, Check, Tag, User, Clock, DollarSign } from "lucide-react";
 import { useMe } from "@/app/(shell)/contexts/MeContext";
 import { useToast } from "@/app/components/ToastProvider";
+import Modal from "@/app/components/Modal";
 import Button from "@/app/components/Button";
 import { InputTexto, InputSelect, InputNumero, InputMoeda } from "@/app/components/Input";
 import { apiFetch } from "@/app/lib/apiFetch";
@@ -87,28 +88,17 @@ export default function NewServiceModal({
       </Button>
 
       {showForm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4">
-          <div className="w-full max-w-sm rounded-2xl border border-border-subtle bg-background p-6 shadow-xl">
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="flex items-center gap-2 text-lg font-bold text-foreground">
-                <Scissors size={20} className="text-brand" />
-                Novo serviço
-              </h2>
-              <button
-                onClick={() => setShowForm(false)}
-                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-muted-bg hover:text-red-500"
-                aria-label="Fechar"
-              >
-                <X size={18} />
-              </button>
-            </div>
+        <Modal variante="criacao" onClose={() => setShowForm(false)}>
+          <Modal.Cabecalho title="Novo serviço" />
 
-            <form onSubmit={createService} className="flex flex-col gap-4">
+          <form onSubmit={createService} className="contents">
+            <Modal.Corpo>
               <InputTexto
                 label="Nome"
                 placeholder="Nome do serviço"
                 value={name}
                 onChange={setName}
+                icon={Tag}
                 required
               />
 
@@ -119,6 +109,7 @@ export default function NewServiceModal({
                   value={barberId}
                   onChange={setBarberId}
                   opcoes={barbers.map((b) => ({ value: b.id, label: b.name }))}
+                  icon={User}
                   required
                 />
               )}
@@ -128,6 +119,7 @@ export default function NewServiceModal({
                 placeholder="30"
                 value={durationMinutes}
                 onChange={setDurationMinutes}
+                icon={Clock}
                 required
               />
 
@@ -136,17 +128,20 @@ export default function NewServiceModal({
                 placeholder="50,00"
                 value={price}
                 onChange={setPrice}
+                icon={DollarSign}
                 required
               />
 
-              {error && <p className="text-sm text-red-500">{error}</p>}
+              {error && <Modal.Avisos tipo="error">{error}</Modal.Avisos>}
+            </Modal.Corpo>
 
-              <Button type="submit" icon={Check} loading={creating} className="mt-1 w-full py-2.5">
+            <Modal.Rodape>
+              <Button type="submit" icon={Check} loading={creating} className="w-full py-2.5">
                 Criar serviço
               </Button>
-            </form>
-          </div>
-        </div>
+            </Modal.Rodape>
+          </form>
+        </Modal>
       )}
     </>
   );

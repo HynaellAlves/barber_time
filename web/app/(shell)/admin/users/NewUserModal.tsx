@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Plus, X, UserPlus, Check } from "lucide-react";
+import { Plus, Check, User, Shield, Mail, KeyRound, Store } from "lucide-react";
 import { useToast } from "@/app/components/ToastProvider";
+import Modal from "@/app/components/Modal";
 import Button from "@/app/components/Button";
 import { InputTexto, InputSelect, InputEmail, InputSenha } from "@/app/components/Input";
 import { apiFetch } from "@/app/lib/apiFetch";
@@ -82,28 +83,17 @@ export default function NewUserModal({
       </Button>
 
       {showForm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4">
-          <div className="w-full max-w-sm rounded-2xl border border-border-subtle bg-background p-6 shadow-xl">
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="flex items-center gap-2 text-lg font-bold text-foreground">
-                <UserPlus size={20} className="text-brand" />
-                Novo usuário
-              </h2>
-              <button
-                onClick={() => setShowForm(false)}
-                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-muted-bg hover:text-red-500"
-                aria-label="Fechar"
-              >
-                <X size={18} />
-              </button>
-            </div>
+        <Modal variante="criacao" onClose={() => setShowForm(false)}>
+          <Modal.Cabecalho title="Novo usuário" />
 
-            <form onSubmit={createUser} className="flex flex-col gap-4">
+          <form onSubmit={createUser} className="contents">
+            <Modal.Corpo>
               <InputTexto
                 label="Nome"
                 placeholder="Nome completo"
                 value={userName}
                 onChange={setUserName}
+                icon={User}
                 required
               />
 
@@ -113,6 +103,7 @@ export default function NewUserModal({
                 value={userRole}
                 onChange={setUserRole}
                 opcoes={profiles.map((p) => ({ value: p.code, label: p.name }))}
+                icon={Shield}
                 required
               />
 
@@ -121,6 +112,7 @@ export default function NewUserModal({
                 placeholder="voce@email.com"
                 value={userEmail}
                 onChange={setUserEmail}
+                icon={Mail}
                 required
               />
 
@@ -129,6 +121,7 @@ export default function NewUserModal({
                 placeholder="Crie uma senha"
                 value={userPassword}
                 onChange={setUserPassword}
+                icon={KeyRound}
                 required
               />
 
@@ -139,18 +132,21 @@ export default function NewUserModal({
                   value={userBarbershopId}
                   onChange={setUserBarbershopId}
                   opcoes={barbershops.map((b) => ({ value: b.id, label: b.name }))}
+                  icon={Store}
                   required
                 />
               )}
 
-              {userError && <p className="text-sm text-red-500">{userError}</p>}
+              {userError && <Modal.Avisos tipo="error">{userError}</Modal.Avisos>}
+            </Modal.Corpo>
 
-              <Button type="submit" icon={Check} loading={creating} className="mt-1 w-full py-2.5">
+            <Modal.Rodape>
+              <Button type="submit" icon={Check} loading={creating} className="w-full py-2.5">
                 Criar usuário
               </Button>
-            </form>
-          </div>
-        </div>
+            </Modal.Rodape>
+          </form>
+        </Modal>
       )}
     </>
   );

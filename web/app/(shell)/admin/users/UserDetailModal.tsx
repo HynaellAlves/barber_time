@@ -124,7 +124,9 @@ export default function UserDetailModal({
               />
             ) : (
               <Modal.Secao label="Cargo" icon={Shield}>
-                <Badge variant={user.role === "ADMIN" ? "info" : "neutral"}>{user.role}</Badge>
+                <Badge variant={user.role === "ADMIN" ? "info" : "neutral"}>
+                  {profiles.find((p) => p.code === user.role)?.name ?? user.role}
+                </Badge>
               </Modal.Secao>
             )}
 

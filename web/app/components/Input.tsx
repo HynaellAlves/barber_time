@@ -98,7 +98,7 @@ export function InputEmail({ label, value, onChange, required, placeholder, icon
   );
 }
 
-export function InputSenha({ label, value, onChange, required, placeholder }: InputBaseProps) {
+export function InputSenha({ label, value, onChange, required, placeholder, icon }: InputBaseProps) {
   const somenteLeitura = useSomenteLeitura();
   const [mostrar, setMostrar] = useState(false);
   const id = useId();
@@ -108,7 +108,7 @@ export function InputSenha({ label, value, onChange, required, placeholder }: In
 
   return (
     <div className="grid gap-1.5">
-      <Rotulo htmlFor={id}>{label}</Rotulo>
+      <Rotulo htmlFor={id} icon={icon}>{label}</Rotulo>
       <div className="relative">
         <input
           id={id}
@@ -139,17 +139,18 @@ export function InputSelect({
   required,
   placeholder,
   opcoes,
+  icon,
 }: InputBaseProps & { opcoes: { value: string; label: string }[] }) {
   const somenteLeitura = useSomenteLeitura();
   const id = useId();
   if (somenteLeitura) {
     const selecionada = opcoes.find((o) => o.value === value);
-    return <ValorEstatico label={label} value={selecionada?.label ?? value} />;
+    return <ValorEstatico label={label} value={selecionada?.label ?? value} icon={icon} />;
   }
 
   return (
     <div className="grid gap-1.5">
-      <Rotulo htmlFor={id}>{label}</Rotulo>
+      <Rotulo htmlFor={id} icon={icon}>{label}</Rotulo>
       <select
         id={id}
         className={CLASSE_CAMPO}
