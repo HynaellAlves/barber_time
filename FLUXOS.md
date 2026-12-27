@@ -1,6 +1,6 @@
 # Fluxos do Projeto
 
-Última atualização: 2026-12-24
+Última atualização: 2026-12-27
 
 OBRIGATÓRIO: o agente (Claude Code ou qualquer outro agente de IA atuando neste projeto) deve ler este arquivo por completo antes de qualquer execução, e seguir estritamente a cadeia de execução aqui definida. Nenhuma ação deve ferir o que está descrito abaixo.
 
@@ -9,6 +9,8 @@ Este arquivo nunca pode ser alterado sem confirmação explícita do dono do pro
 ## Fluxo de Execução
 
 Cadeia de etapas que deve ser seguida para qualquer demanda no projeto, seja criação, atualização, modificação ou qualquer outra ação. As etapas devem ser seguidas na ordem em que aparecem.
+
+Entre uma etapa e a seguinte, o agente deve parar e aguardar confirmação explícita do dono do projeto antes de avançar, mesmo que não haja achados a reportar. Nenhuma etapa deve ser iniciada na mesma resposta em que a etapa anterior foi concluída.
 
 ### Etapa 1 — Levantamento e Preparação
 

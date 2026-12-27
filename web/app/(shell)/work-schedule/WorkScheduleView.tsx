@@ -5,6 +5,8 @@ import { Loader2 } from "lucide-react";
 import { useMe } from "@/app/(shell)/contexts/MeContext";
 import { useToast } from "@/app/components/ToastProvider";
 import Badge from "@/app/components/Badge";
+import Table from "@/app/components/Table";
+import TableRow from "@/app/components/TableRow";
 import { InputSelect } from "@/app/components/Input";
 import { apiFetch } from "@/app/lib/apiFetch";
 import WorkScheduleDetailModal from "./WorkScheduleDetailModal";
@@ -113,7 +115,7 @@ export default function WorkScheduleView({ barbers }: { barbers: Barber[] }) {
       )}
 
       {!loading && schedules && schedules.length > 0 && (
-        <div className="flex flex-col gap-2">
+        <Table variante="lista">
           {WEEKDAYS.map((weekday) => {
             const schedule = schedules.find((s) => s.weekday === weekday);
             if (!schedule) return null;
@@ -126,7 +128,7 @@ export default function WorkScheduleView({ barbers }: { barbers: Barber[] }) {
               />
             );
           })}
-        </div>
+        </Table>
       )}
 
       {!loading && schedules && schedules.length === 0 && !isAdmin && (
@@ -159,11 +161,7 @@ function WorkScheduleRow({
   onEdit: () => void;
 }) {
   return (
-    <button
-      type="button"
-      onClick={onEdit}
-      className="flex cursor-pointer items-center justify-between gap-2 rounded-xl border border-border-subtle bg-muted-bg p-3 text-left hover:border-brand"
-    >
+    <TableRow onClick={onEdit}>
       <div className="flex flex-col gap-1">
         <span className="text-sm font-bold text-foreground">{WEEKDAY_LABELS[weekday]}</span>
         <Badge variant={schedule.closed ? "neutral" : "success"} className="w-fit">
@@ -181,6 +179,6 @@ function WorkScheduleRow({
           </span>
         </div>
       )}
-    </button>
+    </TableRow>
   );
 }

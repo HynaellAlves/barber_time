@@ -16,6 +16,8 @@ import { apiFetch } from "@/app/lib/apiFetch";
 import Modal from "@/app/components/Modal";
 import ConfirmModal from "@/app/components/ConfirmModal";
 import Badge from "@/app/components/Badge";
+import Table from "@/app/components/Table";
+import TableRow from "@/app/components/TableRow";
 import { useMe } from "@/app/(shell)/contexts/MeContext";
 import { useToast } from "@/app/components/ToastProvider";
 import { formatPhone } from "@/app/lib/formatters/number";
@@ -291,12 +293,9 @@ export default function ScheduleView() {
               />
             </div>
           ) : (
-            <div className="flex flex-col gap-2">
+            <Table variante="lista">
               {sortedAppointments.map((a) => (
-                <div
-                  key={a.id}
-                  className="flex items-center justify-between gap-2 rounded-xl border border-border-subtle bg-muted-bg p-3"
-                >
+                <TableRow key={a.id}>
                   <div className="flex flex-col gap-1">
                     <span className="flex items-center gap-1 text-sm font-bold text-foreground">
                       <User size={12} className="text-muted-foreground" />
@@ -349,9 +348,9 @@ export default function ScheduleView() {
                       </button>
                     )}
                   </div>
-                </div>
+                </TableRow>
               ))}
-            </div>
+            </Table>
           )}
         </>
       )}
@@ -365,12 +364,9 @@ export default function ScheduleView() {
             {selectedDayAppointments.length === 0 ? (
               <p className="text-sm text-muted-foreground">Nenhum agendamento neste dia.</p>
             ) : (
-              <div className="flex flex-col gap-2">
+              <Table variante="lista">
                 {selectedDayAppointments.map((a) => (
-                  <div
-                    key={a.id}
-                    className="flex flex-col gap-2 rounded-xl border border-border-subtle bg-muted-bg p-3"
-                  >
+                  <TableRow key={a.id} className="flex flex-col gap-2">
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex flex-col gap-1">
                         <span className="flex items-center gap-1 text-sm font-bold text-foreground">
@@ -422,9 +418,9 @@ export default function ScheduleView() {
                         )}
                       </div>
                     </div>
-                  </div>
+                  </TableRow>
                 ))}
-              </div>
+              </Table>
             )}
           </Modal.Corpo>
         </Modal>
