@@ -2,10 +2,19 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import AgendarForm from "./AgendarForm";
+import { ToastProvider } from "@/app/components/ToastProvider";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ bfcacheId: "teste" }),
 }));
+
+function renderForm() {
+  return render(
+    <ToastProvider>
+      <AgendarForm />
+    </ToastProvider>,
+  );
+}
 
 const BARBERSHOPS = [{ id: "barb-1", name: "Barbearia Teste" }];
 const BARBERS = [{ id: "barber-1", name: "João" }];
@@ -52,7 +61,7 @@ afterEach(() => {
 });
 
 async function fluxoCompletoAteConfirmacao() {
-  render(<AgendarForm />);
+  renderForm();
 
   await userEvent.click(await screen.findByRole("button", { name: "Barbearia Teste" }));
   await userEvent.click(screen.getByRole("button", { name: /Continuar/ }));
@@ -79,7 +88,7 @@ async function fluxoCompletoAteConfirmacao() {
 
 describe("AgendarForm", () => {
   it("carrega barbearias ao montar", async () => {
-    render(<AgendarForm />);
+    renderForm();
     expect(await screen.findByRole("button", { name: "Barbearia Teste" })).toBeInTheDocument();
   });
 
@@ -95,7 +104,7 @@ describe("AgendarForm", () => {
       ),
     );
 
-    render(<AgendarForm />);
+    renderForm();
     expect(screen.getByRole("status", { name: "Carregando" })).toBeInTheDocument();
 
     resolver({ ok: true, json: async () => BARBERSHOPS } as Response);
@@ -104,7 +113,7 @@ describe("AgendarForm", () => {
   });
 
   it("botao Continuar fica desabilitado ate escolher uma barbearia", async () => {
-    render(<AgendarForm />);
+    renderForm();
     await screen.findByRole("button", { name: "Barbearia Teste" });
 
     expect(screen.getByRole("button", { name: /Continuar/ })).toBeDisabled();
@@ -127,7 +136,7 @@ describe("AgendarForm", () => {
       }),
     );
 
-    render(<AgendarForm />);
+    renderForm();
     await userEvent.click(await screen.findByRole("button", { name: "Barbearia Teste" }));
     await userEvent.click(screen.getByRole("button", { name: /Continuar/ }));
 
@@ -157,7 +166,7 @@ describe("AgendarForm", () => {
       }),
     );
 
-    render(<AgendarForm />);
+    renderForm();
     await userEvent.click(await screen.findByRole("button", { name: "Barbearia Teste" }));
     await userEvent.click(screen.getByRole("button", { name: /Continuar/ }));
     await userEvent.click(await screen.findByRole("button", { name: "João" }));
@@ -172,7 +181,7 @@ describe("AgendarForm", () => {
   });
 
   it("mostra o overlay de carregamento em bloco ao buscar horarios disponiveis", async () => {
-    render(<AgendarForm />);
+    renderForm();
     await userEvent.click(await screen.findByRole("button", { name: "Barbearia Teste" }));
     await userEvent.click(screen.getByRole("button", { name: /Continuar/ }));
     await userEvent.click(await screen.findByRole("button", { name: "João" }));
@@ -204,7 +213,7 @@ describe("AgendarForm", () => {
   });
 
   it("mostra o horario do slot em UTC, sem conversao para o fuso do navegador", async () => {
-    render(<AgendarForm />);
+    renderForm();
     await userEvent.click(await screen.findByRole("button", { name: "Barbearia Teste" }));
     await userEvent.click(screen.getByRole("button", { name: /Continuar/ }));
     await userEvent.click(await screen.findByRole("button", { name: "João" }));
@@ -232,6 +241,20 @@ describe("AgendarForm", () => {
     );
   });
 
+  it("copia o codigo de localizacao para a area de transferencia", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.assign(navigator, { clipboard: { writeText } });
+
+    await fluxoCompletoAteConfirmacao();
+    await userEvent.click(screen.getByRole("button", { name: /Confirmar agendamento/ }));
+    await screen.findByText("Agendamento confirmado!");
+
+    await userEvent.click(screen.getByRole("button", { name: "Copiar código" }));
+
+    expect(writeText).toHaveBeenCalledWith("AB12CD");
+    expect(await screen.findByText("Código copiado.")).toBeInTheDocument();
+  });
+
   it("mostra mensagem de erro do backend quando a confirmacao falha", async () => {
     await fluxoCompletoAteConfirmacao();
 
@@ -254,7 +277,7 @@ describe("AgendarForm", () => {
   });
 
   it("tem link para voltar para a pagina inicial", async () => {
-    render(<AgendarForm />);
+    renderForm();
     await screen.findByRole("button", { name: "Barbearia Teste" });
 
     expect(screen.getByRole("link", { name: "Voltar ao início" })).toHaveAttribute(

@@ -3,10 +3,11 @@
 import { Fragment, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Scissors, ArrowLeft, ArrowRight, Check, Clock } from "lucide-react";
+import { Scissors, ArrowLeft, ArrowRight, Check, Clock, Copy } from "lucide-react";
 import Button from "@/app/components/Button";
 import { InputTexto, InputTelefone, InputEmail } from "@/app/components/Input";
 import TimeSlotGrid, { type TimeSlot } from "@/app/components/TimeSlotGrid";
+import { useToast } from "@/app/components/ToastProvider";
 import { formatCurrency } from "@/app/lib/formatters/number";
 
 type Barbershop = { id: string; name: string };
@@ -50,6 +51,7 @@ export default function AgendarForm() {
 }
 
 function AgendarFormInner() {
+  const { toast } = useToast();
   const [etapa, setEtapa] = useState(1);
   const [erro, setErro] = useState("");
   const [loading, setLoading] = useState(false);
@@ -440,7 +442,21 @@ function AgendarFormInner() {
 
             <div className="flex items-center justify-between gap-4 border-t border-border-subtle bg-brand-light/20 px-5 py-4 dark:bg-brand-stronger/10">
               <span className="text-sm text-muted-foreground">Código de localização</span>
-              <span className="font-mono text-lg font-bold text-foreground">{lookupCode}</span>
+              <div className="flex items-center gap-2">
+                <span className="font-mono text-lg font-bold text-foreground">{lookupCode}</span>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    await navigator.clipboard.writeText(lookupCode);
+                    toast("Código copiado.", "success");
+                  }}
+                  aria-label="Copiar código"
+                  title="Copiar código"
+                  className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-background hover:text-foreground"
+                >
+                  <Copy size={16} />
+                </button>
+              </div>
             </div>
           </div>
 
